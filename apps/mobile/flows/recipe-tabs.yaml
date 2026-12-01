@@ -46,6 +46,10 @@ appId: io.github.noahhhx.mimos.debug
 - tapOn: Find a recipe
 - inputText: Minestrone
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: Minestrone
+      index: 1
 - tapOn:
     text: Minestrone
     index: 1
