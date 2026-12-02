@@ -10,7 +10,8 @@ import { Quantity } from "@/components/quantity";
 import { RecipePictures } from "@/components/recipe-pictures";
 import { SplitPage } from "@/components/split-page";
 import { readCookState, recipeHref, writeCookState } from "@/lib/cook-trail";
-import { countedName, hasNutrition } from "@/lib/format";
+import { countedName, formatServings, hasNutrition } from "@/lib/format";
+import { scaleQuantity } from "@/lib/scale";
 
 /**
  * A recipe as you cook it, for library and personal recipes alike. The
@@ -34,9 +35,12 @@ export function RecipeView({
 }) {
   const [doneIngredients, setDoneIngredients] = useState<Set<number>>(new Set());
   const [doneSteps, setDoneSteps] = useState<Set<number>>(new Set());
+  const [servings, setServings] = useState(recipe.servings);
+  const factor = servings / recipe.servings;
 
   // Read after mount, not during render: the public page is server-rendered.
   useEffect(() => {
+    setServings(recipe.servings);
     try {
       const saved = readCookState(window.sessionStorage, recipe.id);
       setDoneIngredients(new Set(saved?.ingredients.filter((i) => i < recipe.ingredients.length)));
@@ -107,22 +111,55 @@ export function RecipeView({
 
       <section>
         <h2>Ingredients</h2>
+        <div className="stepper">
+          <button
+            type="button"
+            className="button secondary small"
+            onClick={() => setServings(servings - 1)}
+            disabled={servings <= 1}
+            aria-label="Fewer servings"
+          >
+            −
+          </button>
+          <span>{formatServings(servings)}</span>
+          <button
+            type="button"
+            className="button secondary small"
+            onClick={() => setServings(servings + 1)}
+            disabled={servings >= 50}
+            aria-label="More servings"
+          >
+            +
+          </button>
+          {servings !== recipe.servings && (
+            <button type="button" className="button secondary small" onClick={() => setServings(recipe.servings)}>
+              Reset
+            </button>
+          )}
+        </div>
         <ul className="ingredients cook">
-          {recipe.ingredients.map((ingredient, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: a saved recipe's lines never move while it is shown, and the cook ticks are kept by position.
-            <li key={index}>
-              <label className={doneIngredients.has(index) ? "done" : undefined}>
-                <input type="checkbox" checked={doneIngredients.has(index)} onChange={() => toggleIngredient(index)} />{" "}
-                <Quantity quantity={ingredient.quantity} unit={ingredient.unit} />{" "}
-                {ingredient.recipeId ? (
-                  <Link href={recipeHref(ingredient.recipeId, [...via, recipe.id])}>{ingredient.name}</Link>
-                ) : (
-                  countedName(ingredient.name, ingredient.quantity, ingredient.unit)
-                )}
-                {ingredient.note ? `, ${ingredient.note}` : ""}
-              </label>
-            </li>
-          ))}
+          {recipe.ingredients.map((ingredient, index) => {
+            const quantity = scaleQuantity(ingredient.quantity, factor);
+            return (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a saved recipe's lines never move while it is shown, and the cook ticks are kept by position.
+              <li key={index}>
+                <label className={doneIngredients.has(index) ? "done" : undefined}>
+                  <input
+                    type="checkbox"
+                    checked={doneIngredients.has(index)}
+                    onChange={() => toggleIngredient(index)}
+                  />{" "}
+                  <Quantity quantity={quantity} unit={ingredient.unit} />{" "}
+                  {ingredient.recipeId ? (
+                    <Link href={recipeHref(ingredient.recipeId, [...via, recipe.id])}>{ingredient.name}</Link>
+                  ) : (
+                    countedName(ingredient.name, quantity, ingredient.unit)
+                  )}
+                  {ingredient.note ? `, ${ingredient.note}` : ""}
+                </label>
+              </li>
+            );
+          })}
         </ul>
       </section>
 

@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
@@ -135,6 +136,9 @@ private fun Crumb(label: String, onClick: () -> Unit) {
     )
 }
 
+private const val MIN_SERVINGS = 1
+private const val MAX_SERVINGS = 50
+
 private enum class CookList {
     Ingredients,
     Method,
@@ -165,6 +169,7 @@ private fun LoadedRecipe(
     val states by model.cookBook.states.collectAsState()
     val deletion by model.deletion.collectAsState()
     val rating by model.rating.collectAsState()
+    var servings by remember(recipe.id) { mutableStateOf(recipe.servings) }
     var confirmDelete by remember { mutableStateOf(false) }
     val ticks = (states[id] ?: CookState()).within(recipe.ingredients.size, recipe.steps.size)
     val gutter = Modifier.padding(horizontal = spacing.page)
@@ -252,12 +257,44 @@ private fun LoadedRecipe(
             )
             Column(Modifier.padding(top = spacing.s)) {
                 if (shown == CookList.Ingredients) {
+                    Row(
+                        gutter.padding(bottom = spacing.s),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.m),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Button(
+                            "−",
+                            { servings -= 1 },
+                            kind = ButtonKind.Secondary,
+                            small = true,
+                            enabled = servings > MIN_SERVINGS,
+                            description = "Fewer servings",
+                        )
+                        Text(formatServings(servings))
+                        Button(
+                            "+",
+                            { servings += 1 },
+                            kind = ButtonKind.Secondary,
+                            small = true,
+                            enabled = servings < MAX_SERVINGS,
+                            description = "More servings",
+                        )
+                        if (servings != recipe.servings) {
+                            Button(
+                                "Reset",
+                                { servings = recipe.servings },
+                                kind = ButtonKind.Secondary,
+                                small = true,
+                            )
+                        }
+                    }
                     recipe.ingredients.forEachIndexed { index, ingredient ->
                         IngredientRow(
                             ingredient,
                             checked = index in ticks.ingredients,
                             onToggle = { model.cookBook.toggleIngredient(id, index) },
                             onFollow = model::open,
+                            factor = servings.toDouble() / recipe.servings,
                         )
                     }
                 } else {

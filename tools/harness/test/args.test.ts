@@ -164,6 +164,7 @@ test("ui: scenarios are the spec files in tools/harness/scenarios", () => {
     "recipe-rating",
     "recipe-sort-filter",
     "recipe-tabs",
+    "scale-recipe",
     "session-expiry",
     "shared-week",
     "shopping-added-items",

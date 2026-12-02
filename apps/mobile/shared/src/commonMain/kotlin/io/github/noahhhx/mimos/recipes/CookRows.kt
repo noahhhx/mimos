@@ -38,6 +38,7 @@ fun IngredientRow(
     checked: Boolean,
     onToggle: () -> Unit,
     onFollow: (RecipeId) -> Unit,
+    factor: Double = 1.0,
 ) {
     val colors = MimosTheme.colors
     val struck =
@@ -45,6 +46,7 @@ fun IngredientRow(
             textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None
         )
     val color = if (checked) colors.muted else colors.fg
+    val quantity = scaleQuantity(ingredient.quantity, factor)
     val note = ingredient.note?.takeIf { it.isNotEmpty() }?.let { ", $it" } ?: ""
     Row(
         Modifier.fillMaxWidth()
@@ -56,7 +58,7 @@ fun IngredientRow(
         TickBox(checked, Modifier.padding(top = 2.dp), side = 20.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(MimosTheme.spacing.s)) {
             Text(
-                formatQuantity(ingredient.quantity, ingredient.unit),
+                formatQuantity(quantity, ingredient.unit),
                 Modifier.width(AMOUNT_WIDTH),
                 style = struck.copy(fontFeatureSettings = TABULAR),
                 color = colors.muted,
@@ -64,7 +66,7 @@ fun IngredientRow(
             val linked = ingredient.recipeId
             if (linked == null) {
                 Text(
-                    countedName(ingredient.name, ingredient.quantity, ingredient.unit) + note,
+                    countedName(ingredient.name, quantity, ingredient.unit) + note,
                     style = struck,
                     color = color,
                 )

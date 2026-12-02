@@ -116,6 +116,16 @@ it off as you go. Ticks are only a cooking aid. They stay while the
 browser tab is open, so you can leave a recipe and come back to it, and
 they clear when you close the tab.
 
+To cook for more or fewer people, use **−** and **+** above the
+ingredients. The amounts change to match the number of servings you
+pick, so a recipe that serves 4 shows half the amounts at 2 servings.
+Ingredients without an amount, like salt to taste, stay as they are, and
+the nutrition stays per serving. **Reset** goes back to the recipe's own
+servings. The scale is only for this view; the recipe itself doesn't
+change. The Android app has the same control on the Ingredients tab.
+
+![A recipe for 4 scaled to 5 servings, with the amounts raised to match](../assets/screenshots/recipe-scaled.png)
+
 If one of your recipes has [pictures](#pictures), they show in a row
 above the description. Scroll the row sideways to see them all.
 
