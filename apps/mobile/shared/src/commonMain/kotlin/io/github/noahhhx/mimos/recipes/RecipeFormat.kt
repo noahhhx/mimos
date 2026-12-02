@@ -84,6 +84,9 @@ fun countedName(name: String, quantity: Double?, unit: String?): String {
     return head + name.substring(end)
 }
 
+/** An ingredient's amount for another number of servings; an unmeasured one stays unmeasured. */
+fun scaleQuantity(quantity: Double?, factor: Double): Double? = quantity?.times(factor)
+
 /** "1 serving", "2 servings", "1.5 servings". */
 fun formatServings(servings: Int): String =
     "$servings ${if (servings == 1) "serving" else "servings"}"

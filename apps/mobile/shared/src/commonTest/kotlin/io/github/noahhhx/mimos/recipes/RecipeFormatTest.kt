@@ -70,4 +70,13 @@ class RecipeFormatTest {
         assertEquals("412 kcal", figure(411.6, "kcal"))
         assertEquals("–", figure(null, "g"))
     }
+
+    @Test
+    fun `scaling multiplies a quantity and leaves an unmeasured one alone`() {
+        assertEquals(1.0, scaleQuantity(2.0, 0.5))
+        assertEquals(5.0, scaleQuantity(4.0, 5.0 / 4.0))
+        assertEquals(null, scaleQuantity(null, 2.0))
+        assertEquals("2.5 cups", formatQuantity(scaleQuantity(2.0, 1.25), "cups"))
+        assertEquals("Eggs", countedName("Egg", scaleQuantity(2.0, 1.5), null))
+    }
 }
