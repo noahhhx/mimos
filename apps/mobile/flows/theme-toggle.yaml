@@ -26,6 +26,9 @@ appId: io.github.noahhhx.mimos.debug
 - takeScreenshot: dark-after-restart
 - tapOn: Profile
 - tapOn: Sign out
+- extendedWaitUntil:
+    visible: Sign in
+    timeout: 30000
 - tapOn:
     text: Sign in
     index: 1
