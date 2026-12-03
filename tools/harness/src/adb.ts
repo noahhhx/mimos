@@ -37,6 +37,42 @@ export function parseDevices(output: string): Map<string, string> {
   return devices;
 }
 
+/**
+ * Restarts the host's adb server and waits until it lists `serial` as `device` again; resolves to the
+ * milliseconds that took. After the emulator's adb relay drops the link once, the same server and
+ * emulator drop it at the start of every later Maestro run, and a new server clears that (#19). A new
+ * server has none of the old one's `adb reverse` rules, so the caller re-makes them. `kill-server`
+ * may fail when no server runs; `start-server` must succeed.
+ */
+export async function restartAdbServer(input: {
+  host: (args: readonly string[]) => Promise<ExecResult>;
+  serial: string;
+  timeoutMs: number;
+  sleep: (ms: number) => Promise<void>;
+  now?: () => number;
+}): Promise<number> {
+  const { host, serial, timeoutMs, sleep } = input;
+  const now = input.now ?? Date.now;
+  const began = now();
+  await host(["kill-server"]);
+  const started = await host(["start-server"]);
+  if (started.code !== 0) {
+    throw new HarnessError(
+      `adb start-server failed (exit ${started.code}):\n${(started.stderr || started.stdout).trim()}`,
+    );
+  }
+  let state: string | undefined;
+  for (;;) {
+    state = parseDevices((await host(["devices"])).stdout).get(serial);
+    if (state === "device") return now() - began;
+    if (now() - began >= timeoutMs) break;
+    await sleep(500);
+  }
+  throw new HarnessError(
+    `the new adb server did not list ${serial} as a device within ${timeoutMs / 1000} s (${state ?? "not listed"})`,
+  );
+}
+
 /** `adb reverse --list` → the device-side ports being forwarded, sorted. */
 export function parseReverseList(output: string): number[] {
   return output
