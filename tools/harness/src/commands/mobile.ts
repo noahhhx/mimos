@@ -24,6 +24,7 @@ import {
   probeOk,
   probeTargets,
   releasedTouch,
+  restartAdbServer,
   type Adb,
   type ProbeResult,
 } from "../adb.ts";
@@ -429,15 +430,36 @@ async function flow(args: MobileArgs, argv: string[]): Promise<number> {
   }
   const first = await flowAttempt(name, args, argv);
   if (!driverDied(first.failure)) return first.exitCode;
-  process.stdout.write(`flow ${name}: Maestro's driver died or adb lost the device, so it runs once more\n`);
-  return (await flowAttempt(name, { ...args, run: first.run }, argv)).exitCode;
+  process.stdout.write(
+    `flow ${name}: Maestro's driver died or adb lost the device, so it restarts the adb server and runs once more\n`,
+  );
+  return (await flowAttempt(name, { ...args, run: first.run }, argv, first.dir)).exitCode;
+}
+
+const ADB_RESTART_TIMEOUT_MS = 60_000;
+
+/**
+ * After a device loss, the same adb server and emulator drop the link at the start of every later
+ * Maestro run (#19), so a rerun on that server would lose the device again. A new server clears it.
+ */
+async function restartAdbAfterDeviceLoss(name: string, lostIn: string): Promise<string> {
+  const ms = await restartAdbServer({
+    host: (each) => exec("adb", [...each], { env: toolEnv }),
+    serial: AVD_SERIAL,
+    timeoutMs: ADB_RESTART_TIMEOUT_MS,
+    sleep,
+  });
+  const detail = `restarted the adb server after device loss in ${lostIn}; ${AVD_SERIAL} back in ${(ms / 1000).toFixed(1)} s`;
+  process.stdout.write(`flow ${name}: ${detail}\n`);
+  return detail;
 }
 
 async function flowAttempt(
   name: string,
   args: MobileArgs,
   argv: string[],
-): Promise<{ exitCode: number; failure: FlowFailure | undefined; run: string }> {
+  afterDeviceLossIn?: string,
+): Promise<{ exitCode: number; failure: FlowFailure | undefined; run: string; dir: string }> {
   const startedAt = new Date();
   const run = startRun(`mobile-flow-${name}`, startedAt, args.run);
   const dir = nextFile(run, `mobile/flows/${name}`, "");
@@ -455,6 +477,9 @@ async function flowAttempt(
 
   try {
     try {
+      if (afterDeviceLossIn !== undefined) {
+        await step("Restart adb server", () => restartAdbAfterDeviceLoss(name, afterDeviceLossIn));
+      }
       await step("Emulator", async () => {
         await requireBooted();
         return AVD_SERIAL;
@@ -592,7 +617,7 @@ async function flowAttempt(
       : `flow ${name} failed at ${failure.at}\n`,
   );
   process.stdout.write(`summary: ${relative(process.cwd(), join(run.dir, "summary.md"))}\n`);
-  return { exitCode, failure, run: run.dir };
+  return { exitCode, failure, run: run.dir, dir };
 }
 
 const DEVICE_RETURN_MS = 60_000;

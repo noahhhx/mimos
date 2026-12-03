@@ -14,6 +14,7 @@ import {
   probeOk,
   probeTargets,
   releasedTouch,
+  restartAdbServer,
 } from "../src/adb.ts";
 import { UsageError } from "../src/args.ts";
 import { AVD_NAME, avdEnv, avdPaths, emulatorArgs, renderAvdConfig, renderAvdIni, SYSTEM_IMAGE } from "../src/avd.ts";
@@ -448,6 +449,14 @@ test("flow outcome: only a dead Maestro driver earns a second attempt", () => {
   assert.equal(driverDied(outcome({})), false);
 });
 
+test("flow outcome: the adb link cut under a view hierarchy, as in CI and the local reproduction, earns the rerun", () => {
+  const cut = JUNIT_FAIL.replace(
+    /<failure>.*<\/failure>/,
+    "<failure>maestro.android.DeviceServerDiedException: Device server died during &apos;viewHierarchy&apos; on emulator-5554 (11ms since last byte, connection age 8952ms): StatusRuntimeException: UNAVAILABLE</failure>",
+  );
+  assert.equal(driverDied(outcome({ junit: cut, code: 1 })), true);
+});
+
 const JUNIT_UNKNOWN = JUNIT_FAIL.replace(/<failure>.*<\/failure>/, "<failure>Unknown error</failure>");
 
 const DEVICE_OFFLINE_LOG = [
@@ -518,6 +527,63 @@ test("adb: a CANCEL Android takes released a touch, and one it rejects found non
     "12-03 06:52:57.189   670  5953 E InputDispatcher: Inconsistent event: MotionEvent { action=CANCEL, id[0]=0, flags=0x20, eventTime=35097673000000, downTime=35097673000000, deviceId=2, source=TOUCHSCREEN, displayId=0, eventId=0xc8a25b0a}, reason: Injection on 0: Got ACTION_CANCEL, but the pointers don't match. Existing pointers: {}\n";
   assert.equal(releasedTouch(`--------- beginning of main\n${rejected}`), false);
   assert.equal(releasedTouch(""), true);
+});
+
+/** A fake host adb: records each command and answers `devices` from the list of states in turn. */
+function fakeHost(states: (string | undefined)[], answers: Record<string, { code: number; stderr?: string }> = {}) {
+  const calls: string[] = [];
+  let clock = 0;
+  return {
+    calls,
+    input: {
+      host: async (args: readonly string[]) => {
+        const command = args.join(" ");
+        calls.push(command);
+        if (command === "devices") {
+          const state = states.length > 1 ? states.shift() : states[0];
+          return {
+            code: 0,
+            stdout: `List of devices attached\n${state ? `emulator-5554\t${state}\n` : ""}`,
+            stderr: "",
+          };
+        }
+        return { code: answers[command]?.code ?? 0, stdout: "", stderr: answers[command]?.stderr ?? "" };
+      },
+      serial: "emulator-5554",
+      timeoutMs: 3000,
+      sleep: async (ms: number) => {
+        clock += ms;
+      },
+      now: () => clock,
+    },
+  };
+}
+
+test("adb: a device loss restarts the server, then waits until the emulator is a device again", async () => {
+  const fake = fakeHost([undefined, "offline", "device"]);
+  assert.equal(await restartAdbServer(fake.input), 1000);
+  assert.deepEqual(fake.calls, ["kill-server", "start-server", "devices", "devices", "devices"]);
+});
+
+test("adb: a kill-server with no server running does not stop the restart", async () => {
+  const fake = fakeHost(["device"], { "kill-server": { code: 1, stderr: "cannot connect to daemon" } });
+  assert.equal(await restartAdbServer(fake.input), 0);
+});
+
+test("adb: a restart fails when the new server will not start or never lists the emulator", async () => {
+  await assert.rejects(
+    restartAdbServer(
+      fakeHost(["device"], { "start-server": { code: 1, stderr: "could not install *smartsocket*" } }).input,
+    ),
+    /adb start-server failed \(exit 1\):\ncould not install \*smartsocket\*/,
+  );
+  const offline = fakeHost(["offline"]);
+  await assert.rejects(
+    restartAdbServer(offline.input),
+    /did not list emulator-5554 as a device within 3 s \(offline\)/,
+  );
+  assert.equal(offline.calls.filter((each) => each === "devices").length, 7);
+  await assert.rejects(restartAdbServer(fakeHost([undefined]).input), /\(not listed\)/);
 });
 
 test("adb: the dialog's Close app button is found by its id and tapped at its centre", () => {
