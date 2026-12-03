@@ -15,6 +15,9 @@ sealed interface SessionState {
 
     data object SigningIn : SessionState
 
+    /** Ending the Keycloak session in the browser; no sign-in is offered until it returns. */
+    data object SigningOut : SessionState
+
     /** Restoring the session at launch: the stored refresh token is being exchanged. */
     data object Refreshing : SessionState
 

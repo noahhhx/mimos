@@ -47,6 +47,10 @@ fun SessionScreen(
             EntryPage(brandMark, "Signing in") {
                 Text("Signing in to $origin…", color = MimosTheme.colors.muted)
             }
+        SessionState.SigningOut ->
+            EntryPage(brandMark, "Signing out") {
+                Text("Signing out of $origin…", color = MimosTheme.colors.muted)
+            }
         SessionState.Unreachable -> {
             if (showStoredShopping) storedShopping()
             else

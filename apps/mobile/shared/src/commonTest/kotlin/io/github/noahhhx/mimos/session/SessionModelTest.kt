@@ -48,6 +48,7 @@ private class FakeAuthorizer : Authorizer {
     val authorized = mutableListOf<Pair<AuthorizeKind, String>>()
     val refreshed = mutableListOf<String>()
     val endedWith = mutableListOf<String?>()
+    var endAnswer: CompletableDeferred<Unit>? = null
 
     override suspend fun authorize(kind: AuthorizeKind, theme: String): AuthorizeResult {
         authorized += kind to theme
@@ -61,6 +62,7 @@ private class FakeAuthorizer : Authorizer {
 
     override suspend fun endSession(idToken: String?) {
         endedWith += idToken
+        endAnswer?.await()
     }
 }
 
@@ -288,12 +290,40 @@ class SessionModelTest {
         runTest {
             val rig = signedIn(tokens("a"))
             rig.model.signOut()
-            assertEquals(SessionState.SignedOut(), rig.state)
             runCurrent()
+            assertEquals(SessionState.SignedOut(), rig.state)
             assertEquals(listOf<String?>("id-a"), rig.authorizer.endedWith)
             assertEquals(StoredSession.None, rig.store.stored)
             assertNull(rig.model.accessToken())
         }
+
+    @Test
+    fun `sign in is not offered until the end-session round trip finishes`() = runTest {
+        val rig = signedIn(tokens("a"))
+        val browser = CompletableDeferred<Unit>()
+        rig.authorizer.endAnswer = browser
+        rig.model.signOut()
+        runCurrent()
+        assertEquals(SessionState.SigningOut, rig.state)
+        rig.model.signIn()
+        runCurrent()
+        assertEquals(emptyList(), rig.authorizer.authorized.drop(1))
+        assertEquals(SessionState.SigningOut, rig.state)
+        browser.complete(Unit)
+        runCurrent()
+        assertEquals(SessionState.SignedOut(), rig.state)
+    }
+
+    @Test
+    fun `an end-session the person backs out of still ends signed out`() = runTest {
+        // Cancelled or failed, endSession returns without throwing (best effort).
+        val rig = signedIn(tokens("a"))
+        rig.authorizer.endAnswer = CompletableDeferred(Unit)
+        rig.model.signOut()
+        runCurrent()
+        assertEquals(SessionState.SignedOut(), rig.state)
+        assertEquals(StoredSession.None, rig.store.stored)
+    }
 
     @Test
     fun `a refresh that finishes after signing out does not sign the person back in`() = runTest {

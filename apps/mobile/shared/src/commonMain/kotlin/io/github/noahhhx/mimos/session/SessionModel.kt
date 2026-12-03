@@ -43,18 +43,27 @@ class SessionModel(
     fun createAccount() = authorize(AuthorizeKind.CreateAccount)
 
     fun signOut() {
-        val idToken =
-            when (val current = mutableState.value) {
-                is SessionState.SignedIn -> current.tokens.idToken
-                else -> null
-            }
-        val endsSession = mutableState.value is SessionState.SignedIn
-        mutableState.value = SessionState.SignedOut()
+        val from = mutableState.value
+        if (from is SessionState.SigningOut) return
+        val idToken = (from as? SessionState.SignedIn)?.tokens?.idToken
+        // These states hold a stored session, so the browser round trip follows and the person
+        // waits in SigningOut until it ends; a tap on Sign in meanwhile would be lost to it.
+        val endsSession =
+            from is SessionState.SignedIn ||
+                from is SessionState.Unreachable ||
+                from is SessionState.Refreshing
+        val next = if (endsSession) SessionState.SigningOut else SessionState.SignedOut()
+        mutableState.value = next
         scope.launch {
-            val stored = store.load()
-            store.clear()
-            if (endsSession || stored is StoredSession.Present) {
-                authorizer.endSession(idToken ?: (stored as? StoredSession.Present)?.idToken)
+            try {
+                val stored = store.load()
+                store.clear()
+                if (from is SessionState.SignedIn || stored is StoredSession.Present) {
+                    authorizer.endSession(idToken ?: (stored as? StoredSession.Present)?.idToken)
+                }
+            } finally {
+                // Finished, cancelled or failed: the person is never left waiting.
+                mutableState.compareAndSet(SessionState.SigningOut, SessionState.SignedOut())
             }
         }
     }
