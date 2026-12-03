@@ -99,6 +99,15 @@ export function notRespondingApp(dumpsysWindow: string): string | undefined {
   return /mCurrentFocus=Window\{\S+ u\d+ Application Not Responding: ([\w.]+)\}/.exec(dumpsysWindow)?.[1];
 }
 
+/**
+ * Whether a touch CANCEL injected just now released a pointer, from the InputDispatcher errors logged
+ * since: Android rejects the CANCEL as inconsistent when no injected pointer was down, and takes it
+ * without a word when one was.
+ */
+export function releasedTouch(inputDispatcherErrors: string): boolean {
+  return !/Inconsistent event: MotionEvent \{ action=CANCEL\b/.test(inputDispatcherErrors);
+}
+
 /** The centre of the dialog's Close app button (`android:id/aerr_close`, in any language) in a `uiautomator dump`. */
 export function closeAppButton(hierarchy: string): { x: number; y: number } | undefined {
   for (const node of hierarchy.match(/<node\b[^>]*>/g) ?? []) {
