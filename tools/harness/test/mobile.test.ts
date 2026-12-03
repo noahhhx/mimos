@@ -13,6 +13,7 @@ import {
   probeCommand,
   probeOk,
   probeTargets,
+  releasedTouch,
 } from "../src/adb.ts";
 import { UsageError } from "../src/args.ts";
 import { AVD_NAME, avdEnv, avdPaths, emulatorArgs, renderAvdConfig, renderAvdIni, SYSTEM_IMAGE } from "../src/avd.ts";
@@ -510,6 +511,13 @@ test("adb: a not-responding dialog with the focus names its app", () => {
     ),
     undefined,
   );
+});
+
+test("adb: a CANCEL Android takes released a touch, and one it rejects found none down", () => {
+  const rejected =
+    "12-03 06:52:57.189   670  5953 E InputDispatcher: Inconsistent event: MotionEvent { action=CANCEL, id[0]=0, flags=0x20, eventTime=35097673000000, downTime=35097673000000, deviceId=2, source=TOUCHSCREEN, displayId=0, eventId=0xc8a25b0a}, reason: Injection on 0: Got ACTION_CANCEL, but the pointers don't match. Existing pointers: {}\n";
+  assert.equal(releasedTouch(`--------- beginning of main\n${rejected}`), false);
+  assert.equal(releasedTouch(""), true);
 });
 
 test("adb: the dialog's Close app button is found by its id and tapped at its centre", () => {

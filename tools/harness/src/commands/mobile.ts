@@ -23,6 +23,7 @@ import {
   probe,
   probeOk,
   probeTargets,
+  releasedTouch,
   type Adb,
   type ProbeResult,
 } from "../adb.ts";
@@ -221,6 +222,20 @@ async function closeNotResponding(): Promise<string> {
   if (notRespondingApp(await device().shell("dumpsys window")) !== undefined)
     throw new HarnessError(`${app}'s not-responding dialog stayed after Close app`);
   return `closed ${app}, which was not responding`;
+}
+
+/**
+ * Lifts a touch an earlier flow left down. When Android drops an injected DOWN (a tap that lands
+ * while no window takes touches, as when a browser opens), its injection check still counts the
+ * pointer as down, and UiAutomator sends no UP after a failed DOWN. Android then rejects every later
+ * injected DOWN until the emulator restarts, so no later flow's taps do anything (#19). A CANCEL
+ * lifts it; with nothing down Android rejects the CANCEL and nothing changes.
+ */
+async function releaseStuckTouch(): Promise<string> {
+  await device().ok(["logcat", "-c"]);
+  await device().ok(["shell", "input", "motionevent", "CANCEL", "0", "0"]);
+  const errors = (await device().run(["logcat", "-d", "-s", "InputDispatcher:E"])).stdout;
+  return releasedTouch(errors) ? "released a touch an earlier flow left down" : "none down";
 }
 
 async function ensureBrowser(): Promise<string> {
@@ -459,6 +474,7 @@ async function flowAttempt(
         return `${probes.length} of ${probes.length} answered`;
       });
       await step("Not-responding dialog", closeNotResponding);
+      await step("Stuck touch", releaseStuckTouch);
       await step("Clear app and browser data", async () => {
         for (const id of [APP_ID, BROWSER_ID]) await device().ok(["shell", "pm", "clear", id]);
         // A flow whose driver died before its onFlowComplete ran can leave airplane mode on for the next.
