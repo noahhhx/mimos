@@ -30,7 +30,7 @@ jobs:
       - name: Fail on drift between specs and committed generated code
         run: git diff --exit-code -- libraries
 
-      - name: Fail on API contract removals since the last release
+      - name: Fail on API contract removals, edited migrations, or an unversioned export change since the last release
         run: |
           tag=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
           if [ -z "$tag" ]; then
@@ -39,6 +39,15 @@ jobs:
           fi
           git show "$tag:contracts/api/openapi.yaml" > "$RUNNER_TEMP/openapi-$tag.yaml"
           node tools/harness/src/contract-additive.ts "$RUNNER_TEMP/openapi-$tag.yaml" contracts/api/openapi.yaml
+          node tools/harness/src/migrations-frozen.ts "$tag"
+          node tools/harness/src/export-format.ts --since "$tag"
+
+      - name: Every API operation documents itself for agents
+        run: node tools/harness/src/contract-additive.ts --lint contracts/api/openapi.yaml
+
+      - name: Conventional commit subjects
+        if: github.event_name == 'pull_request'
+        run: node tools/harness/src/commit-subjects.ts "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
 
       - name: Lint and format TypeScript
         run: npx biome ci .

@@ -32,8 +32,18 @@ class NoPlayServicesPluginTest {
     }
 
     @Test
+    fun `check fails when material is on the release classpath`() {
+        val result = project("com.google.android.material:material:1.12.0").buildAndFail()
+
+        assertTrue(
+            result.output.contains("holds: com.google.android.material:material:1.12.0"),
+            result.output,
+        )
+    }
+
+    @Test
     fun `check passes without them`() {
-        val result = project("com.google.android.material:material:1.12.0").build()
+        val result = project("org.example:plain:1.0").build()
 
         assertEquals(TaskOutcome.SUCCESS, result.task(":checkNoPlayServices")?.outcome)
     }
@@ -43,6 +53,7 @@ class NoPlayServicesPluginTest {
         pom(repo, "com.google.android.gms", "play-services-base", "18.5.0")
         pom(repo, "com.google.firebase", "firebase-messaging", "24.0.0")
         pom(repo, "com.google.android.material", "material", "1.12.0")
+        pom(repo, "org.example", "plain", "1.0")
         pom(
             repo,
             "org.example",

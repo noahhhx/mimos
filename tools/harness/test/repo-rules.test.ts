@@ -48,3 +48,20 @@ test("a source package named target fails once per file", () => {
   ]);
   assert.deepEqual(rulesBroken("core/core-fueling/src/main/java/io/x/targets/A.java", "a"), []);
 });
+
+test("motion or a rounded corner in the web app fails, except the plugin wheel's spin", () => {
+  const css =
+    ".card {\n  transition: opacity 0.2s;\n  border-radius: 4px;\n}\n.wheel-disc.turning {\n  transition: transform 3s;\n}\n.flat {\n  border-radius: 0;\n}";
+  assert.deepEqual(rulesBroken("apps/web/src/app/globals.css", css), [
+    "no motion or rounded corners in the web app at 2",
+    "no motion or rounded corners in the web app at 3",
+  ]);
+  assert.equal(rulesBroken("apps/web/src/components/x.tsx", "<div style={{ borderRadius: 6 }} />").length, 1);
+  assert.equal(rulesBroken("apps/web/src/app/globals.css", "@keyframes pulse {").length, 1);
+});
+
+test("a cloud-provider SDK in a build manifest fails; an S3 client does not", () => {
+  assert.equal(rulesBroken("apps/web/package.json", '"@google-cloud/storage": "1.0.0"').length, 1);
+  assert.equal(rulesBroken("apps/api/pom.xml", "<groupId>com.azure</groupId>").length, 1);
+  assert.deepEqual(rulesBroken("apps/api/package.json", '"@aws-sdk/client-s3": "3.0.0"'), []);
+});

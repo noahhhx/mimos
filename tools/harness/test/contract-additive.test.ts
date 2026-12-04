@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { removalsBetween } from "../src/contract-additive.ts";
+import { removalsBetween, undocumentedOperations } from "../src/contract-additive.ts";
 
 const base = `
 paths:
@@ -121,7 +121,7 @@ test("a removed parameter is reported as one, whatever its position", () => {
   );
   assert.deepEqual(
     removalsBetween(operation, operation.replace('        - $ref: "#/components/parameters/Limit"\n', "")),
-    ["removed parameter #/components/parameters/Limit at #/paths//list/get/parameters"],
+    ["removed parameter limit in query at #/paths//list/get/parameters"],
   );
 });
 
@@ -252,4 +252,59 @@ test("a name dropped from required is not newly required, only no longer require
   assert.deepEqual(removalsBetween(operation, operation.replace("required: [id, name]", "required: [name]")), [
     "removed id from required at #/components/schemas/Shape",
   ]);
+});
+
+test("a new required parameter added by $ref fails like an inline one", () => {
+  const next = operation
+    .replace(
+      "    Limit: {",
+      "    Page: { name: page, in: query, required: true, schema: { type: integer } }\n    Limit: {",
+    )
+    .replace(
+      '        - $ref: "#/components/parameters/Limit"',
+      '        - $ref: "#/components/parameters/Limit"\n        - $ref: "#/components/parameters/Page"',
+    );
+  assert.deepEqual(removalsBetween(operation, next), [
+    "new required parameter page in query at #/paths//list/get/parameters; keep it optional, and say in its description that older servers or clients leave it out",
+  ]);
+});
+
+test("a $ref swapped to another schema fails", () => {
+  const next = operation.replace(
+    "        value:\n",
+    '        other: { $ref: "#/components/schemas/Circle" }\n        value:\n',
+  );
+  const swapped = next.replace(
+    'other: { $ref: "#/components/schemas/Circle" }',
+    'other: { $ref: "#/components/schemas/Square" }',
+  );
+  assert.deepEqual(removalsBetween(next, swapped), [
+    "changed $ref from #/components/schemas/Circle to #/components/schemas/Square at #/components/schemas/Shape/properties/other; add a new optional field instead",
+  ]);
+});
+
+test("a required name inside a property that had no schema of its own fails", () => {
+  const previous = operation.replace(
+    "        name: { type: string }",
+    "        name: { type: string }\n        meta: { description: free-form }",
+  );
+  const next = previous.replace(
+    "meta: { description: free-form }",
+    "meta: { description: free-form, type: object, required: [source], properties: { source: { type: string } } }",
+  );
+  assert.ok(
+    removalsBetween(previous, next).includes(
+      "newly required source at #/components/schemas/Shape/properties/meta; keep it optional, and say in its description that older servers or clients leave it out",
+    ),
+  );
+});
+
+test("every operation needs a summary and a description", () => {
+  const spec = `
+paths:
+  /a:
+    get: { summary: Get a, description: Returns a. }
+    post: { summary: Make a }
+`;
+  assert.deepEqual(undocumentedOperations(spec), ["POST /a has no description"]);
 });

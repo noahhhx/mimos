@@ -1,6 +1,7 @@
 package io.github.noahhhx.mimos.api;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.base.DescribedPredicate;
@@ -14,6 +15,7 @@ import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import io.github.noahhhx.mimos.api.support.ApiExceptionHandler;
 import io.github.noahhhx.mimos.api.support.RequestLoggingConfig;
 import io.github.noahhhx.mimos.api.support.TimeConfig;
 import java.time.Clock;
@@ -28,9 +30,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.stereotype.Repository;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 
 /**
- * The module seams and domain-code rules from AGENTS.md, checked against
+ * The module seams and domain-code rules, checked against
  * the main classes of every backend module.
  */
 @AnalyzeClasses(packages = "io.github.noahhhx.mimos", importOptions = ImportOption.DoNotIncludeTests.class)
@@ -94,6 +97,15 @@ class ArchitectureTest {
             .dependOnClassesThat()
             .haveSimpleNameContaining("Household")
             .because("core takes an opaque ownerId; apps/api decides it is the caller's household (ADR-0019)");
+
+    @ArchTest
+    static final ArchRule domainErrorsMapInOnePlace = methods()
+            .that()
+            .areAnnotatedWith(ExceptionHandler.class)
+            .should()
+            .beDeclaredIn(ApiExceptionHandler.class)
+            .because(
+                    "domain errors map to problem details once, in ApiExceptionHandler, so every endpoint answers alike");
 
     private static boolean readsTheSystem(JavaCall<?> call) {
         String owner = call.getTargetOwner().getName();
