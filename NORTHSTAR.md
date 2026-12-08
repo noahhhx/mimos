@@ -1,7 +1,7 @@
 # Mimos — North Star
 
 The product vision. Non-technical by design — if you're looking for how we build
-this, read `AGENTS.md` instead.
+this, read the ADRs in `docs/decisions/` instead.
 
 ## What Mimos is
 

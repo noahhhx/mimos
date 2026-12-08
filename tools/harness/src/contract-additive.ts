@@ -13,6 +13,15 @@ function isObject(value: Json): value is Record<string, Json> {
 
 const COMPOSITIONS = ["oneOf", "anyOf", "allOf"];
 const NOT_CONTRACT = ["example", "examples"];
+const OLDER = "that older servers or clients leave it out (a client must cope without it)";
+const OLDER_PATTERN =
+  /\b(older|earlier|previous) (servers?|clients?|apps?|versions?|releases?)\b|\bbefore (version|v)\s?\d|\b(servers?|clients?|apps?) (from )?before\b/i;
+
+/** A property a released client never saw must say so, or a caller assumes it is always there. */
+function saysOlderVersionsLackIt(schema: Json): boolean {
+  return isObject(schema) && typeof schema.description === "string" && OLDER_PATTERN.test(schema.description);
+}
+
 const KEEP_OPTIONAL = "keep it optional, and say in its description that older servers or clients leave it out";
 
 function refOf(item: Json): string | undefined {
@@ -120,6 +129,11 @@ export function removals(previous: Json, next: Json, path = "#"): string[] {
       }
     } else if (key === "properties" && isObject(value)) {
       const kept = isObject(current.properties) ? current.properties : {};
+      for (const [name, schema] of Object.entries(kept)) {
+        if (!(name in value) && !saysOlderVersionsLackIt(schema)) {
+          found.push(`new property ${name} at ${path} has no description saying ${OLDER}`);
+        }
+      }
       for (const [name, schema] of Object.entries(value)) {
         if (name in kept) {
           found.push(...removals(schema, kept[name], `${here}/${name}`));
