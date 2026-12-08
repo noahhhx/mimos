@@ -96,6 +96,10 @@ in
     # stderr, so `devenv shell -- <cmd>` leaves the command's stdout clean
     # (e.g. TOKEN=$(devenv shell -- harness token)).
     echo "mimos dev shell: $(java -version 2>&1 | head -n1), node $(node --version)" >&2
+    # Commit subjects are checked as they are written, not only on the PR.
+    if [ -d .git ] && [ "$(git config core.hooksPath)" != tools/git-hooks ]; then
+      git config core.hooksPath tools/git-hooks
+    fi
     if ! docker info >/dev/null 2>&1; then
       echo "warning: no Docker daemon reachable — ./mvnw verify (Testcontainers) and compose need one" >&2
     fi
