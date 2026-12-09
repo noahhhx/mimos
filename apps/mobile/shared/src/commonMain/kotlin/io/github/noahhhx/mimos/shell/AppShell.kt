@@ -168,7 +168,7 @@ private fun ShellHeader(
         horizontalArrangement = Arrangement.spacedBy(MimosTheme.spacing.s),
     ) {
         Brand(brandMark, Modifier.weight(1f))
-        IconToggle("Toggle light and dark mode", onToggleTheme) { ThemeGlyph() }
+        IconToggle("Toggle theme", onToggleTheme) { ThemeGlyph() }
         IconToggle("Profile", onProfile, active = profileOpen) { ProfileGlyph() }
     }
 }
@@ -185,7 +185,7 @@ private fun ProfileSheet(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             when (profile) {
-                Profile.Loading -> Text("Loading your profile…", color = MimosTheme.colors.muted)
+                Profile.Loading -> Text("Loading…", color = MimosTheme.colors.muted)
                 is Profile.Failed ->
                     Text("Could not load your profile.", color = MimosTheme.colors.danger)
                 is Profile.Known -> {

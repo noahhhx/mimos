@@ -61,6 +61,6 @@ appId: io.github.noahhhx.mimos.debug
 - scrollUntilVisible:
     element: Shopping list
     direction: UP
-- tapOn: Toggle light and dark mode
+- tapOn: Toggle theme
 - takeScreenshot: shopping-list-dark
-- tapOn: Toggle light and dark mode
+- tapOn: Toggle theme

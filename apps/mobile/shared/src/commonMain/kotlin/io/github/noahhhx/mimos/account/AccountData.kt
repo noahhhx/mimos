@@ -21,9 +21,9 @@ sealed interface ParsedExport {
 fun parseExportFile(text: String): ParsedExport {
     val parsed =
         runCatching { Json.parseToJsonElement(text) }.getOrNull()
-            ?: return ParsedExport.Invalid("That file is not a Mimos export: it is not valid JSON.")
+            ?: return ParsedExport.Invalid("Not a Mimos export: invalid JSON.")
     return if (parsed is JsonObject) ParsedExport.Ok(parsed)
-    else ParsedExport.Invalid("That file is not a Mimos export.")
+    else ParsedExport.Invalid("Not a Mimos export.")
 }
 
 fun importSummary(report: ImportReport): String {

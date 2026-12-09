@@ -68,7 +68,7 @@ class ExportUpgraderTest {
     void refusesANewerVersion() {
         assertThatThrownBy(() -> upgrader.upgrade(document(4)))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("newer version of Mimos")
+                .hasMessageContaining("newer Mimos")
                 .hasMessageContaining("up to 3");
     }
 
@@ -76,10 +76,10 @@ class ExportUpgraderTest {
     void refusesWhatIsNotAnExport() {
         assertThatThrownBy(() -> upgrader.upgrade(MAPPER.createArrayNode()))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("not a Mimos export");
+                .hasMessageContaining("Not a Mimos export");
         assertThatThrownBy(() -> upgrader.upgrade(MAPPER.createObjectNode().put("format", "other")))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("not a Mimos export");
+                .hasMessageContaining("Not a Mimos export");
         assertThatThrownBy(() -> upgrader.upgrade(document(1).put("version", "1")))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("no valid format version");

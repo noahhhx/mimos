@@ -110,15 +110,15 @@ private fun HouseholdPage(model: HouseholdModel, onShare: (String) -> Unit) {
     val household by model.household.collectAsState()
     Page {
         PageHeader(title = "Household", eyebrow = "Account", modifier = gutter)
-        Section("Sharing a kitchen") {
+        Section("Sharing") {
             Text(
-                "Everyone in a household shares its recipes, ingredients, meal plans, shopping " +
-                    "lists and plugins. Each person's food log stays their own."
+                "Everyone in a household shares recipes, ingredients, plans, shopping lists, " +
+                    "and plugins. Each log stays private."
             )
         }
-        Text("Who is in it", gutter, style = MimosTheme.typography.heading)
+        Text("Members", gutter, style = MimosTheme.typography.heading)
         when (val state = household) {
-            HouseholdState.Loading -> Muted("Loading your household…", gutter)
+            HouseholdState.Loading -> Muted("Loading…", gutter)
             HouseholdState.Failed ->
                 ErrorState("Could not load your household.", model::retry, gutter)
             is HouseholdState.Loaded -> {
@@ -127,7 +127,7 @@ private fun HouseholdPage(model: HouseholdModel, onShare: (String) -> Unit) {
                         ListRow(member.displayName, trailing = if (member.you) "You" else null)
                     }
                 }
-                if (!state.shared) Muted("It is just you for now.", gutter)
+                if (!state.shared) Muted("Just you.", gutter)
             }
         }
         InviteSection(model, onShare)
@@ -141,14 +141,14 @@ private fun InviteSection(model: HouseholdModel, onShare: (String) -> Unit) {
     val invite by model.invite.collectAsState()
     Section("Invite someone") {
         Text(
-            "Create a link and send it to the person you want to share with. It works once, for " +
-                "seven days, and they choose whether to join."
+            "Send the link to the person you want to share with. It works once, for seven " +
+                "days. They choose whether to join."
         )
         Button(
             when (invite) {
                 InviteState.Creating -> "Creating…"
-                is InviteState.Created -> "Create another link"
-                else -> "Create invite link"
+                is InviteState.Created -> "Create another"
+                else -> "Create link"
             },
             onClick = model::createInvite,
             enabled = invite != InviteState.Creating,
@@ -162,7 +162,7 @@ private fun InviteSection(model: HouseholdModel, onShare: (String) -> Unit) {
                     onClick = { onShare(state.link) },
                     kind = ButtonKind.Secondary,
                 )
-                Muted("Works once, until ${dateTimeText(state.invite.expiresAt)}.")
+                Muted("Expires ${dateTimeText(state.invite.expiresAt)}.")
             }
             else -> {}
         }
@@ -173,7 +173,7 @@ private fun InviteSection(model: HouseholdModel, onShare: (String) -> Unit) {
 private fun PasteSection(model: HouseholdModel) {
     val paste by model.paste.collectAsState()
     Section("Join a household") {
-        Text("Someone sent you an invite link? Paste it here to see their household.")
+        Text("Paste an invite link to see the household.")
         TextField(
             value = paste.text,
             onValueChange = model::editPaste,
@@ -203,15 +203,12 @@ private fun LeaveSection(model: HouseholdModel) {
                 Text("Leave this household?")
                 Consequences(
                     listOf(
-                        "The household keeps its recipes, ingredients, meal plans and shopping " +
-                            "lists, including the ones you added. Export your data first if you " +
-                            "want a copy.",
-                        "You stop eating the meals planned there, and a meal only you eat is " +
-                            "removed.",
-                        "You keep your food log, but your logged meals no longer link to the " +
-                            "household's recipes.",
+                        "The household keeps its recipes, ingredients, plans, and shopping lists, " +
+                            "including yours. Export first for a copy.",
+                        "You stop eating its planned meals. Meals only you eat are removed.",
+                        "You keep your log, but logged meals no longer link to its recipes.",
                         "You keep your fuel settings and training.",
-                        "You start again in a household of your own.",
+                        "You start a household of your own.",
                     )
                 )
                 state.error?.let { Notice(it) }
@@ -242,7 +239,7 @@ private fun JoinPage(model: HouseholdModel, onSwitchInstance: (InviteLink) -> Un
         when (val state = join) {
             JoinState.Loading -> {
                 PageHeader(title = "Invite", eyebrow = "Household", modifier = gutter)
-                Muted("Loading the invite…", gutter)
+                Muted("Loading…", gutter)
             }
             JoinState.Failed -> {
                 PageHeader(title = "Invite", eyebrow = "Household", modifier = gutter)
@@ -284,12 +281,11 @@ private fun OtherInstance(
 ) {
     val gutter = Modifier.padding(horizontal = MimosTheme.spacing.page)
     val theirs = state.link.instance.origin
-    PageHeader(title = "This invite is for another Mimos", eyebrow = "Household", modifier = gutter)
-    Section("Where it was made") {
-        Text("The invite is for $theirs, and the app is connected to ${state.connected.origin}.")
+    PageHeader(title = "This invite is for another server", eyebrow = "Household", modifier = gutter)
+    Section("Other server") {
+        Text("The invite is for $theirs. The app is connected to ${state.connected.origin}.")
         Text(
-            "Switch to $theirs to sign in there and see the invite. Switching signs you out " +
-                "here, and the app keeps one Mimos at a time."
+            "Switch to $theirs to sign in and see the invite. This signs you out here."
         )
     }
     Row(gutter, horizontalArrangement = Arrangement.spacedBy(MimosTheme.spacing.s)) {
@@ -304,13 +300,13 @@ private fun Ready(state: JoinState.Ready, model: HouseholdModel) {
     val preview = state.preview
     val names = preview.members.map { it.displayName }
     PageHeader(title = "Join ${householdName(names)}?", eyebrow = "Household", modifier = gutter)
-    Section("What happens when you join") {
+    Section("If you join") {
         Text(
-            "You will share recipes, ingredients, meal plans, shopping lists and plugins with " +
+            "You will share recipes, ingredients, plans, shopping lists, and plugins with " +
                 "${listNames(names)}."
         )
         Consequences(consequencesOfJoining(preview))
-        Muted("This invite works until ${dateTimeText(preview.expiresAt)}.")
+        Muted("Expires ${dateTimeText(preview.expiresAt)}.")
     }
     state.error?.let { Notice(it, gutter) }
     Row(gutter, horizontalArrangement = Arrangement.spacedBy(MimosTheme.spacing.s)) {
@@ -326,18 +322,17 @@ private fun Ready(state: JoinState.Ready, model: HouseholdModel) {
 private fun consequencesOfJoining(preview: HouseholdInvitePreview): List<String> =
     if (preview.currentHouseholdShared) {
         listOf(
-            "You leave the household you are in now. Its recipes, ingredients, meal plans and " +
-                "shopping lists stay with it, including the ones you added.",
-            "You stop eating the meals planned there, and your logged meals no longer link to " +
-                "its recipes.",
-            "Your food log, fuel settings and training stay yours. Nobody else sees them.",
+            "You leave your current household. Its recipes, ingredients, plans, and shopping " +
+                "lists stay with it, including yours.",
+            "You stop eating its planned meals, and logged meals no longer link to its recipes.",
+            "Your log, fuel settings, and training stay private.",
         )
     } else {
         listOf(
-            "Your recipes and your own ingredients come with you, and everyone in the " +
-                "household can change them.",
-            "Your meal plans, shopping lists and plugin settings are deleted. You use the " +
-                "household's instead.",
-            "Your food log, fuel settings and training stay yours. Nobody else sees them.",
+            "Your recipes and own ingredients come with you. Everyone in the household can " +
+                "change them.",
+            "Your plans, shopping lists, and plugin settings are deleted. You use the " +
+                "household's.",
+            "Your log, fuel settings, and training stay private.",
         )
     }

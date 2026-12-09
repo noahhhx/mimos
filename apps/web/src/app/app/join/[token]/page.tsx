@@ -18,7 +18,7 @@ type Preview =
   | { state: "invalid"; message: string }
   | { state: "ok"; data: HouseholdInvitePreview };
 
-const INVALID = "This invite link is not valid. Ask for a new one.";
+const INVALID = "Invalid invite link. Ask for a new one.";
 
 /**
  * Joining a household from an invite link (ADR-0019): who is in it, then
@@ -63,7 +63,7 @@ export default function JoinPage() {
       <>
         <PageHeader eyebrow="Household" title="You have an invite" />
         <SignInPrompt returnTo={`/app/join/${encodeURIComponent(token)}`}>
-          Someone invited you to share their household on Mimos. Sign in, or create an account, to see it.
+          Someone invited you to share their household. Sign in or create an account to see it.
         </SignInPrompt>
         <OpenInApp token={token} />
       </>
@@ -74,7 +74,7 @@ export default function JoinPage() {
     return (
       <>
         <PageHeader eyebrow="Household" title="Invite" />
-        <p className="muted">Loading the invite…</p>
+        <p className="muted">Loading…</p>
       </>
     );
   }
@@ -87,7 +87,7 @@ export default function JoinPage() {
           {preview.message}
         </p>
         <p>
-          <Link href="/app">Go to your kitchen</Link>
+          <Link href="/app">Go to Kitchen</Link>
         </p>
       </>
     );
@@ -125,29 +125,26 @@ export default function JoinPage() {
       <PageHeader eyebrow="Household" title={`Join ${householdName(names)}?`} />
 
       <section className="card" aria-labelledby="what-heading">
-        <h2 id="what-heading">What happens when you join</h2>
-        <p>You will share recipes, ingredients, meal plans, shopping lists and plugins with {listNames(names)}.</p>
+        <h2 id="what-heading">If you join</h2>
+        <p>You will share recipes, ingredients, plans, shopping lists, and plugins with {listNames(names)}.</p>
         {currentHouseholdShared ? (
           <ul className="consequences">
             <li>
-              You leave the household you are in now. Its recipes, ingredients, meal plans and shopping lists stay with
-              it, including the ones you added.
+              You leave your current household. Its recipes, ingredients, plans, and shopping lists stay with it,
+              including yours.
             </li>
-            <li>You stop eating the meals planned there, and your logged meals no longer link to its recipes.</li>
-            <li>Your food log, fuel settings and training stay yours. Nobody else sees them.</li>
+            <li>You stop eating its planned meals, and logged meals no longer link to its recipes.</li>
+            <li>Your log, fuel settings, and training stay private.</li>
           </ul>
         ) : (
           <ul className="consequences">
-            <li>Your recipes and your own ingredients come with you, and everyone in the household can change them.</li>
-            <li>
-              Your meal plans, shopping lists and plugin settings are deleted. You use the household&apos;s instead.
-            </li>
-            <li>Your food log, fuel settings and training stay yours. Nobody else sees them.</li>
+            <li>Your recipes and own ingredients come with you. Everyone in the household can change them.</li>
+            <li>Your plans, shopping lists, and plugin settings are deleted. You use the household&apos;s.</li>
+            <li>Your log, fuel settings, and training stay private.</li>
           </ul>
         )}
         <p className="muted">
-          This invite works until{" "}
-          {new Date(expiresAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}.
+          Expires {new Date(expiresAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}.
         </p>
       </section>
 
@@ -173,7 +170,7 @@ export default function JoinPage() {
 function OpenInApp({ token }: { token: string }) {
   return (
     <p className="muted">
-      Using the Mimos app on Android? <a href={appJoinLink(appBaseUrl, token)}>Open in the app</a>
+      Using the Android app? <a href={appJoinLink(appBaseUrl, token)}>Open in the app</a>
     </p>
   );
 }

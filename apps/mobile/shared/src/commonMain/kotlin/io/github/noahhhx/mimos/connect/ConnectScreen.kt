@@ -32,7 +32,7 @@ fun ConnectScreen(model: ConnectModel, brandMark: Painter, connect: () -> Unit) 
                 val connecting = current is ConnectState.Connecting
                 val failure = (current as? ConnectState.Failed)?.failure
                 Text(
-                    "The address you open Mimos at in a browser, such as mimos.example.com.",
+                    "The address you open Mimos at, such as mimos.example.com.",
                     color = MimosTheme.colors.muted,
                 )
                 TextField(

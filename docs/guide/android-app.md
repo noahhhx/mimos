@@ -50,7 +50,7 @@ Three tabs are laid out for a phone held in one hand:
 
 **Settings** is the one place the web has no match for. It holds the
 light and dark choice, the server you are connected to and the version
-it runs, **Change instance** to connect somewhere else, and the app's
+it runs, **Change server** to connect somewhere else, and the app's
 version and licences.
 
 The app needs a connection to your server, except to tick off the

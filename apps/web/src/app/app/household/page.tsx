@@ -55,7 +55,7 @@ export default function HouseholdPage() {
     return (
       <>
         <PageHeader title="Household" />
-        <SignInPrompt>You need to sign in to use Mimos.</SignInPrompt>
+        <SignInPrompt>Sign in to use Mimos.</SignInPrompt>
       </>
     );
   }
@@ -105,16 +105,16 @@ export default function HouseholdPage() {
       <PageHeader eyebrow="Account" title="Household" />
 
       <section className="card" aria-labelledby="about-heading">
-        <h2 id="about-heading">Sharing a kitchen</h2>
+        <h2 id="about-heading">Sharing</h2>
         <p>
-          Everyone in a household shares its recipes, ingredients, meal plans, shopping lists and plugins. Each
-          person&apos;s food log stays their own.
+          Everyone in a household shares recipes, ingredients, plans, shopping lists, and plugins. Each log stays
+          private.
         </p>
       </section>
 
       <section className="household-section" aria-labelledby="members-heading">
-        <h2 id="members-heading">Who is in it</h2>
-        {household.state === "loading" && <p className="muted">Loading your household…</p>}
+        <h2 id="members-heading">Members</h2>
+        {household.state === "loading" && <p className="muted">Loading…</p>}
         {household.state === "error" && (
           <p className="card error" role="alert">
             Could not load your household.
@@ -130,7 +130,7 @@ export default function HouseholdPage() {
                 </li>
               ))}
             </ul>
-            {!shared && <p className="muted">It is just you for now.</p>}
+            {!shared && <p className="muted">Just you.</p>}
           </>
         )}
       </section>
@@ -138,11 +138,11 @@ export default function HouseholdPage() {
       <section className="household-section" aria-labelledby="invite-heading">
         <h2 id="invite-heading">Invite someone</h2>
         <p>
-          Create a link and send it to the person you want to share with. It works once, for seven days, and they choose
-          whether to join.
+          Send the link to the person you want to share with. It works once, for seven days. They choose whether to
+          join.
         </p>
         <button type="button" className="button" onClick={() => void createInvite()} disabled={inviting}>
-          {inviting ? "Creating…" : invite ? "Create another link" : "Create invite link"}
+          {inviting ? "Creating…" : invite ? "Create another" : "Create link"}
         </button>
         {inviteError && (
           <p className="card error" role="alert">
@@ -161,11 +161,11 @@ export default function HouseholdPage() {
               </button>
               <span className="muted" role="status">
                 {copied === "yes" && "Copied."}
-                {copied === "failed" && "Could not copy. Select the link and copy it yourself."}
+                {copied === "failed" && "Could not copy. Select the link and copy it."}
               </span>
             </div>
             <p className="muted">
-              Works once, until{" "}
+              Expires{" "}
               {new Date(invite.expiresAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}.
             </p>
           </div>
@@ -185,13 +185,13 @@ export default function HouseholdPage() {
               <h3 id="leave-confirm-heading">Leave this household?</h3>
               <ul className="consequences">
                 <li>
-                  The household keeps its recipes, ingredients, meal plans and shopping lists, including the ones you
-                  added. Export your data first if you want a copy.
+                  The household keeps its recipes, ingredients, plans, and shopping lists, including yours. Export first
+                  for a copy.
                 </li>
-                <li>You stop eating the meals planned there, and a meal only you eat is removed.</li>
-                <li>You keep your food log, but your logged meals no longer link to the household&apos;s recipes.</li>
+                <li>You stop eating its planned meals. Meals only you eat are removed.</li>
+                <li>You keep your log, but logged meals no longer link to its recipes.</li>
                 <li>You keep your fuel settings and training.</li>
-                <li>You start again in a household of your own.</li>
+                <li>You start a household of your own.</li>
               </ul>
               {leaveError && (
                 <p className="card error" role="alert">

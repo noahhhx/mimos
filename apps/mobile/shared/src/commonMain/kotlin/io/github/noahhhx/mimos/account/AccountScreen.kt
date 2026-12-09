@@ -40,11 +40,10 @@ fun AccountScreen(model: AccountModel) {
         PageHeader(title = "Your data", eyebrow = "Account")
         Section("Export") {
             Text(
-                "Download your recipes, meal plans, shopping lists, food log, and fuel settings " +
-                    "with the training you added by hand as one file. In a shared household, it " +
-                    "holds the household's recipes and lists but only the meals you eat and your " +
-                    "own food log. Keep it somewhere safe. You can import it into a fresh " +
-                    "account, here or on another Mimos."
+                "Download your recipes, plans, shopping lists, log, fuel settings, and training " +
+                    "as one file. In a shared household it holds the household's recipes and " +
+                    "lists, but only your meals and your own log. Import it into a new account, " +
+                    "here or on another server."
             )
             when (val state = export) {
                 is ExportState.Failed -> Notice(state.message)
@@ -57,7 +56,7 @@ fun AccountScreen(model: AccountModel) {
                     is ExportState.Ready,
                     is ExportState.Choosing,
                     ExportState.Writing -> "Saving…"
-                    else -> "Download export"
+                    else -> "Download"
                 },
                 onClick = model::startExport,
                 enabled = !export.inProgress,
@@ -65,10 +64,9 @@ fun AccountScreen(model: AccountModel) {
         }
         Section("Import") {
             Text(
-                "Restore an export into this account. Import only works into an empty account, " +
-                    "one with no recipes, ingredients of your own, plans, shopping lists, logged " +
-                    "meals, fuel settings or training yet, so nothing here is ever overwritten or " +
-                    "doubled up."
+                "Restore an export into this account. The account must be empty: no recipes, own " +
+                    "ingredients, plans, shopping lists, logged meals, fuel settings, or " +
+                    "training. Nothing is overwritten."
             )
             val importing = import.status == ImportStatus.Importing
             Text("Export file", style = MimosTheme.typography.label)

@@ -38,8 +38,7 @@ const twemojiFlags = localFont({
 
 export const metadata: Metadata = {
   title: "Mimos",
-  description:
-    "A recipe companion for people who cook: a free recipe library, personal recipes, meal planning, shopping lists, and a picture of what you're actually eating.",
+  description: "A free recipe library, your own recipes, meal plans, shopping lists, and a log of what you eat.",
 };
 
 /**

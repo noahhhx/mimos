@@ -203,7 +203,7 @@ class AccountModelTest {
         val state = fixture.imported("notes.txt", "recipes, plans")
 
         assertEquals(
-            ImportStatus.Failed("That file is not a Mimos export: it is not valid JSON."),
+            ImportStatus.Failed("Not a Mimos export: invalid JSON."),
             state.status,
         )
         assertTrue(fixture.server.imported.isEmpty())

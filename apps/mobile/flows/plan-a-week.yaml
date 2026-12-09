@@ -59,12 +59,12 @@ appId: io.github.noahhhx.mimos.debug
 - assertNotVisible: Banana
 - tapOn: This week
 - assertVisible: Banana
-- tapOn: Toggle light and dark mode
+- tapOn: Toggle theme
 - takeScreenshot: plan-week-dark
 - tapOn: Banana
 - takeScreenshot: plan-meal-dark
 - tapOn: ← Plan
-- tapOn: Toggle light and dark mode
+- tapOn: Toggle theme
 - tapOn:
     text: Add Breakfast for .*
     index: 0

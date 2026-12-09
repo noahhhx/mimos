@@ -143,7 +143,7 @@ public class HouseholdService {
         }
         Stream.of(current, target).sorted().forEach(identity::lockHousehold);
         if (!households.markUsed(tokenHash, clock.instant())) {
-            throw new InviteNoLongerValidException("This invite link was already used. Ask for a new one.");
+            throw new InviteNoLongerValidException("Invite already used. Ask for a new one.");
         }
         if (isShared(current)) {
             stepOut(caller.id(), current);
@@ -190,12 +190,12 @@ public class HouseholdService {
     private HouseholdRepository.Invite requireUsable(String tokenHash) {
         HouseholdRepository.Invite invite = households
                 .findInvite(tokenHash)
-                .orElseThrow(() -> new NoSuchElementException("This invite link is not valid. Ask for a new one."));
+                .orElseThrow(() -> new NoSuchElementException("Invalid invite link. Ask for a new one."));
         if (invite.usedAt() != null) {
-            throw new InviteNoLongerValidException("This invite link was already used. Ask for a new one.");
+            throw new InviteNoLongerValidException("Invite already used. Ask for a new one.");
         }
         if (!clock.instant().isBefore(invite.expiresAt())) {
-            throw new InviteNoLongerValidException("This invite link has expired. Ask for a new one.");
+            throw new InviteNoLongerValidException("Invite expired. Ask for a new one.");
         }
         return invite;
     }

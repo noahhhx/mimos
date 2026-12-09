@@ -134,7 +134,7 @@ public class AccountImporter {
         identity.lockHousehold(householdId);
         if (households.isShared(householdId)) {
             throw new AccountNotEmptyException("Import needs an account of your own, and you share a household."
-                    + " Leave the household first, or import into a fresh account.");
+                    + " Leave it first, or import into a new account.");
         }
         if (recipes.hasOwned(householdId)
                 || ingredients.hasOwned(householdId)
@@ -143,9 +143,9 @@ public class AccountImporter {
                 || shoppingLists.hasItems(householdId)
                 || mealLogs.hasLogs(importer.id())
                 || fuel.hasData(importer.id())) {
-            throw new AccountNotEmptyException("Import needs an empty account, and this one already has recipes,"
-                    + " recipe tabs, ingredients, planned meals, shopping lists, logged meals, fuel settings, or training."
-                    + " Import into a fresh account instead.");
+            throw new AccountNotEmptyException("Import needs an empty account. This one has recipes,"
+                    + " tabs, ingredients, planned meals, shopping lists, logged meals, fuel settings, or training."
+                    + " Import into a new account.");
         }
 
         Run run = new Run(importer);
@@ -537,13 +537,13 @@ public class AccountImporter {
                     effects.add(count(counts.loggedMealsUnlinked, "logged meal") + " kept without the recipe link");
                 }
                 if (counts.tabsKeptWithout > 0) {
-                    effects.add(count(counts.tabsKeptWithout, "recipe tab") + " kept without it");
+                    effects.add(count(counts.tabsKeptWithout, "tab") + " kept without it");
                 }
-                warnings.add("Library recipe \"" + slug + "\" is not in this instance's library: "
+                warnings.add("Library recipe \"" + slug + "\" is not in this server's library: "
                         + String.join(", ", effects) + ".");
             });
             missingCatalogSlugs.forEach((slug, recipeTitles) -> warnings.add("Ingredient \"" + slug
-                    + "\" is not in this instance's catalog, so it no longer counts toward nutrition in "
+                    + "\" is not in this server's catalog, so it no longer counts toward nutrition in "
                     + String.join(
                             ", ",
                             recipeTitles.stream()
@@ -551,7 +551,7 @@ public class AccountImporter {
                                     .toList())
                     + ", which keep the nutrition they were exported with."));
             missingFoodSlugs.forEach((slug, skipped) -> warnings.add("Ingredient \"" + slug
-                    + "\" is not in this instance's catalog: " + count(skipped, "planned food") + " skipped."));
+                    + "\" is not in this server's catalog: " + count(skipped, "planned food") + " skipped."));
             return warnings;
         }
     }

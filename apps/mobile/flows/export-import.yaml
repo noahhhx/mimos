@@ -27,8 +27,8 @@ tags:
 - assertVisible: Your recipe · .*
 - tapOn: Profile
 - tapOn: Your data
-- assertVisible: Download export
-- tapOn: Download export
+- assertVisible: Download
+- tapOn: Download
 - assertVisible: mimos-export-\d{4}-\d{2}-\d{2}\.json
 - tapOn: SAVE
 - assertVisible: Saved mimos-export-\d{4}-\d{2}-\d{2}.*\.json\.

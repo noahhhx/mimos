@@ -56,23 +56,23 @@ fun SettingsScreen(
                             Choice(choice.label, choice == chosen, { theme.choose(choice) })
                         }
                     }
-                    Muted("Mimos uses light until you choose dark, whatever the phone is set to.")
+                    Muted("Light until you choose dark, whatever the phone is set to.")
                 }
-                Section("Instance") {
+                Section("Server") {
                     Text(webOrigin)
                     Muted("Runs Mimos $serverVersion.")
                     Button(
-                        "Change instance",
+                        "Change server",
                         onClick = onChangeInstance,
                         kind = ButtonKind.Secondary,
                     )
-                    Muted("Signs you out, so you can connect to another Mimos.")
+                    Muted("Signs you out so you can connect to another server.")
                 }
                 Section("This app") {
                     Text("Mimos for Android $APP_VERSION")
                     Muted(
-                        "Mimos is free software under the GNU General Public License, version 3. " +
-                            "It is built on the open source software below."
+                        "Free software under the GNU General Public License, version 3. " +
+                            "Built on the open source software below."
                     )
                 }
                 Text("Licences", style = MimosTheme.typography.heading)

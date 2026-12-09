@@ -55,7 +55,7 @@ public final class ExportUpgrader {
         if (!(document instanceof ObjectNode exported)
                 || !document.path("format").isString()
                 || !FORMAT.equals(document.path("format").asString())) {
-            throw new IllegalArgumentException("This is not a Mimos export: it needs \"format\": \"" + FORMAT + "\".");
+            throw new IllegalArgumentException("Not a Mimos export: \"format\" must be \"" + FORMAT + "\".");
         }
         JsonNode versionNode = exported.path("version");
         if (!versionNode.isIntegralNumber() || !versionNode.canConvertToInt() || versionNode.asInt() < 1) {
@@ -63,9 +63,9 @@ public final class ExportUpgrader {
         }
         int version = versionNode.asInt();
         if (version > currentVersion()) {
-            throw new IllegalArgumentException("This export was made by a newer version of Mimos (format version "
-                    + version + "); this instance reads versions up to " + currentVersion()
-                    + ". Upgrade Mimos, then import again.");
+            throw new IllegalArgumentException("This export is from a newer Mimos (format version "
+                    + version + "). This server reads up to " + currentVersion()
+                    + ". Update Mimos, then import again.");
         }
         ObjectNode upgraded = exported.deepCopy();
         for (int from = version; from < currentVersion(); from++) {

@@ -31,9 +31,9 @@ tags:
 - copyTextFrom: Choose .*
 - evalScript: ${output.country = maestro.copiedText.substring(7)}
 - takeScreenshot: wheel-landed
-- tapOn: Toggle light and dark mode
+- tapOn: Toggle theme
 - takeScreenshot: wheel-landed-dark
-- tapOn: Toggle light and dark mode
+- tapOn: Toggle theme
 - tapOn: Choose .*
 # Up to the panel's own row, which names the country: "Change country" can come into view while
 # that row is still under the header, as it did for Saint Vincent and the Grenadines.

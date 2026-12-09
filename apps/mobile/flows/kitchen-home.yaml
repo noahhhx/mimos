@@ -39,6 +39,6 @@ appId: io.github.noahhhx.mimos.debug
 - tapOn: Swap meal
 - assertVisible: Remove from plan
 - tapOn: Kitchen
-- tapOn: Toggle light and dark mode
+- tapOn: Toggle theme
 - takeScreenshot: kitchen-home-dark
-- tapOn: Toggle light and dark mode
+- tapOn: Toggle theme
