@@ -157,6 +157,9 @@ export default function ShoppingListPage() {
             <button type="button" className="button secondary" onClick={() => setWeekStart(addDays(weekStart, -7))}>
               ← Previous
             </button>
+            <button type="button" className="button secondary" onClick={() => setWeekStart(mondayOf(new Date()))}>
+              This week
+            </button>
             <button type="button" className="button secondary" onClick={() => setWeekStart(addDays(weekStart, 7))}>
               Next →
             </button>
