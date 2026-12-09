@@ -13,11 +13,12 @@
 openapi: 3.1.0
 info:
   title: Mimos API
-  version: 0.17.0
+  version: 0.18.0
   description: |
     The Mimos recipe companion API. Endpoints require a bearer token issued
     by the instance's Keycloak realm unless they live under `/api/v1/public`
-    (read-only library access for SEO pages); failures are reported as
+    (read-only library access for SEO pages, and shared recipes opened by
+    their link); failures are reported as
     RFC 9457 problem-details.
 
     Every response carries an `X-Request-Id` header. Clients may send their
@@ -795,6 +796,78 @@ paths:
         '404':
           $ref: '#/components/responses/Problem'
 
+  /api/v1/recipes/{recipeId}/share:
+    parameters:
+      - $ref: '#/components/parameters/RecipeId'
+    put:
+      tags: [recipes]
+      operationId: shareRecipe
+      summary: Share a personal recipe by link
+      description: >
+        Makes one of the household's own recipes readable by anyone who has
+        its link, with no account (ADR-0037). The share is the link to the
+        live recipe, so edits show on the next view; it covers the recipe's
+        sub-recipes, which belong to the household, and nothing else of the
+        household. There is one share per recipe:
+        repeating this returns the existing share and its token. Give the
+        person the link `/shared/{token}` on this Mimos. Any member of the
+        household may share. A recipe of another household is a 404, and
+        curated library recipes cannot be shared (403).
+      responses:
+        '200':
+          description: The recipe's share, new or existing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeShare'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    get:
+      tags: [recipes]
+      operationId: getRecipeShare
+      summary: A personal recipe's share link, if it is shared
+      description: >
+        The share of one of the household's own recipes, so its link can be
+        shown again. A recipe that is not shared is a 404, as is a recipe
+        of another household. Curated library recipes cannot be shared
+        (403).
+      responses:
+        '200':
+          description: The recipe's share.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeShare'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    delete:
+      tags: [recipes]
+      operationId: unshareRecipe
+      summary: Stop sharing a personal recipe
+      description: >
+        Ends the recipe's share, so its link stops working at once.
+        Stopping a recipe that is not shared is not an error. Sharing it
+        again makes a new link. Any member of the household may stop
+        sharing. A recipe of another household is a 404, and curated
+        library recipes cannot be shared (403).
+      responses:
+        '204':
+          description: Not shared any more.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+
   /api/v1/recipes/{recipeId}/pictures:
     parameters:
       - $ref: '#/components/parameters/RecipeId'
@@ -892,6 +965,36 @@ paths:
         '401':
           $ref: '#/components/responses/Problem'
         '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+
+  /api/v1/shared-recipes/{token}/import:
+    parameters:
+      - $ref: '#/components/parameters/ShareToken'
+    post:
+      tags: [recipes]
+      operationId: importSharedRecipe
+      summary: Copy a shared recipe into the caller's household
+      description: >
+        Copies the shared recipe, and every sub-recipe it reaches, into the
+        caller's household (ADR-0037). Each copy has a new id, and the
+        sub-recipe lines link to the new copies; a link to a recipe that was
+        not copied is cleared. The household ingredients the recipes name
+        are copied too, unless the caller's household is the sharing one,
+        and shared catalog ingredients stay as they are. Steps, tags,
+        nutrition, and pictures come along; the rating does not. The copy does not follow later edits to the original. Every
+        call makes a new copy, even for a recipe of the caller's own
+        household. An unknown or revoked token is a 404. Returns the copy
+        of the shared recipe.
+      responses:
+        '201':
+          description: The caller's copy of the shared recipe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeDetail'
+        '401':
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
@@ -1392,6 +1495,68 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RecipeDetail'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /api/v1/public/shared-recipes/{token}:
+    parameters:
+      - $ref: '#/components/parameters/ShareToken'
+    get:
+      tags: [public]
+      operationId: getSharedRecipe
+      x-mcp: false
+      summary: A shared recipe and its sub-recipes (unauthenticated)
+      description: >
+        What a share link opens, with no sign-in (ADR-0037): the shared
+        recipe and every recipe it uses as an ingredient, directly or
+        through other recipes, that belongs to the sharing household. Links
+        into any other household are left out. The
+        household's rating is not included. An unknown or revoked token is
+        a 404.
+      responses:
+        '200':
+          description: The shared recipe and its sub-recipes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedRecipe'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /api/v1/public/shared-recipes/{token}/recipes/{recipeId}/pictures/{pictureId}:
+    parameters:
+      - $ref: '#/components/parameters/ShareToken'
+      - $ref: '#/components/parameters/RecipeId'
+      - name: pictureId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [public]
+      operationId: getSharedRecipePicture
+      x-mcp: false
+      summary: The image of a picture of a shared recipe (unauthenticated)
+      description: >
+        The image of one picture of the shared recipe or of one of its
+        sub-recipes in the same share, as it was uploaded. A recipe outside
+        the share, an unknown picture, and an unknown or revoked token are
+        all a 404.
+      responses:
+        '200':
+          description: The image.
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
         '404':
           $ref: '#/components/responses/Problem'
   /api/v1/public/instance:
@@ -1973,6 +2138,12 @@ components:
       schema:
         type: string
         format: uuid
+    ShareToken:
+      name: token
+      in: path
+      required: true
+      schema:
+        type: string
     CollectionId:
       name: collectionId
       in: path
@@ -2758,6 +2929,35 @@ components:
           type: integer
           minimum: 1
           maximum: 5
+    RecipeShare:
+      type: object
+      description: >
+        A recipe's share link (ADR-0037). The link is `/shared/{token}` on
+        this Mimos. Unlike an invite token, the token is kept so the link can
+        be shown again; it grants reading the recipe and nothing else.
+      required: [token, createdAt]
+      properties:
+        token:
+          type: string
+          description: The secret in the link, 43 characters of base64url.
+        createdAt:
+          type: string
+          format: date-time
+    SharedRecipe:
+      type: object
+      description: >
+        A shared recipe with the recipes it uses as ingredients, directly or
+        through other recipes, that the share reaches (ADR-0037). The
+        household's rating is absent from every recipe.
+      required: [recipe, subRecipes]
+      properties:
+        recipe:
+          $ref: '#/components/schemas/RecipeDetail'
+        subRecipes:
+          type: array
+          description: Sub-recipes of the household or the library, each once, in no set order.
+          items:
+            $ref: '#/components/schemas/RecipeDetail'
     RecipePicture:
       type: object
       description: A picture of a recipe. Its image is served by getRecipePicture.
