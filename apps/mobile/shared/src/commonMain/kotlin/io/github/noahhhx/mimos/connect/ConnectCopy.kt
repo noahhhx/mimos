@@ -16,16 +16,16 @@ fun Discovery.Failure.message(): String =
             "Not a web address. Use the address you open Mimos at in a browser, such as mimos.example.com."
         InsecureAddress -> "Mimos needs an https:// address."
         Discovery.InsecureServer ->
-            "This server sends the app to an http:// address. Whoever runs it must serve Mimos over https://."
+            "This server sends the app to an http:// address. Its admin must serve Mimos over https://."
         Discovery.Unreachable ->
             "Could not reach that address. Check it and your connection."
         Discovery.NotMimos ->
             "That address is not Mimos. Use the address you open Mimos at in a browser."
         is Discovery.ServerTooOld ->
             if (serverVersion != null && MIN_SERVER_VERSION > Version(0, 0, 0)) {
-                "This server runs Mimos $serverVersion. The app needs $MIN_SERVER_VERSION or later. Ask whoever runs it to update."
+                "This server runs Mimos $serverVersion. The app needs $MIN_SERVER_VERSION or later. Ask its admin to update it."
             } else {
-                "This server runs an older Mimos than the app supports. Ask whoever runs it to update."
+                "This server runs an older Mimos than the app supports. Ask its admin to update it."
             }
         is Discovery.AppTooOld ->
             "This server needs app version $minAppVersion or later. Update the app, then connect again."

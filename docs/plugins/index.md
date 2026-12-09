@@ -24,15 +24,15 @@ it and is the quickest way to start your own.
 
 A manifest, and one endpoint per capability you declare:
 
-- `GET /manifest` — identity and capabilities. The `schema` is
+- `GET /manifest`: identity and capabilities. The `schema` is
   `mimos.plugin.manifest/v1`; declare API version `1` and the
   capabilities you serve, `plan-suggestions`, `week-panel`, or both.
   Mimos validates the manifest at startup.
-- `POST /v1/plan-suggestions` — Mimos sends a context snapshot and you
+- `POST /v1/plan-suggestions`: Mimos sends a context snapshot and you
   respond with suggestion cards. Respond within the server's timeout
   (default 2s); a failure means you contribute nothing for that request,
   never an error for the user.
-- `POST /v1/week-panel` — Mimos asks for your panel for one week, shown
+- `POST /v1/week-panel`: Mimos asks for your panel for one week, shown
   on the plan page. See [Week panels](#week-panels).
 
 ## What data your plugin receives
@@ -41,7 +41,7 @@ Mimos calls your plugin only for households that turned it on in the
 Plugins page (see [Plugins](../guide/plugins.md)). For those households,
 these fields are the entire data surface in v1:
 
-- `subject` — the household, as a pseudonym: a UUID that stays the same
+- `subject`: the household, as a pseudonym: a UUID that stays the same
   for one household and your plugin, is different for every other
   plugin, and is unrelated to any member's account or name. A user on
   their own is a household of one. Members come and go, and someone who
@@ -49,12 +49,12 @@ these fields are the entire data surface in v1:
   person. Keep what your plugin remembers against it, in your own storage.
   Mimos never shares or exports that data, and losing it only makes your
   plugin forget.
-- `weekStartDate` — the Monday of the week being planned.
-- `plannedSlots` — meals already in the plan: date, meal type, servings,
+- `weekStartDate`: the Monday of the week being planned.
+- `plannedSlots`: meals already in the plan: date, meal type, servings,
   not who eats them. A `recipeId` appears only for **library** recipes;
   personal recipes contribute their shape, never their identity or
   content.
-- `libraryRecipes` — the library catalog: id, title, tags, servings. This
+- `libraryRecipes`: the library catalog: id, title, tags, servings. This
   is the only recipe data a plugin sees. Profiles, identities, personal
   recipes, and logs never cross the plugin boundary.
 
