@@ -46,7 +46,7 @@ export function PicturesField({
     // Remove and Add are disabled while preparing, so `draft` is still current.
     const added = addPicks(draft, picks);
     if (added.leftOut > 0) {
-      failed.push(`A recipe can have ${MAX_PICTURES} pictures, so ${added.leftOut} of them were left out.`);
+      failed.push(`A recipe can have ${MAX_PICTURES} pictures. ${added.leftOut} were left out.`);
     }
     setProblems(failed);
     setPreparing(false);
@@ -56,10 +56,7 @@ export function PicturesField({
   return (
     <>
       <h2>Pictures</h2>
-      <p className="muted">
-        Up to {MAX_PICTURES}, shown above the method in this order. They are shrunk before they are sent, and saved with
-        the recipe.
-      </p>
+      <p className="muted">Up to {MAX_PICTURES}, shown above the method in this order.</p>
       {draft.slots.length > 0 && (
         <ul className="picture-row compact" aria-label="Pictures">
           {draft.slots.map((slot, index) => {

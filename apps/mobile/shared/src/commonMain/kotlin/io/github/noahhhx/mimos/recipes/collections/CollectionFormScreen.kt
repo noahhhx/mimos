@@ -113,7 +113,7 @@ private fun Form(
 
         Label("Tags")
         Text(
-            "Every recipe with any of these tags is in the tab, as it gets them.",
+            "Recipes with any of these tags are in the tab.",
             style = MimosTheme.typography.small,
             color = colors.muted,
         )
@@ -210,7 +210,7 @@ private fun Form(
             Button(
                 when {
                     form.saving -> "Saving…"
-                    form.saved != null -> "Save changes"
+                    form.saved != null -> "Save"
                     else -> "Create tab"
                 },
                 tabs::save,
@@ -230,7 +230,7 @@ private fun Form(
 
     if (confirmDelete) {
         MimosDialog(
-            title = "Delete “${form.saved?.name ?: draft.name}”?",
+            title = "Delete \"${form.saved?.name ?: draft.name}\"?",
             onDismiss = { confirmDelete = false },
             actions = {
                 Button("Cancel", onClick = { confirmDelete = false }, kind = ButtonKind.Secondary)
@@ -244,7 +244,7 @@ private fun Form(
                 )
             },
         ) {
-            Text("Its recipes stay where they are. This cannot be undone.", color = colors.muted)
+            Text("Its recipes stay. This cannot be undone.", color = colors.muted)
         }
     }
 }

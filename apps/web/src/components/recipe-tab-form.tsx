@@ -37,21 +37,21 @@ import {
 
 const tabApi: TabApi = {
   create: (input) =>
-    apiCall(() => createRecipeCollection({ client: apiClient, body: input }), "The API rejected the tab."),
+    apiCall(() => createRecipeCollection({ client: apiClient, body: input }), "Could not save the tab."),
   replace: (collectionId, input) =>
     apiCall(
       () => replaceRecipeCollection({ client: apiClient, path: { collectionId }, body: input }),
-      "The API rejected the tab.",
+      "Could not save the tab.",
     ),
   uploadCover: (collectionId, blob) =>
     apiCall(
       () => setRecipeCollectionPicture({ client: apiClient, path: { collectionId }, body: { file: blob } }),
-      "The picture could not be saved. Save again to retry.",
+      "Could not save the picture. Save again to retry.",
     ),
   removeCover: (collectionId) =>
     apiCall(
       () => deleteRecipeCollectionPicture({ client: apiClient, path: { collectionId } }),
-      "The picture could not be removed. Save again to retry.",
+      "Could not remove the picture. Save again to retry.",
     ),
   setDefault: (collectionId, on) =>
     apiCall(
@@ -59,7 +59,7 @@ const tabApi: TabApi = {
         on
           ? setDefaultRecipeCollection({ client: apiClient, path: { collectionId } })
           : clearDefaultRecipeCollection({ client: apiClient, path: { collectionId } }),
-      "The default could not be changed. Save again to retry.",
+      "Could not change the default. Save again to retry.",
     ),
 };
 
@@ -115,21 +115,21 @@ export function RecipeTabForm({ initial }: { initial?: RecipeCollection }) {
     setProgress(done);
     setSaving(false);
     if (done.error || !done.saved) {
-      setErrors([done.error ?? "The API rejected the tab."]);
+      setErrors([done.error ?? "Could not save the tab."]);
       return;
     }
     router.push(`/app/recipes?tab=${done.saved.id}`);
   };
 
   const remove = async () => {
-    if (!saved || !confirm(`Delete the tab “${saved.name}”? Its recipes stay where they are.`)) {
+    if (!saved || !confirm(`Delete "${saved.name}"? Its recipes stay.`)) {
       return;
     }
     setSaving(true);
     const result = await deleteRecipeCollection({ client: apiClient, path: { collectionId: saved.id } });
     setSaving(false);
     if (result.error) {
-      setErrors([problemDetail(result, "The tab could not be deleted.")]);
+      setErrors([problemDetail(result, "Could not delete the tab.")]);
       return;
     }
     router.push("/app/recipes");
@@ -165,7 +165,7 @@ export function RecipeTabForm({ initial }: { initial?: RecipeCollection }) {
       </label>
 
       <h2>Picture</h2>
-      <p className="muted">The tab's tile in the gallery. It is shrunk before it is sent.</p>
+      <p className="muted">The tab's tile in the gallery.</p>
       {draft.cover.kind !== "none" && (
         <div className="tab-form-cover">
           {draft.cover.kind === "new" ? (
@@ -206,7 +206,7 @@ export function RecipeTabForm({ initial }: { initial?: RecipeCollection }) {
       </p>
 
       <h2>Tags</h2>
-      <p className="muted">Every recipe with any of these tags is in the tab, including ones you add later.</p>
+      <p className="muted">Recipes with any of these tags are in the tab.</p>
       {tags.length > 0 && (
         // biome-ignore lint/a11y/useSemanticElements: a <fieldset> has the same group role but brings its own border, padding, and form semantics.
         <div className="button-row" role="group" aria-label="Tags">
@@ -299,7 +299,7 @@ export function RecipeTabForm({ initial }: { initial?: RecipeCollection }) {
 
       <p className="actions">
         <button type="submit" className="button" disabled={busy}>
-          {saving ? "Saving…" : saved ? "Save changes" : "Create tab"}
+          {saving ? "Saving…" : saved ? "Save" : "Create tab"}
         </button>
         <button
           type="button"

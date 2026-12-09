@@ -54,7 +54,7 @@ fun NewIngredientPanel(
     ) {
         Label("New ingredient")
         Text(
-            "A new ingredient of your own. Copy its nutrition from the label; only you will see it.",
+            "Copy nutrition from the label. Only you can see it.",
             style = MimosTheme.typography.small,
             color = colors.muted,
         )

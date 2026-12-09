@@ -84,12 +84,12 @@ choose a different tab, or none.
 ### Editing and deleting a tab
 
 Open the tab and choose **Edit tab**. Change what you like and choose
-**Save changes**. To change the cover, choose **Replace picture** or
+**Save**. To change the cover, choose **Replace picture** or
 **Remove picture**. If something can't be saved, the form stays open and
 says why. Save again to send the rest.
 
-To delete the tab, choose **Delete tab** in its form. Its recipes stay
-where they are. Once a household has no tabs, Recipes opens on **My
+To delete the tab, choose **Delete tab** in its form. Its recipes stay.
+Once a household has no tabs, Recipes opens on **My
 recipes** again.
 
 Tabs travel with your recipes in [your export](your-data.md).
@@ -221,7 +221,7 @@ Your recipes can have up to 8 pictures. Library recipes have none.
 1. Open the recipe and choose **Edit**, or start a new recipe.
 2. Under **Pictures**, choose **Add pictures** and pick one or more JPEG,
    PNG, or WebP pictures. A phone's camera roll works too.
-3. Choose **Save changes**, or **Create recipe** for a new one.
+3. Choose **Save**, or **Create recipe** for a new one.
 
 ![The Pictures section of the recipe form](../assets/screenshots/recipe-pictures-form.png)
 

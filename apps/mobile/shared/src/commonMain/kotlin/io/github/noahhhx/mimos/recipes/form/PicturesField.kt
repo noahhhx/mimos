@@ -45,8 +45,7 @@ internal fun PicturesField(
     val picker = rememberPicturePicker(model::addPictures)
     Column(verticalArrangement = Arrangement.spacedBy(spacing.m)) {
         Text(
-            "Up to $MAX_PICTURES, shown above the method in this order. They are shrunk before " +
-                "they are sent, and saved with the recipe.",
+            "Up to $MAX_PICTURES, shown above the method in this order.",
             style = MimosTheme.typography.small,
             color = colors.muted,
         )

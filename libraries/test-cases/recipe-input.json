@@ -58,7 +58,7 @@
           { "quantity": "0", "unit": "", "name": "salt" }
         ]
       },
-      "expected": { "errors": ["Ingredient 2's amount must be more than 0, or leave it blank for \"to taste\"."] }
+      "expected": { "errors": ["Ingredient 2's amount must be more than 0, or blank."] }
     },
     {
       "name": "rejects a negative amount and one that is not a number",
@@ -70,8 +70,8 @@
       },
       "expected": {
         "errors": [
-          "Ingredient 1's amount must be more than 0, or leave it blank for \"to taste\".",
-          "Ingredient 2's amount must be more than 0, or leave it blank for \"to taste\"."
+          "Ingredient 1's amount must be more than 0, or blank.",
+          "Ingredient 2's amount must be more than 0, or blank."
         ]
       }
     },

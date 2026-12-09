@@ -116,8 +116,8 @@ appId: io.github.noahhhx.mimos.debug
 - scrollUntilVisible:
     element: Uses your recipe ${output.title} \(makes 2 servings\)\.
 - scrollUntilVisible:
-    element: Save changes
-- tapOn: Save changes
+    element: Save
+- tapOn: Save
 - assertVisible: Uses the soup the flow wrote first\.
 - tapOn: Delete
 - assertVisible: Delete "${output.lunch}"\?

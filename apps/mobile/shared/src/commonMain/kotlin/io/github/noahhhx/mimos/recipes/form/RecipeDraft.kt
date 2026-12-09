@@ -147,7 +147,7 @@ fun RecipeDraft.toRecipeInput(): CheckedRecipe {
         if (name == "") errors += "$label needs a name."
         val quantity = if (amount == "") null else jsNumber(amount)
         if (quantity != null && !(quantity.isFinite() && quantity > 0)) {
-            errors += "$label's amount must be more than 0, or leave it blank for \"to taste\"."
+            errors += "$label's amount must be more than 0, or blank."
         }
         lines +=
             IngredientQuantity(

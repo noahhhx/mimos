@@ -138,7 +138,7 @@ class RecipeFormModel(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (failure: Exception) {
-                    RecipeFormState.Failed(describe(failure, "The API rejected the request."))
+                    RecipeFormState.Failed(describe(failure, "Could not load the recipe."))
                 }
             mutableState.value = loaded
             estimateIfChanged()
@@ -289,8 +289,7 @@ class RecipeFormModel(
                     if (leftOut == 0) emptyList()
                     else
                         listOf(
-                            "A recipe can have $MAX_PICTURES pictures, so $leftOut of them were " +
-                                "left out."
+                            "A recipe can have $MAX_PICTURES pictures. $leftOut were left out."
                         )
                 current.copy(
                     pictures = pictures,
@@ -327,7 +326,7 @@ class RecipeFormModel(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (failure: Exception) {
-                    val message = describe(failure, "The API rejected the recipe.")
+                    val message = describe(failure, "Could not save the recipe.")
                     changeEditing { it.copy(saving = false, errors = listOf(message)) }
                     return@launch
                 }
