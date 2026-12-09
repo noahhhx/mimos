@@ -31,7 +31,7 @@ fun openFoodFactsUrl(barcode: String): String = "https://world.openfoodfacts.org
  * Why a lookup found nothing: a 404 is a barcode Open Food Facts does not know; else it is down.
  */
 fun lookupFailure(status: Int?): String =
-    if (status == 404) "Open Food Facts doesn't know that barcode. Log it by hand instead."
+    if (status == 404) "Open Food Facts doesn't know that barcode. Log it by hand."
     else "Open Food Facts didn't answer. Try again, or log it by hand."
 
 private const val MAX_NAME_LENGTH = 100

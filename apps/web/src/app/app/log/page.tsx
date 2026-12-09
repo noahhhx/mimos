@@ -227,7 +227,7 @@ export default function LogPage() {
       ) : (
         <>
           <div className="card">
-            <h2>This week, per day</h2>
+            <h2>This week</h2>
             <table className="totals">
               <thead>
                 <tr>
@@ -274,7 +274,7 @@ export default function LogPage() {
           <div className="card">
             <h2>{dayLabel(selectedDay)}</h2>
             {dayLogs.length === 0 ? (
-              <p className="muted">Nothing logged. Plan a meal and tap “Log”, or add one below.</p>
+              <p className="muted">Nothing logged.</p>
             ) : (
               <ul className="log-entries">
                 {dayLogs.map((log) => (
@@ -298,7 +298,7 @@ export default function LogPage() {
                 label="What"
                 ariaLabel="What"
                 value={whatText(what)}
-                placeholder="Search recipes and ingredients, or type anything"
+                placeholder="Search, or type anything"
                 className="log-what"
                 options={searchWhat(whatText(what), recipes, ingredients)}
                 keyOf={optionKey}

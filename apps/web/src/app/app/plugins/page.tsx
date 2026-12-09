@@ -74,31 +74,25 @@ export default function PluginsPage() {
       <section className="card" aria-labelledby="about-heading">
         <h2 id="about-heading">What plugins are</h2>
         <p>
-          Plugins are add-ons that whoever runs this Mimos chose to install, bringing features beyond what Mimos does on
-          its own. Country of the Week, for example, spins a wheel to pick a country for your week and suggests dishes
-          from it.
+          Plugins are add-ons installed on this server. Country of the Week, for example, spins a wheel to pick a
+          country for your week and suggests its dishes.
         </p>
         <p>
-          Every plugin starts off. Turning one on lets it remember things about you, under a pseudonym rather than your
-          name or account. Turn on the ones you want below, and turn them off again at any time.
+          Every plugin starts off. Turning one on lets it remember things about you under a pseudonym, not your name or
+          account. Turn it off any time.
         </p>
-        <p>
-          If you share a household, a plugin is on or off for everyone in it, whoever turned it on, and it knows the
-          household by one pseudonym.
-        </p>
+        <p>In a household, a plugin is on or off for everyone, and knows the household by one pseudonym.</p>
       </section>
 
       <section className="plugins" aria-labelledby="installed-heading">
-        <h2 id="installed-heading">On this Mimos</h2>
+        <h2 id="installed-heading">On this server</h2>
         {plugins.state === "loading" && <p className="muted">Loading plugins…</p>}
         {plugins.state === "error" && (
           <p className="card error" role="alert">
             Could not load plugins.
           </p>
         )}
-        {plugins.state === "ok" && plugins.data.length === 0 && (
-          <p className="muted">No plugins are installed on this Mimos right now.</p>
-        )}
+        {plugins.state === "ok" && plugins.data.length === 0 && <p className="muted">No plugins installed.</p>}
         {plugins.state === "ok" && plugins.data.length > 0 && (
           <ul className="plugin-list">
             {plugins.data.map((plugin) => {

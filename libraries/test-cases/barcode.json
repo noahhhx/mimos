@@ -12,7 +12,7 @@
     { "about": "refuses a decimal point", "text": "3017620.422003", "expected": null }
   ],
   "lookupFailureCases": [
-    { "status": 404, "message": "Open Food Facts doesn't know that barcode. Log it by hand instead." },
+    { "status": 404, "message": "Open Food Facts doesn't know that barcode. Log it by hand." },
     { "status": 502, "message": "Open Food Facts didn't answer. Try again, or log it by hand." },
     { "status": null, "message": "Open Food Facts didn't answer. Try again, or log it by hand." }
   ],

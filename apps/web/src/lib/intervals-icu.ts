@@ -90,5 +90,5 @@ export function bodyFatNote(formBodyFat: string, hints: IntervalsIcuHints | unde
   if (formBodyFat.trim() !== "" || hints?.bodyFatPercent === undefined) {
     return null;
   }
-  return `Optional. While this is empty, your targets use ${hints.bodyFatPercent}% from intervals.icu.`;
+  return `Optional. Empty uses ${hints.bodyFatPercent}% from intervals.icu.`;
 }

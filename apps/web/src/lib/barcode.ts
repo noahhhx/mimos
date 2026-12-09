@@ -49,6 +49,6 @@ export function openFoodFactsUrl(barcode: string): string {
  */
 export function lookupFailure(status: number | undefined): string {
   return status === 404
-    ? "Open Food Facts doesn't know that barcode. Log it by hand instead."
+    ? "Open Food Facts doesn't know that barcode. Log it by hand."
     : "Open Food Facts didn't answer. Try again, or log it by hand.";
 }

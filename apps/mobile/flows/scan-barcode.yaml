@@ -10,12 +10,12 @@ appId: io.github.noahhhx.mimos.debug
 - takeScreenshot: scan-camera
 - tapOn: Barcode number
 - inputText: "1234567"
-- assertVisible: A barcode number is 8 to 14 digits\.
+- assertVisible: Use 8 to 14 digits\.
 - eraseText
 - inputText: "4006381333931"
 - hideKeyboard
 - tapOn: Look up
-- assertVisible: Open Food Facts doesn't know that barcode\. Log it by hand instead\.
+- assertVisible: Open Food Facts doesn't know that barcode\. Log it by hand\.
 - takeScreenshot: scan-unknown
 - tapOn: Barcode number
 - eraseText

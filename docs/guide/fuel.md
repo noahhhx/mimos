@@ -18,8 +18,7 @@ them.
    optional; see [Where the numbers come from](#where-the-numbers-come-from)
    for what each one changes.
 4. Under **Your goal**, choose one of the four goals. **Protein (g per kg)**
-   fills in for the goal you choose. Change it if you like, from 1.2 to
-   3.0 g per kg.
+   is set by the goal; edit it from 1.2 to 3.0 g per kg.
 5. Choose **Save**.
 
 To turn targets off again, clear **Show fuel targets** and choose **Save**.
@@ -147,7 +146,7 @@ The Fuel page says when training last came across.
 - **intervals.icu could not be reached.** Mimos tries again at the next
   check. Your training so far stays.
 - **intervals.icu no longer accepts this API key.** The key was changed
-  or removed in intervals.icu, or this Mimos instance can no longer read
+  or removed in intervals.icu, or the server can no longer read
   the saved one. Enter your API key again and choose **Connect**. Until
   you do, nothing new comes across, and the training already brought in
   stays.

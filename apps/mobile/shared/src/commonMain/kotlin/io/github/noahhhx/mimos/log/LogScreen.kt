@@ -122,7 +122,7 @@ fun LogScreen(model: LogModel) {
                     if (logs.isEmpty()) {
                         item(key = "nothing") {
                             Text(
-                                "Nothing logged. Plan a meal and tap “Log”, or tap “Log something else”.",
+                                "Nothing logged.",
                                 gutter.padding(top = spacing.l),
                                 color = MimosTheme.colors.muted,
                             )
@@ -453,7 +453,7 @@ private fun LogForm(model: LogModel, modifier: Modifier) {
             text,
             model::type,
             "What",
-            placeholder = "Search recipes and ingredients, or type anything",
+            placeholder = "Search, or type anything",
             maxLength = 200,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         )

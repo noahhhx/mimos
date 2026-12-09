@@ -83,7 +83,7 @@ Safari on iPhone and iPad, Chrome and Edge on Android and on computers,
 and Firefox. Browsers allow this only on pages served over `https://`
 (or from `localhost`). Typing the digits in **Barcode number** works
 everywhere, camera or not. The first time, your browser asks whether
-Mimos may use the camera. If you say no, type the number instead.
+Mimos may use the camera. If you say no, type the number.
 
 If Open Food Facts doesn't know the barcode, or doesn't answer, Mimos
 says so and the dialog stays open: try another number, or close it and

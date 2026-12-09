@@ -1,7 +1,6 @@
 # Plugins
 
-Plugins are add-ons that whoever runs your Mimos chose to install. They
-bring features beyond what Mimos does on its own. Country of the Week, for
+Plugins are add-ons installed on your server. Country of the Week, for
 example, spins a wheel to pick a country for your week and suggests
 library dishes from its cuisine.
 
@@ -12,15 +11,14 @@ To see them, open the profile menu at the top right and choose
 
 ## Turning a plugin on or off
 
-Every plugin starts off. Tick a plugin to turn it on, and untick it to turn
-it off again. The change takes effect straight away. **About** links to the
-plugin's own page, where it has one.
+Every plugin starts off. Tick a plugin to turn it on, untick it to turn it
+off. **About** links to the plugin's own page, where it has one.
 
 If you share a [household](household.md), a plugin is on or off for
 everyone in it. Anyone in the household can turn it on or off, and the
 change applies to all of you.
 
-If the page says no plugins are installed, your Mimos doesn't have any yet.
+If the page says no plugins are installed, your server has none yet.
 
 ## What a plugin can see
 
