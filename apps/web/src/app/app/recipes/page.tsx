@@ -39,7 +39,7 @@ import { sameTab, tabFromParam, tabParam, type RecipeTab } from "@/lib/recipe-ta
 export default function RecipesPage() {
   // useSearchParams needs a boundary, or the build cannot prerender the page.
   return (
-    <Suspense fallback={<PageHeader eyebrow="Your recipe book" title="Recipes" />}>
+    <Suspense fallback={<PageHeader title="Recipes" />}>
       <RecipeBook />
     </Suspense>
   );
@@ -227,21 +227,20 @@ function RecipeBook() {
 
   const emptyCopy =
     activeTags.size > 0
-      ? "No recipes have all of these tags."
+      ? "No recipe has all these tags."
       : tab?.kind === "mine"
-        ? "No personal recipes yet. Write your first one, or cook from the library."
+        ? "No recipes yet. Write one, or cook from the library."
         : tab?.kind === "collection"
           ? query
-            ? `Nothing in this tab matches “${query}”.`
-            : "Nothing in this tab yet. Edit the tab to pick recipes or gather them by tag."
+            ? `Nothing in this tab matches "${query}".`
+            : "Nothing here yet. Edit the tab to pick recipes or tags."
           : query
-            ? `Nothing in the library matches “${query}”.`
+            ? `Nothing in the library matches "${query}".`
             : "The library is empty.";
 
   return (
     <>
       <PageHeader
-        eyebrow="Your recipe book"
         title="Recipes"
         actions={
           <>
@@ -380,7 +379,7 @@ function TabGallery({ collections }: { collections: RecipeCollection[] }) {
             +
           </span>
           <span className="tab-tile-name">New tab</span>
-          <span className="tab-tile-meta">Pick recipes, or gather them by tag</span>
+          <span className="tab-tile-meta">Pick recipes or tags</span>
         </Link>
       </li>
     </ul>

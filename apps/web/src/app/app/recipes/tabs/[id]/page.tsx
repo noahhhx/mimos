@@ -28,7 +28,7 @@ export default function EditRecipeTabPage() {
         return;
       }
       if (result.error || !result.data) {
-        setError(result.response?.status === 404 ? "This tab no longer exists." : "The API rejected the request.");
+        setError(result.response?.status === 404 ? "Tab not found." : "The API rejected the request.");
         return;
       }
       setCollection(result.data);

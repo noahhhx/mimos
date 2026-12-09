@@ -54,4 +54,4 @@ appId: io.github.noahhhx.mimos.debug
 - tapOn:
     text: Delete
     below: This cannot be undone\.
-- assertVisible: No personal recipes yet.*
+- assertVisible: Write one, or cook from the library.*

@@ -90,5 +90,5 @@ appId: io.github.noahhhx.mimos.debug
 - tapOn:
     text: Delete
     below: Delete “Weeknight soup”\?
-- assertVisible: No personal recipes yet.*
+- assertVisible: Write one, or cook from the library.*
 - assertNotVisible: Tabs

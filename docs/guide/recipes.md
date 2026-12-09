@@ -261,32 +261,30 @@ remove it. Library recipes are read-only.
 
 ## Sharing a recipe
 
-Send one of your recipes to a friend with a link. Open the recipe and
-choose **Share by link**, then **Copy link** and paste it into a message.
-In the Android app, choose **Share** to send the link through your phone's
-share sheet.
+Open one of your recipes, choose **Share by link**, then **Copy link** and
+paste it into a message. In the Android app, choose **Share** to use your
+phone's share sheet.
 
 Anyone with the link can read the recipe without an account. They also see
-every recipe it uses as an ingredient, and can follow those links, as long
-as the recipe came from your [household](household.md). They see nothing else of your household, and not your rating.
+the recipes it uses as ingredients, and can follow those links, if they
+came from your [household](household.md). They see nothing else of your
+household, and not your rating.
 
-The link shows the recipe as it is now, so your edits appear the next time
-someone opens it. Choose **Stop sharing** to end the link at once, and
-deleting the recipe ends it too. Sharing the recipe again makes a new link.
-Anyone in your household can share or stop sharing. Library recipes have
-public pages already and can't be shared this way.
+Your edits show the next time someone opens the link. Choose **Stop
+sharing** to end it at once; deleting the recipe ends it too. Sharing again
+makes a new link. Anyone in your household can share or stop sharing.
+Library recipes have public pages already and can't be shared this way.
 
 A friend who is signed in can choose **Add it to your recipes** on the
-shared page. People without an account are asked to sign in or create one,
-then return to the same page. Mimos copies the recipe, the recipes it uses
-that your household wrote, and the ingredients you added to your own
-catalog, with the steps, tags, nutrition, and pictures. Your rating and
-recipe tabs stay with you. The copy is theirs to edit, and it doesn't
-follow your later changes. Adding it again makes another copy.
+shared page. Others are asked to sign in or create an account, then return
+to the page. Mimos copies the recipe, the recipes it uses that your
+household wrote, and the ingredients you added, with the steps, tags,
+nutrition, and pictures. Your rating and tabs stay with you. The copy is
+theirs to edit and doesn't follow your later changes. Adding it again
+makes another copy.
 
 The Android app shares links but doesn't open them. Your friend adds the
-recipe through the link in a browser, and the copy then shows up in their
-app.
+recipe through the link in a browser, and the copy shows up in their app.
 
 ## Sharing the library
 

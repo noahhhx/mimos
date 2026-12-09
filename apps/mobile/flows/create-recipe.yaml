@@ -120,14 +120,14 @@ appId: io.github.noahhhx.mimos.debug
 - tapOn: Save changes
 - assertVisible: Uses the soup the flow wrote first\.
 - tapOn: Delete
-- assertVisible: Delete “${output.lunch}”\?
+- assertVisible: Delete "${output.lunch}"\?
 - tapOn:
     text: Delete
     below: This cannot be undone\.
 - tapOn: ${output.title}
 - tapOn: Delete
-- assertVisible: Delete “${output.title}”\?
+- assertVisible: Delete "${output.title}"\?
 - tapOn:
     text: Delete
     below: This cannot be undone\.
-- assertVisible: No personal recipes yet.*
+- assertVisible: Write one, or cook from the library.*

@@ -3,7 +3,7 @@ appId: io.github.noahhhx.mimos.debug
 - runFlow: subflows/signed-in.yaml
 - tapOn: Recipes
 - assertVisible: My recipes.*
-- assertVisible: No personal recipes yet.*
+- assertVisible: Write one, or cook from the library.*
 - takeScreenshot: recipes-mine-empty
 - tapOn: Library.*
 - scrollUntilVisible:

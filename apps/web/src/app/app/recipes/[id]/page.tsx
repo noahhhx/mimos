@@ -124,7 +124,7 @@ export default function RecipeDetailPage() {
   };
 
   const remove = async () => {
-    if (!recipe || !confirm(`Delete “${recipe.title}”? This cannot be undone.`)) {
+    if (!recipe || !confirm(`Delete "${recipe.title}"? This cannot be undone.`)) {
       return;
     }
     const result = await deleteRecipe({ client: apiClient, path: { recipeId: recipe.id } });
