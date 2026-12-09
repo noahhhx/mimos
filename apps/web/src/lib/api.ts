@@ -18,3 +18,9 @@ export const apiClient = createClient(
     ),
   }),
 );
+
+/**
+ * The API client for the calls anyone may make. It carries no token, so a
+ * stale sign-in cannot turn a public read into a 401 or end the session.
+ */
+export const anonymousClient = createClient(createConfig({ baseUrl: apiBaseUrl }));

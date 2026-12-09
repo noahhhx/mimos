@@ -2,6 +2,39 @@ import { createClient, createConfig } from "@mimos/api-client";
 
 import { serverApiBaseUrl } from "./config";
 import { newRequestId, REQUEST_ID_HEADER } from "./request-id";
+import { redactShareToken } from "./share";
+
+/** The `fetch` of the server's API clients; `alwaysFresh` skips the fetch cache for every call. */
+function publicFetch(alwaysFresh: boolean): typeof fetch {
+  return async (input, init) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    const method = init?.method ?? (input instanceof Request ? input.method : "GET");
+    const logged = redactShareToken(url);
+    const isSearch = alwaysFresh || url.includes("q=");
+    let headers: Headers | undefined;
+    if (isSearch) {
+      headers = new Headers(input instanceof Request ? input.headers : init?.headers);
+      headers.set(REQUEST_ID_HEADER, newRequestId());
+    }
+    try {
+      const response = await globalThis.fetch(input, {
+        ...init,
+        ...(headers ? { headers } : {}),
+        cache: isSearch ? "no-store" : undefined,
+        next: isSearch ? undefined : { revalidate: 600 },
+      });
+      if (!response.ok) {
+        const id = response.headers.get(REQUEST_ID_HEADER) ?? headers?.get(REQUEST_ID_HEADER) ?? "none";
+        console.warn(`[mimos-api] ${method} ${logged} -> ${response.status} request-id=${id}`);
+      }
+      return response;
+    } catch (error) {
+      const id = headers?.get(REQUEST_ID_HEADER) ?? "none";
+      console.error(`[mimos-api] ${method} ${logged} -> no response request-id=${id}: ${String(error)}`);
+      throw error;
+    }
+  };
+}
 
 /**
  * A client instance for server components (the public SEO pages). It only
@@ -14,35 +47,10 @@ import { newRequestId, REQUEST_ID_HEADER } from "./request-id";
  * every one a miss; the API generates their ID instead. A failed call is
  * logged with the ID either way, to match the API's log lines.
  */
-export const publicApi = createClient(
-  createConfig({
-    baseUrl: serverApiBaseUrl,
-    fetch: async (input, init) => {
-      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
-      const method = init?.method ?? (input instanceof Request ? input.method : "GET");
-      const isSearch = url.includes("q=");
-      let headers: Headers | undefined;
-      if (isSearch) {
-        headers = new Headers(input instanceof Request ? input.headers : init?.headers);
-        headers.set(REQUEST_ID_HEADER, newRequestId());
-      }
-      try {
-        const response = await globalThis.fetch(input, {
-          ...init,
-          ...(headers ? { headers } : {}),
-          cache: isSearch ? "no-store" : undefined,
-          next: isSearch ? undefined : { revalidate: 600 },
-        });
-        if (!response.ok) {
-          const id = response.headers.get(REQUEST_ID_HEADER) ?? headers?.get(REQUEST_ID_HEADER) ?? "none";
-          console.warn(`[mimos-api] ${method} ${url} -> ${response.status} request-id=${id}`);
-        }
-        return response;
-      } catch (error) {
-        const id = headers?.get(REQUEST_ID_HEADER) ?? "none";
-        console.error(`[mimos-api] ${method} ${url} -> no response request-id=${id}: ${String(error)}`);
-        throw error;
-      }
-    },
-  }),
-);
+export const publicApi = createClient(createConfig({ baseUrl: serverApiBaseUrl, fetch: publicFetch(false) }));
+
+/**
+ * The client for shared recipe pages (ADR-0037). A link can be revoked at
+ * any moment, so nothing it reads is cached.
+ */
+export const sharedApi = createClient(createConfig({ baseUrl: serverApiBaseUrl, fetch: publicFetch(true) }));

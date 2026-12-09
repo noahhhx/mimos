@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { clearRecipeRating, deleteRecipe, getRecipe, rateRecipe, type RecipeDetail } from "@mimos/api-client";
 
@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/page-header";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { RecipeForm } from "@/components/recipe-form";
 import { RecipeView } from "@/components/recipe-view";
+import { ShareRecipe } from "@/components/share-recipe";
 import { StarRating } from "@/components/star-rating";
 import { apiClient } from "@/lib/api";
 import { parseTrail, readCookState, recipeHref } from "@/lib/cook-trail";
@@ -29,6 +30,8 @@ export default function RecipeDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const shareId = useId();
   const [trail, setTrail] = useState<{ id: string; title: string }[]>([]);
 
   useEffect(() => {
@@ -52,6 +55,7 @@ export default function RecipeDetailPage() {
       return;
     }
     let cancelled = false;
+    setSharing(false);
     void getRecipe({ client: apiClient, path: { recipeId: params.id } }).then((result) => {
       if (cancelled) {
         return;
@@ -196,6 +200,15 @@ export default function RecipeDetailPage() {
                 </>
               ) : (
                 <>
+                  <button
+                    type="button"
+                    className="button secondary"
+                    aria-expanded={sharing}
+                    aria-controls={shareId}
+                    onClick={() => setSharing((open) => !open)}
+                  >
+                    Share
+                  </button>
                   <button type="button" className="button secondary" onClick={() => setEditing(true)}>
                     Edit
                   </button>
@@ -212,7 +225,13 @@ export default function RecipeDetailPage() {
             </p>
           )}
           {/* Keyed so following an ingredient link to another recipe loads that recipe's own ticks. */}
-          <RecipeView key={recipe.id} recipe={recipe} via={shownTrail.map((crumb) => crumb.id)} />
+          <RecipeView key={recipe.id} recipe={recipe} via={shownTrail.map((crumb) => crumb.id)}>
+            {!recipe.isLibrary && sharing && (
+              <div id={shareId}>
+                <ShareRecipe recipeId={recipe.id} />
+              </div>
+            )}
+          </RecipeView>
         </>
       )}
     </>
