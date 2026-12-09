@@ -51,7 +51,7 @@ jobs:
       - uses: cachix/install-nix-action@v32
         if: steps.release.outputs.tag != ''
 
-      - uses: cachix/cachix-action@v17
+      - uses: cachix/cachix-action@v18
         if: steps.release.outputs.tag != ''
         with:
           name: devenv

@@ -94,7 +94,7 @@ jobs:
       # harness runs through devenv, which provides Node and the browsers.
       - uses: cachix/install-nix-action@v32
 
-      - uses: cachix/cachix-action@v17
+      - uses: cachix/cachix-action@v18
         with:
           name: devenv
 
