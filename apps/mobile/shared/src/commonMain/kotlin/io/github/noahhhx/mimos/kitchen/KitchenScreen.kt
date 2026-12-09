@@ -82,8 +82,7 @@ fun KitchenScreen(model: KitchenModel, actions: KitchenActions) {
     ) {
         PageHeader(title = greeting(time.hour), eyebrow = longDateLabel(today), modifier = gutter)
         when {
-            week == Block.Failed ->
-                ErrorState("Could not load the plan.", model::open, gutter)
+            week == Block.Failed -> ErrorState("Could not load the plan.", model::open, gutter)
             loaded == null -> Text("Loading…", gutter, color = MimosTheme.colors.muted)
             else -> Tonight(model, pickTonight(loaded.entries, today), actions, gutter)
         }
@@ -121,8 +120,7 @@ private fun Tonight(
         Text(entry.name(), style = MimosTheme.typography.heading)
         if (what is PlannedWhat.Recipe) {
             when (val current = recipe) {
-                Block.Failed ->
-                    Notice("Could not load the recipe.", Modifier.fillMaxWidth())
+                Block.Failed -> Notice("Could not load the recipe.", Modifier.fillMaxWidth())
                 is Block.Loaded ->
                     if (current.value.id == what.recipeId) {
                         if (current.value.description.isNotBlank()) {

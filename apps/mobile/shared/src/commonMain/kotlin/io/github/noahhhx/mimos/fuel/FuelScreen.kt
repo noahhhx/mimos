@@ -59,8 +59,7 @@ fun FuelScreen(model: FuelModel) {
     ) {
         PageHeader(title = "Fuel", eyebrow = "Account")
         when (val state = profile) {
-            ProfileState.Loading ->
-                Text("Loading…", color = MimosTheme.colors.muted)
+            ProfileState.Loading -> Text("Loading…", color = MimosTheme.colors.muted)
             ProfileState.Failed -> ErrorState("Could not load your fuel settings.", model::load)
             is ProfileState.Loaded -> {
                 Section(FUEL_LABEL) {

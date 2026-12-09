@@ -281,12 +281,14 @@ private fun OtherInstance(
 ) {
     val gutter = Modifier.padding(horizontal = MimosTheme.spacing.page)
     val theirs = state.link.instance.origin
-    PageHeader(title = "This invite is for another server", eyebrow = "Household", modifier = gutter)
+    PageHeader(
+        title = "This invite is for another server",
+        eyebrow = "Household",
+        modifier = gutter,
+    )
     Section("Other server") {
         Text("The invite is for $theirs. The app is connected to ${state.connected.origin}.")
-        Text(
-            "Switch to $theirs to sign in and see the invite. This signs you out here."
-        )
+        Text("Switch to $theirs to sign in and see the invite. This signs you out here.")
     }
     Row(gutter, horizontalArrangement = Arrangement.spacedBy(MimosTheme.spacing.s)) {
         Button("Switch", { onSwitchInstance(state.link) })

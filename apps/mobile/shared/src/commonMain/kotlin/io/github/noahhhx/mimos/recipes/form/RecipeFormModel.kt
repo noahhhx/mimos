@@ -287,10 +287,7 @@ class RecipeFormModel(
                 val (pictures, leftOut) = current.pictures.add(ready)
                 val full =
                     if (leftOut == 0) emptyList()
-                    else
-                        listOf(
-                            "A recipe can have $MAX_PICTURES pictures. $leftOut were left out."
-                        )
+                    else listOf("A recipe can have $MAX_PICTURES pictures. $leftOut were left out.")
                 current.copy(
                     pictures = pictures,
                     shrinking = false,

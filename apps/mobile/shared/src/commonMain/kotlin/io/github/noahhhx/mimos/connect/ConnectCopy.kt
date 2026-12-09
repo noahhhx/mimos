@@ -17,8 +17,7 @@ fun Discovery.Failure.message(): String =
         InsecureAddress -> "Mimos needs an https:// address."
         Discovery.InsecureServer ->
             "This server sends the app to an http:// address. Its admin must serve Mimos over https://."
-        Discovery.Unreachable ->
-            "Could not reach that address. Check it and your connection."
+        Discovery.Unreachable -> "Could not reach that address. Check it and your connection."
         Discovery.NotMimos ->
             "That address is not Mimos. Use the address you open Mimos at in a browser."
         is Discovery.ServerTooOld ->

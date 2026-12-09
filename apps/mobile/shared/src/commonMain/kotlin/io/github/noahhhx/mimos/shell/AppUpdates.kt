@@ -30,10 +30,7 @@ fun UpdateRequired(
 ) {
     val uriHandler = LocalUriHandler.current
     EntryPage(brandMark, "Update the app") {
-        Text(
-            "$webOrigin needs app version $minAppVersion or later. " +
-                "This is $APP_VERSION."
-        )
+        Text("$webOrigin needs app version $minAppVersion or later. This is $APP_VERSION.")
         Button(
             "Get the new app",
             onClick = { uriHandler.openUri(RELEASES_URL) },

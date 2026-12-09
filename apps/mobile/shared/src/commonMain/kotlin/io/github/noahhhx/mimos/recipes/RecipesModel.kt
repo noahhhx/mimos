@@ -231,7 +231,8 @@ class RecipesModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                mutableDefaulting.value = DefaultState.Failed(describe(failure, "change the default tab"))
+                mutableDefaulting.value =
+                    DefaultState.Failed(describe(failure, "change the default tab"))
             }
         }
     }
@@ -358,7 +359,8 @@ class RecipesModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                if (isShown(recipe)) mutableSharing.value = ShareState.Failed(describe(failure, "share the recipe"))
+                if (isShown(recipe))
+                    mutableSharing.value = ShareState.Failed(describe(failure, "share the recipe"))
             }
         }
     }
@@ -375,7 +377,9 @@ class RecipesModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                if (isShown(recipe)) mutableSharing.value = ShareState.Failed(describe(failure, "stop sharing the recipe"))
+                if (isShown(recipe))
+                    mutableSharing.value =
+                        ShareState.Failed(describe(failure, "stop sharing the recipe"))
             }
         }
     }
@@ -524,8 +528,7 @@ class RecipesModel(
         }
 
     private fun describe(failure: Exception, action: String): String =
-        if (failure is ApiProblem) "Could not $action."
-        else "Could not reach the server."
+        if (failure is ApiProblem) "Could not $action." else "Could not reach the server."
 
     companion object {
         const val SEARCH_DELAY_MILLIS = 300L

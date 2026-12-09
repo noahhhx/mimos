@@ -203,8 +203,7 @@ private fun Generate(
             enabled = !generating,
         )
         Text(
-            generatedAt?.let(::generatedText)
-                ?: "No list yet.",
+            generatedAt?.let(::generatedText) ?: "No list yet.",
             style = MimosTheme.typography.small,
             color = MimosTheme.colors.muted,
         )
