@@ -60,6 +60,24 @@ Contrast is measured against `--bg`.
 - `--mono` is only for `pre` and `code`.
 - Method steps are serif at about 23px, readable from the counter.
 
+## Words
+
+Text is part of the design, and the shortest text that keeps its meaning
+wins.
+
+- **Cut first.** Drop a lede, hint, or label the heading, the controls, or
+  the layout already says. Keep what a user needs to decide: what a
+  destructive action loses, who can see shared data.
+- **One name per thing**, the same on web, Android, the guide, and API
+  errors: recipe, library, tab, plan, shopping list, log, fuel, household,
+  plugin, server, account, sign in, sign out.
+- **Errors** read "Could not save the recipe." and add what to do only when
+  there is something to do.
+- **Buttons** are a verb, with an object only when the verb alone is
+  ambiguous. In-progress labels end in `…` ("Saving…").
+- Sentence case, straight quotes, no exclamation marks, no "please" or
+  "successfully". No em dashes (`npm run check` fails on them).
+
 ## Layout and components
 
 - **`PageHeader`** (`page-header.tsx`): an optional eyebrow, the serif
