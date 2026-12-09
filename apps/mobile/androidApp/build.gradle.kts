@@ -30,8 +30,7 @@ androidComponents {
 
 val appVersion = mimosVersion()
 
-val (compileSdkMajor, compileSdkMinor) =
-    libs.versions.compileSdk.get().split(".").map(String::toInt)
+val (sdkMajor, sdkMinorLevel) = libs.versions.compileSdk.get().split(".").map(String::toInt)
 
 /** Signs with the keystore at [path], whose passwords and alias are [prefix]'s other variables. */
 fun com.android.build.api.dsl.ApkSigningConfig.signWith(path: String, prefix: String) {
@@ -47,7 +46,7 @@ fun com.android.build.api.dsl.ApkSigningConfig.signWith(path: String, prefix: St
 
 android {
     namespace = "io.github.noahhhx.mimos"
-    compileSdk { version = release(compileSdkMajor) { minorApiLevel = compileSdkMinor } }
+    compileSdk { version = release(sdkMajor) { minorApiLevel = sdkMinorLevel } }
     buildToolsVersion = libs.versions.buildTools.get()
 
     defaultConfig {

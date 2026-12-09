@@ -15,8 +15,7 @@ plugins {
     id("mimos.design-tokens")
 }
 
-val (compileSdkMajor, compileSdkMinor) =
-    libs.versions.compileSdk.get().split(".").map(String::toInt)
+val (sdkMajor, sdkMinorLevel) = libs.versions.compileSdk.get().split(".").map(String::toInt)
 
 val generatedApi = layout.buildDirectory.dir("generated/openapi")
 val generatedVersion = layout.buildDirectory.dir("generated/version")
@@ -95,7 +94,7 @@ tasks
 kotlin {
     android {
         namespace = "io.github.noahhhx.mimos.shared"
-        compileSdk { version = release(compileSdkMajor) { minorApiLevel = compileSdkMinor } }
+        compileSdk { version = release(sdkMajor) { minorApiLevel = sdkMinorLevel } }
         minSdk = libs.versions.minSdk.get().toInt()
         buildToolsVersion = libs.versions.buildTools.get()
         // Compose Resources packages the fonts as Android assets only with this on.
