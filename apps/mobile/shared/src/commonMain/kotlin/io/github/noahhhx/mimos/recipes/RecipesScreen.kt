@@ -58,16 +58,17 @@ import io.github.noahhhx.mimos.ui.TextField
 
 /**
  * The Recipes tab: the list, the recipe the route names, or the form. [webOrigin] is the instance's
- * web address, where a library recipe's public page is.
+ * web address, where a library recipe's public page is and a shared recipe's link points. [onShare]
+ * hands a link to the phone's share sheet.
  */
 @Composable
-fun RecipesScreen(model: RecipesModel, webOrigin: String) {
+fun RecipesScreen(model: RecipesModel, webOrigin: String, onShare: (String) -> Unit) {
     val route by model.route.collectAsState()
     // Kept above the branch so coming back from a recipe finds the list where it was left.
     val listState = rememberLazyListState()
     when (val current = route) {
         RecipeRoute.List -> RecipeListScreen(model, listState)
-        is RecipeRoute.Recipe -> RecipeDetailScreen(model, current, webOrigin)
+        is RecipeRoute.Recipe -> RecipeDetailScreen(model, current, webOrigin, onShare)
         RecipeRoute.New ->
             RecipeFormScreen(model.form, model.pictures, "New recipe", "Recipes", model::back)
         is RecipeRoute.Edit ->

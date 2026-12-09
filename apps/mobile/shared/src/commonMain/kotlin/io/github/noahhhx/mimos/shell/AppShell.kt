@@ -127,7 +127,7 @@ fun AppShell(
                             actions.onOpenShopping,
                         ),
                     )
-                Destination.Recipes -> RecipesScreen(recipes, webOrigin)
+                Destination.Recipes -> RecipesScreen(recipes, webOrigin, actions.onShare)
                 Destination.Plan -> PlanScreen(plan, actions.onOpenRecipe)
                 Destination.Shopping -> ShoppingScreen(shopping)
                 Destination.Log -> LogScreen(log)

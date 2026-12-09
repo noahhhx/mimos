@@ -88,6 +88,22 @@ sealed interface RateState {
     data class Failed(val message: String) : RateState
 }
 
+/** Whether the personal recipe on screen is shared by link (ADR-0037). */
+sealed interface ShareState {
+    /** Not asked yet, or not a personal recipe. */
+    data object Unknown : ShareState
+
+    data object NotShared : ShareState
+
+    /** Shared; the link is [sharedRecipeLink] of the [token]. */
+    data class Shared(val token: String) : ShareState
+
+    data object Working : ShareState
+
+    /** Sharing or stopping did not go through; sharing again returns the existing link. */
+    data class Failed(val message: String) : ShareState
+}
+
 /**
  * The Recipes tab: the library and the household's recipes, cooking from one, and the [form] that
  * writes them. It owns the route (see [RecipeRoute]), the list with its search, tab, sort, and tag
@@ -133,12 +149,16 @@ class RecipesModel(
     private val mutableRating = MutableStateFlow<RateState>(RateState.Idle)
     val rating: StateFlow<RateState> = mutableRating.asStateFlow()
 
+    private val mutableSharing = MutableStateFlow<ShareState>(ShareState.Unknown)
+    val sharing: StateFlow<ShareState> = mutableSharing.asStateFlow()
+
     private val mutableDefaulting = MutableStateFlow<DefaultState>(DefaultState.Idle)
     val defaulting: StateFlow<DefaultState> = mutableDefaulting.asStateFlow()
 
     private var listJob: Job? = null
     private var membersJob: Job? = null
     private var detailJob: Job? = null
+    private var shareJob: Job? = null
 
     val form = RecipeFormModel(scope, api, pictures, shrinker, onSaved = ::saved)
 
@@ -322,11 +342,71 @@ class RecipesModel(
         }
     }
 
+    /**
+     * Makes the share link of the personal recipe on screen, or returns the one it has, and hands
+     * its token to [onShared] so the share sheet can open.
+     */
+    fun share(recipe: RecipeDetail, onShared: (String) -> Unit) {
+        if (sharing.value is ShareState.Working) return
+        mutableSharing.value = ShareState.Working
+        shareJob?.cancel()
+        shareJob = scope.launch {
+            try {
+                val token = api().shareRecipe(recipe.id).body().token
+                if (isShown(recipe)) mutableSharing.value = ShareState.Shared(token)
+                onShared(token)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                if (isShown(recipe)) mutableSharing.value = ShareState.Failed(describe(failure))
+            }
+        }
+    }
+
+    /** Ends the share of the personal recipe on screen; its link stops working at once. */
+    fun stopSharing(recipe: RecipeDetail) {
+        if (sharing.value is ShareState.Working) return
+        mutableSharing.value = ShareState.Working
+        shareJob?.cancel()
+        shareJob = scope.launch {
+            try {
+                api().unshareRecipe(recipe.id)
+                if (isShown(recipe)) mutableSharing.value = ShareState.NotShared
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                if (isShown(recipe)) mutableSharing.value = ShareState.Failed(describe(failure))
+            }
+        }
+    }
+
+    private fun isShown(recipe: RecipeDetail): Boolean =
+        (route.value as? RecipeRoute.Recipe)?.id?.value == recipe.id
+
+    private fun loadShare(recipe: RecipeDetail) {
+        shareJob?.cancel()
+        mutableSharing.value = ShareState.Unknown
+        if (recipe.isLibrary) return
+        shareJob = scope.launch {
+            mutableSharing.value =
+                try {
+                    ShareState.Shared(api().getRecipeShare(recipe.id).body().token)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    if ((failure as? ApiProblem)?.status == 404) ShareState.NotShared
+                    else ShareState.Failed(describe(failure))
+                }
+        }
+    }
+
     /** Back to the start, for when the person signs out and someone else may sign in. */
     fun reset() {
         listJob?.cancel()
         membersJob?.cancel()
         detailJob?.cancel()
+        shareJob?.cancel()
+        mutableSharing.value = ShareState.Unknown
         mutableRoute.value = RecipeRoute.List
         chosen = null
         mutableTab.value = RecipeTab.Mine
@@ -345,6 +425,8 @@ class RecipesModel(
 
     private fun go(to: RecipeRoute) {
         detailJob?.cancel()
+        shareJob?.cancel()
+        mutableSharing.value = ShareState.Unknown
         mutableDeletion.value = DeleteState.Idle
         mutableRating.value = RateState.Idle
         mutableDefaulting.value = DefaultState.Idle
@@ -392,6 +474,7 @@ class RecipesModel(
                 try {
                     val recipe = api().getRecipe(id.value).body()
                     cookBook.visit(id, recipe.title)
+                    loadShare(recipe)
                     RecipeDetailState.Loaded(recipe)
                 } catch (cancelled: CancellationException) {
                     throw cancelled

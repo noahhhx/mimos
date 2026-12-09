@@ -49,7 +49,12 @@ import io.github.noahhhx.mimos.ui.Text
  * tapping it.
  */
 @Composable
-fun RecipeDetailScreen(model: RecipesModel, route: RecipeRoute.Recipe, webOrigin: String) {
+fun RecipeDetailScreen(
+    model: RecipesModel,
+    route: RecipeRoute.Recipe,
+    webOrigin: String,
+    onShare: (String) -> Unit,
+) {
     val detail by model.detail.collectAsState()
     val shownLists = remember { mutableStateMapOf<RecipeId, CookList>() }
     val gutter = Modifier.padding(horizontal = MimosTheme.spacing.page)
@@ -80,6 +85,7 @@ fun RecipeDetailScreen(model: RecipesModel, route: RecipeRoute.Recipe, webOrigin
                         model,
                         state.recipe,
                         webOrigin,
+                        onShare,
                         shownLists[id] ?: CookList.Ingredients,
                     ) {
                         shownLists[id] = it
@@ -158,6 +164,7 @@ private fun LoadedRecipe(
     model: RecipesModel,
     recipe: RecipeDetail,
     webOrigin: String,
+    onShare: (String) -> Unit,
     shown: CookList,
     onShow: (CookList) -> Unit,
 ) {
@@ -169,6 +176,7 @@ private fun LoadedRecipe(
     val states by model.cookBook.states.collectAsState()
     val deletion by model.deletion.collectAsState()
     val rating by model.rating.collectAsState()
+    val sharing by model.sharing.collectAsState()
     var servings by remember(recipe.id) { mutableStateOf(recipe.servings) }
     var confirmDelete by remember { mutableStateOf(false) }
     val ticks = (states[id] ?: CookState()).within(recipe.ingredients.size, recipe.steps.size)
@@ -231,6 +239,13 @@ private fun LoadedRecipe(
             }
             if (recipe.isLibrary) {
                 Text("Library recipes are read-only.", style = type.small, color = colors.muted)
+            } else {
+                ShareRow(
+                    sharing,
+                    onShare = { model.share(recipe) { onShare(sharedRecipeLink(origin, it)) } },
+                    onSendLink = { onShare(sharedRecipeLink(origin, it)) },
+                    onStop = { model.stopSharing(recipe) },
+                )
             }
             (deletion as? DeleteState.Failed)?.let { Notice(it.message) }
         }
@@ -350,6 +365,58 @@ private fun LoadedRecipe(
         ) {
             Text("This cannot be undone.", color = colors.muted)
         }
+    }
+}
+
+/**
+ * Sharing a personal recipe by link (ADR-0037): the link goes out through the phone's share sheet,
+ * and anyone with it can read the recipe and the recipes it uses, so stopping says what it ends.
+ */
+@Composable
+private fun ShareRow(
+    sharing: ShareState,
+    onShare: () -> Unit,
+    onSendLink: (String) -> Unit,
+    onStop: () -> Unit,
+) {
+    val spacing = MimosTheme.spacing
+    when (sharing) {
+        ShareState.Unknown -> {}
+        else ->
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.s)) {
+                if (sharing is ShareState.Shared) {
+                    Text(
+                        "Anyone with the link can read this recipe and the recipes it uses.",
+                        style = MimosTheme.typography.small,
+                        color = MimosTheme.colors.muted,
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
+                    if (sharing is ShareState.Shared) {
+                        Button(
+                            "Share link",
+                            onClick = { onSendLink(sharing.token) },
+                            kind = ButtonKind.Secondary,
+                            small = true,
+                        )
+                        Button(
+                            "Stop sharing",
+                            onClick = onStop,
+                            kind = ButtonKind.Secondary,
+                            small = true,
+                        )
+                    } else {
+                        Button(
+                            if (sharing == ShareState.Working) "Sharing…" else "Share",
+                            onClick = onShare,
+                            kind = ButtonKind.Secondary,
+                            small = true,
+                            enabled = sharing != ShareState.Working,
+                        )
+                    }
+                }
+                (sharing as? ShareState.Failed)?.let { Notice(it.message) }
+            }
     }
 }
 
