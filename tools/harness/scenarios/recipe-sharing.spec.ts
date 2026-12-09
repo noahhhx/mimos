@@ -92,7 +92,7 @@ test("share a recipe by link, read it signed out, import it, and stop sharing", 
       await guest.locator("#username").fill("test2");
       await guest.locator("#password").fill(passwordOf("test2") ?? "");
       await guest.locator("#kc-login").click();
-      await expect(guest.getByRole("heading", { name: `Add "${sandwich}"?` })).toBeVisible();
+      await expect(guest.getByRole("heading", { name: `Add "${sandwich}" to your recipes?` })).toBeVisible();
       await expect(guest.getByText(`A copy of each recipe it uses: ${focaccia}.`)).toBeVisible();
       await guest.getByRole("button", { name: "Add" }).click();
       await expect(guest).toHaveURL(/\/app\/recipes\/[0-9a-f-]{36}$/);

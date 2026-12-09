@@ -64,7 +64,7 @@ test("uses one of your recipes as an ingredient", async ({ loggedInPage: page })
 
   await test.step("a recipe counts in servings or whole", async () => {
     await page.getByLabel("Ingredient 1 unit").selectOption("g");
-    await expect(row(1)).toContainText("Not counted. A recipe counts in servings or as a whole recipe.");
+    await expect(row(1)).toContainText("Not counted. A recipe counts in servings or whole.");
     await page.getByLabel("Ingredient 1 unit").selectOption("servings");
     await expect(row(1)).not.toContainText("Not counted.");
     await expect(nutrition).toContainText("300 kcal");
