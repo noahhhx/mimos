@@ -7,7 +7,7 @@ import type { RecipeDetail } from "@mimos/api-client";
 
 import { PerServing } from "@/components/per-serving";
 import { Quantity } from "@/components/quantity";
-import { RecipePictures } from "@/components/recipe-pictures";
+import { type PictureLoader, RecipePictures } from "@/components/recipe-pictures";
 import { SplitPage } from "@/components/split-page";
 import { readCookState, recipeHref, writeCookState } from "@/lib/cook-trail";
 import { countedName, formatServings, hasNutrition } from "@/lib/format";
@@ -22,15 +22,22 @@ import { scaleQuantity } from "@/lib/scale";
  * of your recipes links to it (ADR-0018), carrying `via`, the recipes
  * followed to reach this one, plus this one.
  * Pictures, when it has any, open the main column (ADR-0023).
+ * `recipeLink` says where a linked recipe opens (null leaves the name
+ * unlinked), and `loadPicture` how an image is fetched: a shared recipe
+ * keeps both under its link (ADR-0037).
  * `children` go under the method.
  */
 export function RecipeView({
   recipe,
   via = [],
+  recipeLink = recipeHref,
+  loadPicture,
   children,
 }: {
   recipe: RecipeDetail;
   via?: string[];
+  recipeLink?: (recipeId: string, via: string[]) => string | null;
+  loadPicture?: PictureLoader;
   children?: React.ReactNode;
 }) {
   const [doneIngredients, setDoneIngredients] = useState<Set<number>>(new Set());
@@ -140,6 +147,7 @@ export function RecipeView({
         <ul className="ingredients cook">
           {recipe.ingredients.map((ingredient, index) => {
             const quantity = scaleQuantity(ingredient.quantity, factor);
+            const linked = ingredient.recipeId ? recipeLink(ingredient.recipeId, [...via, recipe.id]) : null;
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: a saved recipe's lines never move while it is shown, and the cook ticks are kept by position.
               <li key={index}>
@@ -150,8 +158,8 @@ export function RecipeView({
                     onChange={() => toggleIngredient(index)}
                   />{" "}
                   <Quantity quantity={quantity} unit={ingredient.unit} />{" "}
-                  {ingredient.recipeId ? (
-                    <Link href={recipeHref(ingredient.recipeId, [...via, recipe.id])}>{ingredient.name}</Link>
+                  {linked ? (
+                    <Link href={linked}>{ingredient.name}</Link>
                   ) : (
                     countedName(ingredient.name, quantity, ingredient.unit)
                   )}
@@ -176,7 +184,7 @@ export function RecipeView({
   return (
     <article className="recipe">
       <SplitPage rail={rail}>
-        <RecipePictures recipe={recipe} />
+        <RecipePictures recipe={recipe} load={loadPicture} />
         <p className="lede">{recipe.description}</p>
         <section>
           <h2>Method</h2>

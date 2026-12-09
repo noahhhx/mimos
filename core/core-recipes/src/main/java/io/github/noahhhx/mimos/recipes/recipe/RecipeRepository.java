@@ -189,6 +189,27 @@ public class RecipeRepository {
         return found.stream().findFirst();
     }
 
+    /**
+     * The ids of the recipes {@code rootId} reaches through ingredient links
+     * that belong to {@code householdId}, itself included. A link into
+     * another household, or to a library recipe, is not followed. The
+     * query is recursive and its union drops repeats, so a cycle ends.
+     */
+    public List<UUID> findReachable(UUID rootId, UUID householdId) {
+        return jdbc.query("""
+                with recursive reachable(id) as (
+                    select cast(? as uuid)
+                    union
+                    select line.linked_recipe_id
+                    from reachable
+                    join recipe_ingredient line on line.recipe_id = reachable.id
+                    join recipe linked on linked.id = line.linked_recipe_id
+                    where linked.household_id = ?
+                )
+                select id from reachable
+                """, (rs, row) -> rs.getObject(1, UUID.class), rootId, householdId);
+    }
+
     /** Loads recipes by id, in the order requested; missing ids are omitted. */
     public Map<UUID, Recipe> findByIds(Collection<UUID> ids) {
         if (ids.isEmpty()) {

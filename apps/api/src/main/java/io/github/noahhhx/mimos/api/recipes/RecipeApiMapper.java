@@ -11,6 +11,7 @@ import io.github.noahhhx.mimos.recipes.recipe.NutritionSource;
 import io.github.noahhhx.mimos.recipes.recipe.Recipe;
 import io.github.noahhhx.mimos.recipes.recipe.RecipeDraft;
 import io.github.noahhhx.mimos.recipes.recipe.RecipePicture;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeShare;
 import io.github.noahhhx.mimos.recipes.recipe.RecipeStep;
 import java.math.BigDecimal;
 import java.time.ZoneOffset;
@@ -67,6 +68,12 @@ public final class RecipeApiMapper {
                 .pictures(pictures.stream()
                         .map(picture -> new org.openapitools.model.RecipePicture().id(picture.id()))
                         .toList());
+    }
+
+    public static org.openapitools.model.RecipeShare toApiShare(RecipeShare share) {
+        return new org.openapitools.model.RecipeShare()
+                .token(share.token())
+                .createdAt(share.createdAt().atOffset(ZoneOffset.UTC));
     }
 
     public static RecipeDraft toDraft(RecipeInput input) {

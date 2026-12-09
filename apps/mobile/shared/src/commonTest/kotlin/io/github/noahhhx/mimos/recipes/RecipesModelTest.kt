@@ -70,6 +70,9 @@ private class Server {
     val rated = Channel<String>(Channel.UNLIMITED)
     val missing = mutableSetOf<String>()
 
+    /** The share token each recipe has, absent when it is not shared. */
+    val shares = mutableMapOf<String, String>()
+
     /** The `q` of each request for the household's own recipes, as it arrives. */
     val searched = Channel<String?>(Channel.UNLIMITED)
 
@@ -102,6 +105,29 @@ private class Server {
                 else {
                     val stars = Regex("\"stars\"\\s*:\\s*(\\d)").find(body)!!.groupValues[1]
                     respond(detail("m1", "Recipe m1", stars.toInt()), headers = json)
+                }
+            }
+            path.endsWith("/share") -> {
+                val id = path.split('/')[4]
+                when (request.method) {
+                    HttpMethod.Put -> {
+                        val token = shares.getOrPut(id) { "token-$id" }
+                        respond(
+                            """{"token":"$token","createdAt":"2026-12-09T10:00:00Z"}""",
+                            headers = json,
+                        )
+                    }
+                    HttpMethod.Delete -> {
+                        shares.remove(id)
+                        respond("", HttpStatusCode.NoContent)
+                    }
+                    else ->
+                        shares[id]?.let {
+                            respond(
+                                """{"token":"$it","createdAt":"2026-12-09T10:00:00Z"}""",
+                                headers = json,
+                            )
+                        } ?: respondError(HttpStatusCode.NotFound)
                 }
             }
             request.method == HttpMethod.Delete ->
@@ -366,6 +392,48 @@ class RecipesModelTest {
         model.rating.first { it is RateState.Failed }
 
         assertEquals(2, model.loaded().rating)
+    }
+
+    @Test
+    fun `a recipe that is not shared offers to share it, and sharing hands over its link`() =
+        runTest {
+            val server = Server()
+            val model = model(server)
+            model.open(RecipeId("m1"))
+            val recipe = model.loaded()
+            assertEquals(ShareState.NotShared, model.sharing.first { it != ShareState.Unknown })
+
+            var token: String? = null
+            model.share(recipe) { token = it }
+            model.sharing.first { it is ShareState.Shared }
+
+            assertEquals("token-m1", token)
+            assertEquals(ShareState.Shared("token-m1"), model.sharing.value)
+        }
+
+    @Test
+    fun `a shared recipe shows its link again, and stopping ends it`() = runTest {
+        val server = Server().apply { shares["m1"] = "token-m1" }
+        val model = model(server)
+        model.open(RecipeId("m1"))
+        val recipe = model.loaded()
+        assertEquals(
+            ShareState.Shared("token-m1"),
+            model.sharing.first { it != ShareState.Unknown },
+        )
+
+        model.stopSharing(recipe)
+        model.sharing.first { it == ShareState.NotShared }
+
+        assertTrue(server.shares.isEmpty())
+    }
+
+    @Test
+    fun `the share link is the web page of the token`() {
+        assertEquals(
+            "https://mimos.example.com/shared/abc-_123",
+            sharedRecipeLink("https://mimos.example.com/", "abc-_123"),
+        )
     }
 
     @Test

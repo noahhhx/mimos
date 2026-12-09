@@ -36,4 +36,26 @@ public record Recipe(
     public boolean isLibrary() {
         return ownerId == null;
     }
+
+    /** The recipe without the household's rating, which is not for other eyes (ADR-0037). */
+    public Recipe unrated() {
+        return new Recipe(
+                id,
+                ownerId,
+                createdByProfileId,
+                slug,
+                title,
+                description,
+                servings,
+                prepMinutes,
+                cookMinutes,
+                nutrition,
+                nutritionSource,
+                tags,
+                ingredients,
+                steps,
+                createdAt,
+                updatedAt,
+                null);
+    }
 }

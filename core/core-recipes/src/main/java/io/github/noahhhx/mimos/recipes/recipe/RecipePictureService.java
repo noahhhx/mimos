@@ -96,9 +96,23 @@ public class RecipePictureService {
     public PictureContent content(UUID ownerId, UUID recipeId, UUID pictureId) {
         recipes.findVisible(recipeId, ownerId)
                 .orElseThrow(() -> new NoSuchElementException("recipe not found: " + recipeId));
+        return contentOf(recipeId, pictureId);
+    }
+
+    /** The image of a picture of a recipe the caller has already checked it may show. */
+    @Transactional(readOnly = true)
+    PictureContent contentOf(UUID recipeId, UUID pictureId) {
         RecipePicture picture = repository
                 .find(recipeId, pictureId)
                 .orElseThrow(() -> new NoSuchElementException("picture not found: " + pictureId));
         return new PictureContent(picture.format(), store.get(picture.id()));
+    }
+
+    /** The images of a recipe's pictures in display order, for a copy of the recipe. */
+    @Transactional(readOnly = true)
+    List<byte[]> bytesOf(UUID recipeId) {
+        return repository.findByRecipe(recipeId).stream()
+                .map(picture -> store.get(picture.id()))
+                .toList();
     }
 }

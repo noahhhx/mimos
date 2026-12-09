@@ -636,6 +636,30 @@ export type RecipeRatingInput = {
 };
 
 /**
+ * A recipe's share link (ADR-0037). The link is `/shared/{token}` on this Mimos. Unlike an invite token, the token is kept so the link can be shown again; it grants reading the recipe and nothing else.
+ *
+ */
+export type RecipeShare = {
+    /**
+     * The secret in the link, 43 characters of base64url.
+     */
+    token: string;
+    createdAt: string;
+};
+
+/**
+ * A shared recipe with the recipes it uses as ingredients, directly or through other recipes, that the share reaches (ADR-0037). The household's rating is absent from every recipe.
+ *
+ */
+export type SharedRecipe = {
+    recipe: RecipeDetail;
+    /**
+     * Sub-recipes of the household or the library, each once, in no set order.
+     */
+    subRecipes: Array<RecipeDetail>;
+};
+
+/**
  * A picture of a recipe. Its image is served by getRecipePicture.
  */
 export type RecipePicture = {
@@ -1382,6 +1406,8 @@ export type IntervalsIcuConnectionInputWritable = {
 };
 
 export type RecipeId = string;
+
+export type ShareToken = string;
 
 export type CollectionId = string;
 
@@ -2291,6 +2317,111 @@ export type RateRecipeResponses = {
 
 export type RateRecipeResponse = RateRecipeResponses[keyof RateRecipeResponses];
 
+export type UnshareRecipeData = {
+    body?: never;
+    path: {
+        recipeId: string;
+    };
+    query?: never;
+    url: '/api/v1/recipes/{recipeId}/share';
+};
+
+export type UnshareRecipeErrors = {
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    401: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    403: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    404: Problem;
+};
+
+export type UnshareRecipeError = UnshareRecipeErrors[keyof UnshareRecipeErrors];
+
+export type UnshareRecipeResponses = {
+    /**
+     * Not shared any more.
+     */
+    204: void;
+};
+
+export type UnshareRecipeResponse = UnshareRecipeResponses[keyof UnshareRecipeResponses];
+
+export type GetRecipeShareData = {
+    body?: never;
+    path: {
+        recipeId: string;
+    };
+    query?: never;
+    url: '/api/v1/recipes/{recipeId}/share';
+};
+
+export type GetRecipeShareErrors = {
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    401: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    403: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    404: Problem;
+};
+
+export type GetRecipeShareError = GetRecipeShareErrors[keyof GetRecipeShareErrors];
+
+export type GetRecipeShareResponses = {
+    /**
+     * The recipe's share.
+     */
+    200: RecipeShare;
+};
+
+export type GetRecipeShareResponse = GetRecipeShareResponses[keyof GetRecipeShareResponses];
+
+export type ShareRecipeData = {
+    body?: never;
+    path: {
+        recipeId: string;
+    };
+    query?: never;
+    url: '/api/v1/recipes/{recipeId}/share';
+};
+
+export type ShareRecipeErrors = {
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    401: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    403: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    404: Problem;
+};
+
+export type ShareRecipeError = ShareRecipeErrors[keyof ShareRecipeErrors];
+
+export type ShareRecipeResponses = {
+    /**
+     * The recipe's share, new or existing.
+     */
+    200: RecipeShare;
+};
+
+export type ShareRecipeResponse = ShareRecipeResponses[keyof ShareRecipeResponses];
+
 export type AddRecipePictureData = {
     body: {
         file: Blob | File;
@@ -2403,6 +2534,37 @@ export type GetRecipePictureResponses = {
 };
 
 export type GetRecipePictureResponse = GetRecipePictureResponses[keyof GetRecipePictureResponses];
+
+export type ImportSharedRecipeData = {
+    body?: never;
+    path: {
+        token: string;
+    };
+    query?: never;
+    url: '/api/v1/shared-recipes/{token}/import';
+};
+
+export type ImportSharedRecipeErrors = {
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    401: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    404: Problem;
+};
+
+export type ImportSharedRecipeError = ImportSharedRecipeErrors[keyof ImportSharedRecipeErrors];
+
+export type ImportSharedRecipeResponses = {
+    /**
+     * The caller's copy of the shared recipe.
+     */
+    201: RecipeDetail;
+};
+
+export type ImportSharedRecipeResponse = ImportSharedRecipeResponses[keyof ImportSharedRecipeResponses];
 
 export type EstimateRecipeNutritionData = {
     body: NutritionEstimateInput;
@@ -3007,6 +3169,62 @@ export type GetPublicRecipeResponses = {
 };
 
 export type GetPublicRecipeResponse = GetPublicRecipeResponses[keyof GetPublicRecipeResponses];
+
+export type GetSharedRecipeData = {
+    body?: never;
+    path: {
+        token: string;
+    };
+    query?: never;
+    url: '/api/v1/public/shared-recipes/{token}';
+};
+
+export type GetSharedRecipeErrors = {
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    404: Problem;
+};
+
+export type GetSharedRecipeError = GetSharedRecipeErrors[keyof GetSharedRecipeErrors];
+
+export type GetSharedRecipeResponses = {
+    /**
+     * The shared recipe and its sub-recipes.
+     */
+    200: SharedRecipe;
+};
+
+export type GetSharedRecipeResponse = GetSharedRecipeResponses[keyof GetSharedRecipeResponses];
+
+export type GetSharedRecipePictureData = {
+    body?: never;
+    path: {
+        token: string;
+        recipeId: string;
+        pictureId: string;
+    };
+    query?: never;
+    url: '/api/v1/public/shared-recipes/{token}/recipes/{recipeId}/pictures/{pictureId}';
+};
+
+export type GetSharedRecipePictureErrors = {
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    404: Problem;
+};
+
+export type GetSharedRecipePictureError = GetSharedRecipePictureErrors[keyof GetSharedRecipePictureErrors];
+
+export type GetSharedRecipePictureResponses = {
+    /**
+     * The image.
+     */
+    200: Blob | File;
+};
+
+export type GetSharedRecipePictureResponse = GetSharedRecipePictureResponses[keyof GetSharedRecipePictureResponses];
 
 export type GetInstanceData = {
     body?: never;

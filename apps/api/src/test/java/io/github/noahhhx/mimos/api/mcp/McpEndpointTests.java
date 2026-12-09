@@ -52,6 +52,8 @@ class McpEndpointTests extends ApiIntegrationTestSupport {
     private static final Set<String> OPTED_OUT = Set.of(
             "listPublicRecipes",
             "getPublicRecipe",
+            "getSharedRecipe",
+            "getSharedRecipePicture",
             "exportAccount",
             "importAccount",
             "previewHouseholdInvite",

@@ -7,6 +7,7 @@ import io.github.noahhhx.mimos.recipes.recipe.IngredientService;
 import io.github.noahhhx.mimos.recipes.recipe.Recipe;
 import io.github.noahhhx.mimos.recipes.recipe.RecipePictureService;
 import io.github.noahhhx.mimos.recipes.recipe.RecipeService;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeShareService;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -22,6 +23,7 @@ import org.openapitools.model.NutritionEstimateInput;
 import org.openapitools.model.RecipeDetail;
 import org.openapitools.model.RecipeInput;
 import org.openapitools.model.RecipeRatingInput;
+import org.openapitools.model.RecipeShare;
 import org.openapitools.model.RecipeSummary;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,13 +33,16 @@ import org.springframework.web.bind.annotation.RestController;
  * contract-generated {@link RecipesApi} (ADR-0003); status semantics
  * (404 invisible, 403 read-only library) come from the domain exceptions
  * mapped in {@code ApiExceptionHandler}. Household recipes name who added
- * them (ADR-0019), and every detail lists its pictures (ADR-0023).
+ * them (ADR-0019), and every detail lists its pictures (ADR-0023). A
+ * household's recipe can be shared by link and a shared one imported
+ * (ADR-0037).
  */
 @RestController
 public class RecipesController implements RecipesApi {
 
     private final RecipeService recipeService;
     private final RecipePictureService pictures;
+    private final RecipeShareService shares;
     private final IngredientService ingredients;
     private final CurrentUserService currentUser;
     private final IdentityService identity;
@@ -46,12 +51,14 @@ public class RecipesController implements RecipesApi {
     public RecipesController(
             RecipeService recipeService,
             RecipePictureService pictures,
+            RecipeShareService shares,
             IngredientService ingredients,
             CurrentUserService currentUser,
             IdentityService identity,
             RecipeSummaries summaries) {
         this.recipeService = recipeService;
         this.pictures = pictures;
+        this.shares = shares;
         this.ingredients = ingredients;
         this.currentUser = currentUser;
         this.identity = identity;
@@ -103,6 +110,31 @@ public class RecipesController implements RecipesApi {
     public ResponseEntity<Void> clearRecipeRating(UUID recipeId) {
         recipeService.rate(currentUser.requireProfile().householdId(), recipeId, null);
         return ResponseEntity.noContent().build();
+    }
+
+    @Override
+    public ResponseEntity<RecipeShare> shareRecipe(UUID recipeId) {
+        return ResponseEntity.ok(RecipeApiMapper.toApiShare(
+                shares.share(currentUser.requireProfile().householdId(), recipeId)));
+    }
+
+    @Override
+    public ResponseEntity<RecipeShare> getRecipeShare(UUID recipeId) {
+        return ResponseEntity.ok(RecipeApiMapper.toApiShare(
+                shares.find(currentUser.requireProfile().householdId(), recipeId)));
+    }
+
+    @Override
+    public ResponseEntity<Void> unshareRecipe(UUID recipeId) {
+        shares.unshare(currentUser.requireProfile().householdId(), recipeId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Override
+    public ResponseEntity<RecipeDetail> importSharedRecipe(String token) {
+        UserProfileRecord profile = currentUser.requireProfile();
+        Recipe copy = shares.importInto(profile.householdId(), profile.id(), token);
+        return ResponseEntity.status(201).body(detail(copy, profile.id()));
     }
 
     private RecipeDetail detail(Recipe recipe, UUID callerId) {
