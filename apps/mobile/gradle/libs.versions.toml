@@ -1,7 +1,7 @@
 [versions]
 # devenv.nix and CI install the SDK from these, so change them here only.
 # targetSdk stays at the newest API with an AOSP emulator image in nixpkgs.
-compileSdk = "37.0"
+compileSdk = "37.1"
 targetSdk = "36"
 minSdk = "26"
 buildTools = "36.0.0"
