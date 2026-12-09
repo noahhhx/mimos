@@ -63,7 +63,7 @@ test("calculates a recipe's nutrition from its ingredients", async ({ loggedInPa
     await page.getByRole("button", { name: "+ Ingredient" }).click();
     await page.getByLabel("Ingredient 5 amount").fill("1");
     await page.getByLabel("Ingredient 5 name").fill(fruit);
-    await page.getByRole("option", { name: `+ Add “${fruit}” as a new ingredient` }).click();
+    await page.getByRole("option", { name: `+ Add "${fruit}" as a new ingredient` }).click();
     const panel = page.getByRole("group", { name: "New ingredient" });
     await expect(panel.getByLabel("Nutrition per")).toHaveValue("PER_PIECE");
     await panel.getByLabel("Calories").fill("60");

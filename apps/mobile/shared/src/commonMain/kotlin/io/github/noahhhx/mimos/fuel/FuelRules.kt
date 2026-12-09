@@ -264,7 +264,7 @@ fun hintSuggestions(draft: FuelDraft, hints: IntervalsIcuHints?): List<Suggestio
 fun bodyFatNote(field: String, hints: IntervalsIcuHints?): String? {
     val synced = hints?.bodyFatPercent
     if (field.isNotBlank() || synced == null) return null
-    return "Optional. Empty uses ${numberText(synced)}% from intervals.icu."
+    return "Optional. Defaults to ${numberText(synced)}% from intervals.icu."
 }
 
 /** The Fuel screen's form, as typed. */

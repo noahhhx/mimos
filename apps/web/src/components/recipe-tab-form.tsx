@@ -280,7 +280,7 @@ export function RecipeTabForm({ initial }: { initial?: RecipeCollection }) {
           ))}
           {pickable.length === 0 && (
             <li>
-              <span className="muted">No recipe matches “{pickQuery}”.</span>
+              <span className="muted">No recipe matches "{pickQuery}".</span>
             </li>
           )}
         </ul>

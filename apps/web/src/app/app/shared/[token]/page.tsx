@@ -97,7 +97,7 @@ export default function ImportSharedRecipePage() {
 
   return (
     <>
-      <PageHeader eyebrow="Recipes" title={`Add "${recipe.title}"?`} />
+      <PageHeader eyebrow="Recipes" title={`Add "${recipe.title}" to your recipes?`} />
 
       <section className="card" aria-labelledby="what-heading">
         <h2 id="what-heading">What you get</h2>

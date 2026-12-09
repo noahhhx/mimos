@@ -66,8 +66,7 @@ fun FuelScreen(model: FuelModel) {
                 Section(FUEL_LABEL) {
                     Text(
                         "Daily kcal, protein, carb, and fat targets beside what you planned and " +
-                            "logged. They rise with training and come from your weight, goal, " +
-                            "and training."
+                            "logged, from your weight, goal, and training."
                     )
                     Text(
                         "Private to you: household members have their own, and plugins never see " +

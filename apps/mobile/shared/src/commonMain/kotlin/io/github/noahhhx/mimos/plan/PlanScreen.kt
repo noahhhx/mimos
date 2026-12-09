@@ -744,7 +744,7 @@ private fun Picker(model: PlanModel, slot: PlanRoute.Pick) {
         if (picker.offersNewIngredient) {
             item(key = "add-ingredient") {
                 ListRow(
-                    "+ Add “${picker.query.trim()}” as a new ingredient",
+                    "+ Add \"${picker.query.trim()}\" as a new ingredient",
                     onClick = model::startNewIngredient,
                 )
             }

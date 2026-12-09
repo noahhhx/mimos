@@ -138,7 +138,7 @@ export default function LogPage() {
     return (
       <>
         <PageHeader title="Log" />
-        <SignInPrompt>You need to sign in to keep a log.</SignInPrompt>
+        <SignInPrompt>Sign in to keep a log.</SignInPrompt>
       </>
     );
   }

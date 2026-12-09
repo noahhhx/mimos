@@ -28,7 +28,7 @@ export default function EditRecipeTabPage() {
         return;
       }
       if (result.error || !result.data) {
-        setError(result.response?.status === 404 ? "Tab not found." : "The API rejected the request.");
+        setError(result.response?.status === 404 ? "Tab not found." : "Could not load the tab.");
         return;
       }
       setCollection(result.data);
@@ -42,7 +42,7 @@ export default function EditRecipeTabPage() {
     return (
       <>
         <PageHeader title="Edit tab" />
-        <SignInPrompt>You need to sign in to edit tabs.</SignInPrompt>
+        <SignInPrompt>Sign in to edit tabs.</SignInPrompt>
       </>
     );
   }

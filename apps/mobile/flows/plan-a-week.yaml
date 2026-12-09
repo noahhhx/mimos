@@ -70,7 +70,7 @@ appId: io.github.noahhhx.mimos.debug
     index: 0
 - tapOn: Search recipes and ingredients
 - inputText: Dragon fruit
-- tapOn: \+ Add “Dragon fruit” as a new ingredient
+- tapOn: \+ Add "Dragon fruit" as a new ingredient
 - hideKeyboard
 - scrollUntilVisible:
     element: A new ingredient of your own.*

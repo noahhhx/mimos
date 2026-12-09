@@ -72,7 +72,7 @@ export default function ShoppingListPage() {
     return (
       <>
         <PageHeader title="Shopping list" />
-        <SignInPrompt>You need to sign in to use Mimos.</SignInPrompt>
+        <SignInPrompt>Sign in to use Mimos.</SignInPrompt>
       </>
     );
   }

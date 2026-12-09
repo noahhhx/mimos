@@ -91,7 +91,7 @@ function RecipeBook() {
         return;
       }
       if (result.error) {
-        setError("The API rejected the request.");
+        setError("Could not load your tabs.");
       }
       setCollections(result.data ?? []);
     });
@@ -115,7 +115,7 @@ function RecipeBook() {
       }
       const failed = results.find((result) => result.error);
       if (failed) {
-        setError("The API rejected the request.");
+        setError("Could not load recipes.");
         return;
       }
       setError(null);
@@ -142,7 +142,7 @@ function RecipeBook() {
         return;
       }
       if (result.error) {
-        setError("The API rejected the request.");
+        setError("Could not load the tab.");
         return;
       }
       setMembers({ key: membersKey, recipes: result.data ?? [] });
@@ -156,7 +156,7 @@ function RecipeBook() {
     return (
       <>
         <PageHeader title="Recipes" />
-        <SignInPrompt>You need to sign in to use Mimos.</SignInPrompt>
+        <SignInPrompt>Sign in to use Mimos.</SignInPrompt>
       </>
     );
   }
@@ -171,7 +171,7 @@ function RecipeBook() {
       ? await setDefaultRecipeCollection({ client: apiClient, path })
       : await clearDefaultRecipeCollection({ client: apiClient, path });
     if (result.error) {
-      setError("The API rejected the request.");
+      setError("Could not change the default tab.");
       return;
     }
     if (param !== collection.id) {

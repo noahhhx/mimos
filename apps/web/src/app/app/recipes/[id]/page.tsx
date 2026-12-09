@@ -64,7 +64,7 @@ export default function RecipeDetailPage() {
         if (result.response?.status === 404) {
           setNotFound(true);
         } else {
-          setError("The API rejected the request.");
+          setError("Could not load the recipe.");
         }
         return;
       }
@@ -79,7 +79,7 @@ export default function RecipeDetailPage() {
     return (
       <>
         <PageHeader title="Recipe" />
-        <SignInPrompt>You need to sign in to use Mimos.</SignInPrompt>
+        <SignInPrompt>Sign in to use Mimos.</SignInPrompt>
       </>
     );
   }
@@ -107,7 +107,7 @@ export default function RecipeDetailPage() {
     if (next === null) {
       const result = await clearRecipeRating({ client: apiClient, path: { recipeId: recipe.id } });
       if (result.error) {
-        setError("The API rejected the request.");
+        setError("Could not clear the rating.");
         return;
       }
       setError(null);
@@ -116,7 +116,7 @@ export default function RecipeDetailPage() {
     }
     const result = await rateRecipe({ client: apiClient, path: { recipeId: recipe.id }, body: { stars: next } });
     if (result.error || !result.data) {
-      setError("The API rejected the request.");
+      setError("Could not rate the recipe.");
       return;
     }
     setError(null);
@@ -129,7 +129,7 @@ export default function RecipeDetailPage() {
     }
     const result = await deleteRecipe({ client: apiClient, path: { recipeId: recipe.id } });
     if (result.error) {
-      setError("The API rejected the request.");
+      setError("Could not delete the recipe.");
       return;
     }
     router.push("/app/recipes");

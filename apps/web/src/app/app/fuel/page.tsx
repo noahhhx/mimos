@@ -93,7 +93,7 @@ export default function FuelPage() {
     return (
       <>
         <PageHeader title="Fuel" />
-        <SignInPrompt>You need to sign in to use Mimos.</SignInPrompt>
+        <SignInPrompt>Sign in to use Mimos.</SignInPrompt>
       </>
     );
   }
@@ -214,8 +214,8 @@ export default function FuelPage() {
       <section className="card" aria-labelledby="about-heading">
         <h2 id="about-heading">Fuel for the day</h2>
         <p>
-          Daily kcal, protein, carb, and fat targets beside what you planned and logged. They rise with training and
-          come from your weight, goal, and training.
+          Daily kcal, protein, carb, and fat targets beside what you planned and logged, from your weight, goal, and
+          training.
         </p>
         <p>Private to you: household members have their own, and plugins never see them.</p>
       </section>

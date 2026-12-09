@@ -14,7 +14,7 @@ export default function NewRecipeTabPage() {
     return (
       <>
         <PageHeader title="New tab" />
-        <SignInPrompt>You need to sign in to make tabs.</SignInPrompt>
+        <SignInPrompt>Sign in to make tabs.</SignInPrompt>
       </>
     );
   }

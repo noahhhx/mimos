@@ -107,7 +107,7 @@ export default function KitchenPage() {
     return (
       <>
         <PageHeader title="Mimos" />
-        <SignInPrompt>You need to sign in to use Mimos.</SignInPrompt>
+        <SignInPrompt>Sign in to use Mimos.</SignInPrompt>
       </>
     );
   }

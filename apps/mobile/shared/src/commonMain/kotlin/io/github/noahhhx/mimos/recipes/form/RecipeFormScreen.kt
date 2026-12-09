@@ -457,7 +457,7 @@ private fun IngredientPicker(
                 }
                 if (adds) {
                     ListRow(
-                        "+ Add “$typed” as a new ingredient",
+                        "+ Add \"$typed\" as a new ingredient",
                         onClick = {
                             open = false
                             onAdd()

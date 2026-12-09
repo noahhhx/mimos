@@ -42,7 +42,7 @@ export default function PluginsPage() {
     return (
       <>
         <PageHeader title="Plugins" />
-        <SignInPrompt>You need to sign in to use Mimos.</SignInPrompt>
+        <SignInPrompt>Sign in to use Mimos.</SignInPrompt>
       </>
     );
   }

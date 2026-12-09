@@ -78,7 +78,7 @@ appId: io.github.noahhhx.mimos.debug
 - tapOn: Delete tab
 - tapOn:
     text: Delete
-    below: Delete “Mornings”\?
+    below: Delete "Mornings"\?
 - assertVisible: \+ New tab
 - assertVisible: 1 recipe
 - assertNotVisible: 3 recipes · Default
@@ -89,6 +89,6 @@ appId: io.github.noahhhx.mimos.debug
 - tapOn: Delete tab
 - tapOn:
     text: Delete
-    below: Delete “Weeknight soup”\?
+    below: Delete "Weeknight soup"\?
 - assertVisible: Write one, or cook from the library.*
 - assertNotVisible: Tabs

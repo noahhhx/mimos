@@ -78,7 +78,7 @@ export function IngredientPicker({
             <span className="muted">{describeRecipe(option.recipe)}</span>
           </>
         ) : (
-          <span>+ Add &ldquo;{typed}&rdquo; as a new ingredient</span>
+          <span>+ Add "{typed}" as a new ingredient</span>
         )
       }
     />

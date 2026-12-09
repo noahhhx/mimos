@@ -87,7 +87,7 @@ export function ShareRecipe({ recipeId }: { recipeId: string }) {
       <h2 id={`share-heading-${recipeId}`}>Share</h2>
       {share.state === "off" ? (
         <>
-          <p>Anyone with the link can read this recipe and the recipes it uses, no account needed, and add a copy.</p>
+          <p>Anyone with the link can read this recipe and the recipes it uses, and add a copy. No account needed.</p>
           <div className="button-row">
             <button type="button" className="button secondary" onClick={() => void start()} disabled={busy}>
               {busy ? "Sharing…" : "Share by link"}
