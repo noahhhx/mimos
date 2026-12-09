@@ -18,11 +18,50 @@ test("an em-dash in a web string, an app string, a seed recipe, or an API messag
   assert.equal(rulesBroken("deploy/keycloak/themes/mimos/login/resources/js/theme.js", 'label = "a — b";').length, 1);
 });
 
-test("an em-dash in a comment, a doc, or a test passes", () => {
+test("an em-dash in a comment, a developer doc, or a test passes, and in the user guide fails", () => {
   const commented = "// a — b\nconst url = 'http://x'; // c — d\n/**\n * e — f\n */\n{/* g — h */}\n<!-- i — j -->";
   assert.deepEqual(rulesBroken("apps/web/src/app/page.tsx", commented), []);
-  assert.deepEqual(rulesBroken("docs/guide/index.md", "a — b"), []);
+  assert.deepEqual(rulesBroken("docs/decisions/adr-0001-backend-module-layout.md", "a — b"), []);
   assert.deepEqual(rulesBroken("plugins/country-week/src/wheel.test.ts", '"a — b"'), []);
+  assert.deepEqual(rulesBroken("docs/guide/index.md", "a — b"), ["no em-dash in user-facing copy at 1"]);
+});
+
+test("a curly quote or quote entity in copy or the guide fails, and a straight one passes", () => {
+  assert.deepEqual(rulesBroken("apps/web/src/components/x.tsx", "<p>Nothing matches “{q}”.</p>"), [
+    "straight quotes in user-facing copy at 1",
+  ]);
+  assert.equal(rulesBroken("apps/web/src/components/x.tsx", "<span>+ Add &ldquo;{t}&rdquo;</span>").length, 1);
+  assert.equal(rulesBroken("docs/guide/recipes.md", "Tap “Save”.").length, 1);
+  assert.deepEqual(rulesBroken("apps/web/src/components/x.tsx", '<p>Nothing matches "{q}".</p>'), []);
+});
+
+test("an error that blames the API fails", () => {
+  assert.deepEqual(
+    rulesBroken("apps/mobile/shared/src/commonMain/kotlin/A.kt", 'Notice("The API rejected the request.")'),
+    ["errors say what failed at 1"],
+  );
+  assert.deepEqual(rulesBroken("apps/web/src/app/page.tsx", 'setError("Could not load the recipe.");'), []);
+});
+
+test("filler in copy or the guide fails, and the same words in a comment pass", () => {
+  assert.deepEqual(
+    rulesBroken("apps/web/src/app/page.tsx", "<SignInPrompt>You need to sign in to plan meals.</SignInPrompt>"),
+    ["no filler in user-facing copy at 1"],
+  );
+  assert.equal(rulesBroken("apps/web/src/app/page.tsx", '"Please try again."').length, 1);
+  assert.equal(
+    rulesBroken("apps/mobile/shared/src/commonMain/kotlin/A.kt", '"Ask whoever runs it to update."').length,
+    1,
+  );
+  assert.equal(rulesBroken("docs/guide/plugins.md", "Plugins installed on this Mimos.").length, 1);
+  assert.deepEqual(rulesBroken("apps/web/src/lib/share.ts", "/** The link to give someone, on this Mimos. */"), []);
+});
+
+test("instance in the user docs fails, and in code passes", () => {
+  assert.deepEqual(rulesBroken("docs/self-hosting.md", "Run your own instance."), [
+    "say server, not instance, in the user docs at 1",
+  ]);
+  assert.deepEqual(rulesBroken("apps/web/src/lib/household.ts", "const instance = new URL(origin);"), []);
 });
 
 test("an en dash for a range passes", () => {

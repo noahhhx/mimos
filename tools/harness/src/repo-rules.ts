@@ -24,12 +24,41 @@ const USER_FACING_COPY = [
   /^deploy\/keycloak\/themes\/.*\.(css|js|ftl|properties)$/,
 ];
 
+const USER_DOCS = /^docs\/((index|self-hosting)\.md|(guide|plugins)\/.*\.md)$/;
+
+const isCopy = (path: string) => USER_FACING_COPY.some((pattern) => pattern.test(path));
+const isCopyOrDocs = (path: string) => isCopy(path) || USER_DOCS.test(path);
+
 export const RULES: Rule[] = [
   {
     name: "no em-dash in user-facing copy",
     fix: "rewrite the sentence with a period, comma, colon, or semicolon (en dashes are fine for ranges)",
-    applies: (path) => USER_FACING_COPY.some((pattern) => pattern.test(path)),
+    applies: isCopyOrDocs,
     matches: (line) => line.includes("\u2014"),
+  },
+  {
+    name: "straight quotes in user-facing copy",
+    fix: "use \" and ' instead of curly quotes or &ldquo; entities (docs/design/index.md, Words)",
+    applies: isCopyOrDocs,
+    matches: (line) => /[\u201c\u201d\u2018\u2019]|&[lr][sd]quo;/.test(line),
+  },
+  {
+    name: "errors say what failed",
+    fix: 'write "Could not <verb> <thing>.", such as "Could not save the recipe." (docs/design/index.md, Words)',
+    applies: isCopy,
+    matches: (line) => /API rejected/.test(line),
+  },
+  {
+    name: "no filler in user-facing copy",
+    fix: 'cut it: "Sign in to…" not "You need to sign in to…", "its admin" or "your server" not "whoever runs it" or "this Mimos", and no please, successfully, or simply (docs/design/index.md, Words)',
+    applies: isCopyOrDocs,
+    matches: (line) => /\b(please|successfully|simply|you need to|whoever runs|this Mimos)\b/i.test(line),
+  },
+  {
+    name: "say server, not instance, in the user docs",
+    fix: 'a user runs Mimos on a server; call it "the server" or "your server" (docs/design/index.md, Words)',
+    applies: (path) => USER_DOCS.test(path),
+    matches: (line) => /\binstances?\b/i.test(line),
   },
   {
     name: "no NEXT_PUBLIC_ variables in the web app",

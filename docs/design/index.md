@@ -76,7 +76,10 @@ wins.
 - **Buttons** are a verb, with an object only when the verb alone is
   ambiguous. In-progress labels end in `…` ("Saving…").
 - Sentence case, straight quotes, no exclamation marks, no "please" or
-  "successfully". No em dashes (`npm run check` fails on them).
+  "successfully". No em dashes.
+- `npm run check` fails on curly quotes, em dashes, "The API rejected",
+  filler ("You need to", "please", "whoever runs it", "this Mimos"), and
+  "instance" in the user docs. The rest is judgment.
 
 ## Layout and components
 
