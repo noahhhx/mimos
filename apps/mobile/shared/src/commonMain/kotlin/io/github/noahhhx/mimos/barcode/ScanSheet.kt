@@ -66,7 +66,7 @@ fun ScanSheet(model: ScanModel) {
                 placeholder = "The digits under the bars",
                 error =
                     if (current.typed.isNotBlank() && current.barcode == null) {
-                        "A barcode number is 8 to 14 digits."
+                        "Use 8 to 14 digits."
                     } else null,
                 keyboardOptions =
                     KeyboardOptions(

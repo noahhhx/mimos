@@ -296,7 +296,6 @@ export function WeekHint({ mine, sessions, targetsOn }: { mine: number; sessions
     <section className="inspector inspector-hint" aria-label="This week">
       <p className="eyebrow">This week</p>
       <p className="inspector-title">Select a meal or a day</p>
-      <p className="muted">Its servings, who eats it, Log, and Remove open here.</p>
       <dl className="inspector-stats">
         <div>
           <dt>{mine === 1 ? "meal you eat" : "meals you eat"}</dt>

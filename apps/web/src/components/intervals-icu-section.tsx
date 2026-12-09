@@ -105,8 +105,8 @@ export function IntervalsIcuSection({
     <section className="card form" aria-labelledby="intervals-icu-heading">
       <h2 id="intervals-icu-heading">intervals.icu</h2>
       <p>
-        Connect intervals.icu to bring in your planned workouts and completed activities, so each day&apos;s fuel
-        follows your training. Mimos checks for changes on its own, and Refresh checks now.
+        Bring in planned workouts and activities so each day&apos;s fuel follows your training. Mimos syncs on its own;
+        Refresh syncs now.
       </p>
       {broken ? (
         <p className="error-text" role="alert">
@@ -151,8 +151,8 @@ export function IntervalsIcuSection({
             />
           </label>
           <p className="muted">
-            Both are in intervals.icu under Settings, in the Developer Settings section. Mimos keeps the key encrypted
-            and never shows it again.
+            Both are in intervals.icu under Settings, Developer Settings. Mimos stores the key encrypted and never shows
+            it again.
           </p>
           <p className="actions">
             <button type="submit" className="button" disabled={busy || !athleteId.trim() || !apiKey.trim()}>

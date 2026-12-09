@@ -59,20 +59,17 @@ fun FuelScreen(model: FuelModel) {
     ) {
         PageHeader(title = "Fuel", eyebrow = "Account")
         when (val state = profile) {
-            ProfileState.Loading ->
-                Text("Loading your fuel settings…", color = MimosTheme.colors.muted)
+            ProfileState.Loading -> Text("Loading…", color = MimosTheme.colors.muted)
             ProfileState.Failed -> ErrorState("Could not load your fuel settings.", model::load)
             is ProfileState.Loaded -> {
                 Section(FUEL_LABEL) {
                     Text(
-                        "Turn this on to see a calorie, carb, protein, and fat target for each " +
-                            "day beside what you planned and logged. The targets rise with your " +
-                            "training and come from your weight, your goal, and the training you " +
-                            "add or bring in from intervals.icu."
+                        "Daily kcal, protein, carb, and fat targets beside what you planned and " +
+                            "logged, from your weight, goal, and training."
                     )
                     Text(
-                        "They are yours alone: everyone in a household has their own settings, " +
-                            "and plugins never see them."
+                        "Private to you: household members have their own, and plugins never see " +
+                            "them."
                     )
                 }
                 Rule()
@@ -129,15 +126,14 @@ private fun ProfileSection(
             errorFor(FuelField.BodyFatPercent),
             hint =
                 bodyFatNote(draft.bodyFatPercent, hints)
-                    ?: "Optional. Without it, Mimos assumes 15% for men, 25% for women, and " +
-                        "20% otherwise.",
+                    ?: "Optional. Defaults to 15% for men, 25% for women, 20% otherwise.",
         )
         NumberField(
             "FTP (watts)",
             draft.ftpWatts,
             { text -> model.edit { it.copy(ftpWatts = text) } },
             errorFor(FuelField.FtpWatts),
-            hint = "Optional. Your functional threshold power on the bike.",
+            hint = "Optional. Functional threshold power on the bike.",
             whole = true,
         )
         suggestionFor(HintField.FtpWatts)?.let { SuggestionLine(it, model::use) }
@@ -152,7 +148,7 @@ private fun ProfileSection(
             draft.proteinGPerKg,
             { text -> model.edit { it.copy(proteinGPerKg = text) } },
             errorFor(FuelField.ProteinGPerKg),
-            hint = "Set by your goal. Change it if you like.",
+            hint = "Set by your goal.",
         )
         Row(
             horizontalArrangement = Arrangement.spacedBy(MimosTheme.spacing.m),
@@ -244,9 +240,8 @@ private fun IntervalsIcuSection(model: FuelModel, connection: IntervalsIcuConnec
     val broken = connection.status == IntervalsIcuConnectionStatus.BROKEN
     Section("intervals.icu") {
         Text(
-            "Connect intervals.icu to bring in your planned workouts and completed activities, " +
-                "so each day's fuel follows your training. Mimos checks for changes on its own, " +
-                "and Refresh checks now."
+            "Bring in planned workouts and activities so each day's fuel follows your " +
+                "training. Mimos syncs on its own; Refresh syncs now."
         )
         val summary = connectionSummary(connection, syncedAt)
         if (broken) {
@@ -268,8 +263,8 @@ private fun IntervalsIcuSection(model: FuelModel, connection: IntervalsIcuConnec
             )
             TextField(link.apiKey, model::editApiKey, "API key", password = true)
             Text(
-                "Both are in intervals.icu under Settings, in the Developer Settings section. " +
-                    "Mimos keeps the key encrypted and never shows it again.",
+                "Both are in intervals.icu under Settings, Developer Settings. Mimos stores " +
+                    "the key encrypted and never shows it again.",
                 style = MimosTheme.typography.small,
                 color = MimosTheme.colors.muted,
             )

@@ -85,13 +85,13 @@ test("logs an ingredient by amount, then a product found by its typed barcode", 
   await test.step("a refused camera says so and leaves the typed field", async () => {
     await page.getByRole("button", { name: "Scan a barcode" }).click();
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("alert")).toHaveText("Mimos can't use the camera. Type the barcode instead.");
+    await expect(dialog.getByRole("alert")).toHaveText("No camera access. Type the barcode.");
     await expect(dialog.getByRole("button", { name: "Look up" })).toBeDisabled();
   });
 
   await test.step("an unknown barcode keeps the dialog open and says so", async () => {
     await lookUp(UNKNOWN_BARCODE);
-    await expect(lookupAlert).toHaveText("Open Food Facts doesn't know that barcode. Log it by hand instead.");
+    await expect(lookupAlert).toHaveText("Open Food Facts doesn't know that barcode. Log it by hand.");
     await expect(dialog).toBeVisible();
   });
 

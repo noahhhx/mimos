@@ -93,7 +93,7 @@ export default function FuelPage() {
     return (
       <>
         <PageHeader title="Fuel" />
-        <SignInPrompt>You need to sign in to use Mimos.</SignInPrompt>
+        <SignInPrompt>Sign in to use Mimos.</SignInPrompt>
       </>
     );
   }
@@ -103,7 +103,7 @@ export default function FuelPage() {
       <>
         <PageHeader eyebrow="Account" title="Fuel" />
         {values.state === "loading" ? (
-          <p className="muted">Loading your fuel settings…</p>
+          <p className="muted">Loading…</p>
         ) : (
           <p className="card error" role="alert">
             Could not load your fuel settings.
@@ -214,11 +214,10 @@ export default function FuelPage() {
       <section className="card" aria-labelledby="about-heading">
         <h2 id="about-heading">Fuel for the day</h2>
         <p>
-          Turn this on to see a calorie, carb, protein, and fat target for each day beside what you planned and logged.
-          The targets rise with your training and come from your weight, your goal, and the training you add or bring in
-          from intervals.icu.
+          Daily kcal, protein, carb, and fat targets beside what you planned and logged, from your weight, goal, and
+          training.
         </p>
-        <p>They are yours alone: everyone in a household has their own settings, and plugins never see them.</p>
+        <p>Private to you: household members have their own, and plugins never see them.</p>
       </section>
 
       <form
@@ -262,10 +261,9 @@ export default function FuelPage() {
           "bodyFatPercent",
           "Body fat (%)",
           "0.1",
-          bodyFatNote(form.bodyFatPercent, hints) ??
-            "Optional. Without it, Mimos assumes 15% for men, 25% for women, and 20% otherwise.",
+          bodyFatNote(form.bodyFatPercent, hints) ?? "Optional. Defaults to 15% for men, 25% for women, 20% otherwise.",
         )}
-        {numberField("ftpWatts", "FTP (watts)", "1", "Optional. Your functional threshold power on the bike.")}
+        {numberField("ftpWatts", "FTP (watts)", "1", "Optional. Functional threshold power on the bike.")}
 
         <h2>Your goal</h2>
         <div className="choices" role="radiogroup" aria-label="Goal">
@@ -281,7 +279,7 @@ export default function FuelPage() {
             </label>
           ))}
         </div>
-        {numberField("proteinGPerKg", "Protein (g per kg)", "0.1", "Set by your goal. Change it if you like.")}
+        {numberField("proteinGPerKg", "Protein (g per kg)", "0.1", "Set by your goal.")}
 
         <p className="actions">
           <button type="submit" className="button" disabled={saving}>

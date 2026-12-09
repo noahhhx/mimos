@@ -44,7 +44,7 @@ export function Suggestions({
     <section className="suggestions" aria-label="Suggestions from plugins">
       <h2>Suggestions</h2>
       <p className="muted">
-        From the <Link href="/app/plugins">plugins</Link> you turned on.
+        From your <Link href="/app/plugins">plugins</Link>.
       </p>
       {notice && (
         <p className="ok-text" role="status">

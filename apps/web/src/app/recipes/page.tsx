@@ -16,13 +16,10 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   return (
     <SplitPage
       rail={
-        <>
-          <header className="page-header">
-            <p className="eyebrow">Library</p>
-            <h1>Recipes</h1>
-          </header>
-          <p className="lede">Free recipes with everything needed to actually cook them.</p>
-        </>
+        <header className="page-header">
+          <p className="eyebrow">Library</p>
+          <h1>Recipes</h1>
+        </header>
       }
     >
       <form className="search" action="/recipes" method="get">
@@ -40,7 +37,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
 
       {recipes.length === 0 ? (
         <div className="card">
-          <p>{q ? `Nothing matches “${q}”.` : "The library is empty."}</p>
+          <p>{q ? `Nothing matches "${q}".` : "The library is empty."}</p>
         </div>
       ) : (
         <RecipeList recipes={recipes} hrefOf={(recipe) => `/recipes/${recipe.slug}`} />

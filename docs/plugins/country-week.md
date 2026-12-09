@@ -1,42 +1,38 @@
 # Country of the Week
 
 Country of the Week is the reference plugin. It ships with Mimos, and the
-Docker stacks register it. It uses both plugin capabilities and keeps its
-own data about each household, so it shows every part of the contract. Its
+Docker stacks register it. It uses both capabilities and keeps its own
+data about each household, so it shows every part of the contract. Its
 source is in
 [`plugins/country-week`](https://github.com/noahhhx/mimos/tree/main/plugins/country-week).
 
-This page walks through what it does and how each part works. For the
-rules every plugin follows, see [Writing a plugin](index.md). The design
-behind week panels and the `subject` pseudonym is
+This page walks through how it works. For the rules every plugin
+follows, see [Writing a plugin](index.md). The design behind week panels
+and the `subject` pseudonym is
 [ADR-0017](https://github.com/noahhhx/mimos/blob/main/docs/decisions/adr-0017-plugin-week-panels.md).
 
 ## What it does
 
 Each week on the plan page gets a Country of the Week panel. The user
-spins a wheel of countries, and the wheel stops on one:
+spins a wheel of countries, and it stops on one. The user can:
 
-- The user can **choose** that country. It is locked to the week, and the
-  week shows its flag.
-- The user can **skip** it. The wheel spins again, and the country stays
-  on the wheel for later weeks.
-- The user can **remove** it from the wheel for good. The wheel then
-  spins again.
+- **choose** it, which locks it to the week and shows its flag,
+- **skip** it, which spins again and keeps the country for later weeks, or
+- **remove** it from the wheel for good, which spins again.
 
 The wheel holds 197 countries: the 193 UN members plus Vatican City,
-Palestine, Taiwan, and Kosovo. A country chosen for one week never comes
-up again. A spin never lands on the continent of the country the user
-chose last.
+Palestine, Taiwan, and Kosovo. A country chosen for a week never comes up
+again. A spin never lands on the continent of the last country chosen.
 
-Choosing a country adds no meals. Once a week has a country, the plan
-page's Suggestions panel offers library dinners from that country's
-cuisine. The user decides whether to add them.
+Choosing adds no meals. Once a week has a country, the Suggestions panel
+offers library dinners from its cuisine, and the user decides whether to
+add them.
 
 ## How the code is laid out
 
 The plugin is plain TypeScript on `node:http` and `node:sqlite`, with no
-runtime dependencies. Node runs the source files directly, using its
-built-in type stripping (Node 22.18 or later), so there is no build step.
+runtime dependencies. Node 22.18 or later runs the source directly, so
+there is no build step.
 
 | File                  | What it holds                                                          |
 | --------------------- | ---------------------------------------------------------------------- |
@@ -50,12 +46,11 @@ built-in type stripping (Node 22.18 or later), so there is no build step.
 
 The types come from
 [`@mimos/plugin-sdk`](https://github.com/noahhhx/mimos/tree/main/libraries/plugin-sdk),
-which is generated from the plugin contract. The plugin needs the SDK
-only to type-check. Nothing from it runs.
+generated from the plugin contract. The plugin needs it only to
+type-check.
 
 Only `server.ts` and `store.ts` touch the outside world. The wheel and
-the card are pure functions, so their tests need no server and no
-database.
+the card are pure functions, so their tests need no server or database.
 
 ## The manifest
 
@@ -74,53 +69,44 @@ starts:
 }
 ```
 
-`week-panel` gives the plugin a panel on the plan page for each week.
-`plan-suggestions` lets it offer recipe cards. Users see the `name` on
-the Plugins page, on the panel, and on every card. The `homepageUrl`
-becomes the Plugins page's **About** link.
+`week-panel` gives the plugin a panel for each week. `plan-suggestions`
+lets it offer recipe cards. Users see the `name` on the Plugins page, the
+panel, and every card. The `homepageUrl` becomes the **About** link.
 
 ## Remembering each household
 
-The wheel needs memory. The plugin must know which countries a household
-has chosen and removed. Mimos never tells a plugin who anyone is. It
-sends a `subject` instead: a random UUID for this household and this
-plugin. A user on their own is a household of one, and a family that
-shares a household shares one wheel. Each plugin gets a different
-`subject` for the same household, and it does not change when the
-plugin is turned off and on again. See [Writing a plugin](index.md) for
-what the `subject` is and is not.
+The wheel must know which countries a household has chosen and removed.
+Mimos never says who anyone is. It sends a `subject` instead: a random
+UUID for this household and this plugin. A household shares one wheel. The
+`subject` differs per plugin and survives turning the plugin off and on.
+See [Writing a plugin](index.md) for what it is and is not.
 
 Country of the Week keys all its data on the `subject`. `store.ts` keeps
 two tables in SQLite:
 
 - `choices` holds one row for each week a household locked to a country.
-  A household can lock a week to one country, and a country to one week.
-  Rows keep the order they were made in, because the continent rule
-  needs the latest choice.
+  A week has one country, and a country one week. Rows keep their order,
+  because the continent rule needs the latest choice.
 - `removed` holds the countries a household took off the wheel.
 
-The store has two operations. `ledger(subject)` reads one household's choices
-and removals. `apply(subject, week, effect)` makes one write. Every write
-uses `ON CONFLICT DO NOTHING` or a `DELETE`, so a repeated write changes
-nothing. A country code in the database that the plugin no longer knows
-is skipped on read.
+`ledger(subject)` reads one household's choices and removals.
+`apply(subject, week, effect)` makes one write. Every write uses `ON
+CONFLICT DO NOTHING` or a `DELETE`, so a repeat changes nothing. A country
+code the plugin no longer knows is skipped on read.
 
-The store uses `node:sqlite`, which is built into Node. The plugin stays
-at zero npm dependencies, and the image needs no native build. Its calls
-are synchronous, so one request's read and write never interleave with
-another request's. Node 22 still marks `node:sqlite` as experimental, so
-the scripts and the image run Node with
+`node:sqlite` is built into Node, so the plugin has no npm dependencies
+and the image needs no native build. Its calls are synchronous, so one
+request's read and write never interleave with another's. Node 22 marks
+it experimental, so the scripts and image run Node with
 `--disable-warning=ExperimentalWarning`.
 
-The `COUNTRY_WEEK_DB` environment variable names the database file. The
-image sets it to `/data/country-week.db`, and both compose stacks mount
-the `country-week-data` volume at `/data`. Without `COUNTRY_WEEK_DB`, the
-plugin keeps its data in memory and logs that choices last until it
-stops.
+`COUNTRY_WEEK_DB` names the database file. The image sets it to
+`/data/country-week.db`, and both compose stacks mount the
+`country-week-data` volume at `/data`. Without it, the plugin keeps data
+in memory and logs that choices last until it stops.
 
-The data belongs to the plugin. Mimos does not export it with a user's
-account, and does not delete it. Losing the volume forgets every user's
-wheel, and nothing else.
+The data belongs to the plugin. Mimos neither exports nor deletes it.
+Losing the volume forgets every user's wheel, and nothing else.
 
 ## The wheel as a state machine
 
@@ -140,10 +126,9 @@ export type WeekState =
 - **exhausted**: no country is left to spin.
 
 `step(ledger, week, action, rng)` takes the household's saved data and
-the button that was pressed. It returns the week's next state and at most one
-`Effect`, the write that the action implies. `step` writes nothing
-itself. The server reads the ledger, calls `step`, and hands the effect
-to the store:
+the button pressed, and returns the next state and at most one `Effect`,
+the write the action implies. `step` writes nothing itself. The server
+reads the ledger, calls `step`, and hands the effect to the store:
 
 ```ts
 function weekPanel(store: Store, rng: Rng, request: WeekPanelRequest): WeekPanel {
@@ -168,52 +153,49 @@ Each action maps to one effect:
 | `restore` | The user removed countries                  | `restore`   | The week as it stands         |
 
 A request without an action renders the week and writes nothing. Mimos
-sends one each time the plan page loads, so a reload can never change a
-user's wheel.
+sends one each time the plan page loads, so a reload never changes a
+wheel.
 
-Action ids and values pass through the user's browser, so the plugin
-treats them as untrusted. An action that does not fit the ledger writes
-nothing and renders the week again. Examples are a `choose` for a country
-that cannot come up, a `change` on a week with no country, and an
-unknown id. The tests check each of these.
+Action ids and values pass through the user's browser, so they are
+untrusted. An action that doesn't fit the ledger writes nothing and
+renders the week again, such as a `choose` for a country that can't come
+up, a `change` on a week with no country, or an unknown id. The tests
+check each.
 
 A spin is not saved. Only `choose`, `remove`, `change`, and `restore`
-write. If the user reloads after a spin, the week is `ready` again.
+write, so a reload after a spin returns the week to `ready`.
 
 ## Which countries a spin can land on
 
 `poolOf(ledger)` decides which countries a spin can land on:
 
 1. A country chosen for any week is out.
-2. A country the user removed is out.
+2. A removed country is out.
 3. The continent of the most recent choice sits out. "Most recent" means
-   the last choice the user made, not the latest week.
-4. If every remaining country is on that continent, the continent stays
-   in.
+   the last choice made, not the latest week.
+4. If every remaining country is on that continent, it stays in.
 
-When nothing is left after these rules, the week is `exhausted`.
+When nothing is left, the week is `exhausted`.
 
-A `skip` spins again without the skipped country. If the skipped country
-is the only one left, it can come up again.
+A `skip` spins again without the skipped country, unless it is the only
+one left.
 
-A wheel shows at most 24 segments. `sample` draws them at random from
-the countries that can come up, and `spin` lands on one of them at
-random. Every country that can come up is equally likely, including
-those not drawn into this wheel's 24.
+A wheel shows at most 24 segments. `sample` draws them at random from the
+countries that can come up, and `spin` lands on one at random. Every such
+country is equally likely, including those not drawn into the 24.
 
 ## Randomness comes from the server
 
-Every function in `wheel.ts` that needs randomness takes an `rng`
-argument of type `Rng`, a function that returns a number in `[0, 1)`.
-The server passes `Math.random`. The tests pass a seeded generator, so
-every spin in a test repeats:
+Functions in `wheel.ts` that need randomness take an `rng` argument, a
+function returning a number in `[0, 1)`. The server passes `Math.random`.
+Tests pass a seeded generator, so every spin repeats:
 
 ```ts
 createPluginServer(openStore(path), Math.random)
 ```
 
 The plugin decides where the wheel stops. The web app only animates to
-the `landing` index it is given.
+the `landing` index.
 
 ## The panel for each state
 
@@ -249,38 +231,34 @@ The plugin saves the choice and answers with the `locked` panel:
     { "type": "highlight", "icon": "🇵🇪", "title": "Peru", "text": "South America" },
     {
       "type": "text",
-      "text": "Peruvian recipes from the library show up under Suggestions when there are any."
+      "text": "Peruvian library recipes appear under Suggestions."
     },
     { "type": "actions", "actions": [{ "id": "change", "label": "Change country" }] }
   ]
 }
 ```
 
-The `summary` is the line shown while the panel is collapsed. Only a
-locked week sends one, so a week shows its flag only after the user
-chooses a country.
+The `summary` shows while the panel is collapsed. Only a locked week sends
+one, so a flag appears only after a country is chosen.
 
 ## Suggestions follow the chosen country
 
 Mimos sends `POST /v1/plan-suggestions` with the `subject`, the week, its
-planned slots, and the library catalog. The plugin looks up the country
-chosen for that week. With no country, or no `subject`, it returns no
-cards.
+planned slots, and the library catalog. The plugin looks up the week's
+country. With no country or no `subject`, it returns no cards.
 
 With a country, `buildCard` in `country-week.ts` builds one card:
 
-- A recipe matches a country by a tag or by a word in its title. Six
-  countries have hand-tuned matchers for the seeded library. Italy, for
-  example, matches the `italian` tag and titles with `risotto`. Every
-  other country matches its cuisine as a tag, such as `peruvian`.
-- The card fills the week's dinner slots that are still empty, Monday
-  first, with one matching recipe each, at 2 servings. It never suggests
-  a slot the user already planned.
-- When no recipe matches, or every dinner is already planned, there is no
-  card.
+- A recipe matches by a tag or a word in its title. Six countries have
+  hand-tuned matchers for the seeded library; Italy matches the `italian`
+  tag and titles with `risotto`. Others match their cuisine as a tag, such
+  as `peruvian`.
+- The card fills the week's empty dinner slots, Monday first, with one
+  matching recipe each, at 2 servings. It never suggests a planned slot.
+- With no match, or every dinner planned, there is no card.
 
-The card's title is `Peru week`, and its icon is the flag. Mimos checks
-every card against the request before a user sees it.
+The title is `Peru week` and the icon is the flag. Mimos checks every
+card against the request before a user sees it.
 
 ## Rejecting bad input
 
@@ -296,13 +274,13 @@ The server checks every request before it runs any logic:
 | A body over 1 MiB                                          | `400`    |
 | An error while handling a valid request                    | `500`    |
 
-Mimos treats a failed suggestion request as "no suggestions", and a
-failed panel render as no panel. When a button press fails, Mimos tells
-the user that nothing happened.
+A failed suggestion request means no suggestions, and a failed panel
+render means no panel. When a button press fails, Mimos tells the user
+nothing happened.
 
-The plugin does not check a shared secret, because it runs on the stack's
-internal network. A plugin that runs on another host should check one.
-Mimos sends it as `Authorization: Bearer <secret>`.
+The plugin checks no shared secret, because it runs on the stack's
+internal network. A plugin on another host should. Mimos sends it as
+`Authorization: Bearer <secret>`.
 
 ## Running and testing it
 
@@ -313,19 +291,19 @@ npm ci
 npm test -w @mimos/country-week
 ```
 
-The tests run on `node --test`. The server and store tests use an
-in-memory database, and one store test writes a file to check that the
-data survives a restart.
+Tests run on `node --test`. Server and store tests use an in-memory
+database, and one store test writes a file to check that data survives a
+restart.
 
-To run the server, use `npm start`. It listens on port 8080, or on the
-port in `PORT`. Set `COUNTRY_WEEK_DB` to keep choices across restarts:
+`npm start` runs the server on port 8080, or on `PORT`. Set
+`COUNTRY_WEEK_DB` to keep choices across restarts:
 
 ```bash
 PORT=18080 COUNTRY_WEEK_DB=/tmp/country-week.db npm start -w @mimos/country-week
 curl -s localhost:18080/manifest
 ```
 
-To render a week as a household would see it, send any UUID as the `subject`:
+To render a week, send any UUID as the `subject`:
 
 ```bash
 curl -s localhost:18080/v1/week-panel \
@@ -341,8 +319,8 @@ registers it with `MIMOS_PLUGINS_0_ID` and `MIMOS_PLUGINS_0_URL`.
 
 The `Dockerfile` has two stages. The first installs the workspace and
 type-checks the plugin. The second copies only `src/` into a plain
-`node:22-alpine` image and runs `node src/server.ts` as a non-root user
-on port 8080. It creates `/data` for the database and sets
+`node:22-alpine` image and runs `node src/server.ts` as a non-root user on
+port 8080, with `/data` for the database and
 `COUNTRY_WEEK_DB=/data/country-week.db`. The published image is
 `ghcr.io/noahhhx/mimos-country-week`.
 
@@ -358,11 +336,10 @@ on port 8080. It creates `/data` for the database and sets
 4. Keep the store the only code that writes, and key its rows on
    `subject`. If your plugin keeps no data, delete `store.ts`.
 5. Keep the input checks in `server.ts`, and add a shared-secret check if
-   your plugin will run off the instance's network.
-6. If your plugin keeps data, give it a volume, and tell the instance
+   your plugin will run off the server's network.
+6. If your plugin keeps data, give it a volume, and tell the server
    owner that losing it loses what your plugin remembers.
 7. Register it as shown in
    [Adding a plugin](../self-hosting.md#adding-a-plugin).
 
-Your plugin can use any language and any storage. Only the HTTP contract
-matters.
+Any language and storage works. Only the HTTP contract matters.

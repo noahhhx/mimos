@@ -410,7 +410,7 @@ class RecipeFormModelTest {
             h.model.editNewIngredient { it.copy(calories = "60", proteinG = "1") }
             h.model.saveNewIngredient()
             assertEquals(
-                "Fill in all four values, using 0 when there is none.",
+                "Fill in all four values. Use 0 for none.",
                 h.editing().adding?.draft?.error,
             )
 

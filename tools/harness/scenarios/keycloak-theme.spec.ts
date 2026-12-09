@@ -14,7 +14,7 @@ const DESKTOP = { width: 1280, height: 900 };
 
 const LIGHT_BG = "rgb(244, 238, 229)";
 const DARK_BG = "rgb(25, 21, 18)";
-const TOGGLE = { name: "Toggle light and dark mode" };
+const TOGGLE = { name: "Toggle theme" };
 
 async function shoot(page: Page, testInfo: TestInfo, name: string): Promise<void> {
   for (const [label, size] of [

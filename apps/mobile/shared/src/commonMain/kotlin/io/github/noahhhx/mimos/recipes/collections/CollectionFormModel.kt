@@ -202,6 +202,6 @@ class CollectionFormModel(
     ) = mutableState.update { if (it is CollectionFormState.Editing) change(it) else it }
 
     private fun describe(failure: Exception): String =
-        if (failure is ApiProblem) failure.detail ?: "The API rejected the tab."
+        if (failure is ApiProblem) failure.detail ?: "Could not save the tab."
         else "Could not reach the server."
 }

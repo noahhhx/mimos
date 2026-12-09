@@ -111,7 +111,6 @@ private fun RecipeListScreen(model: RecipesModel, listState: LazyListState) {
         item(key = "header") {
             PageHeader(
                 title = "Recipes",
-                eyebrow = "Your recipe book",
                 modifier = gutter,
                 actions = {
                     Button("+ New recipe", onClick = model::newRecipe)
@@ -255,27 +254,27 @@ private fun EmptyRecipes(
     modifier: Modifier = Modifier,
 ) {
     when {
-        tagsActive -> EmptyState("No matches", "No recipes have all of these tags.", modifier)
+        tagsActive -> EmptyState("No matches", "No recipe has all these tags.", modifier)
         tab is RecipeTab.Collection && query.isNotEmpty() ->
-            EmptyState("No matches", "Nothing in this tab matches “$query”.", modifier)
+            EmptyState("No matches", "Nothing in this tab matches \"$query\".", modifier)
         tab is RecipeTab.Collection ->
             EmptyState(
                 "Nothing in this tab yet",
-                "Pick recipes for it, or tags whose recipes it gathers.",
+                "Pick recipes or tags.",
                 modifier,
                 action = { Button("Edit tab", onEditTab, kind = ButtonKind.Secondary) },
             )
         tab == RecipeTab.Mine ->
             EmptyState(
                 "No recipes yet",
-                "No personal recipes yet. Write your first one, or cook from the library.",
+                "Write one, or cook from the library.",
                 modifier,
                 action = {
                     Button("Browse the library", onLibrary, kind = ButtonKind.Secondary)
                 },
             )
         query.isNotEmpty() ->
-            EmptyState("No matches", "Nothing in the library matches “$query”.", modifier)
+            EmptyState("No matches", "Nothing in the library matches \"$query\".", modifier)
         else -> EmptyState("Nothing here", "The library is empty.", modifier)
     }
 }

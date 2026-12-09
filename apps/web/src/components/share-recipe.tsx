@@ -34,7 +34,7 @@ export function ShareRecipe({ recipeId }: { recipeId: string }) {
       } else {
         setShare({ state: "off" });
         if (result.response?.status !== 404) {
-          setError("Could not check whether this recipe is shared.");
+          setError("Could not check sharing.");
         }
       }
     });
@@ -84,13 +84,10 @@ export function ShareRecipe({ recipeId }: { recipeId: string }) {
 
   return (
     <section className="card" aria-labelledby={`share-heading-${recipeId}`}>
-      <h2 id={`share-heading-${recipeId}`}>Share this recipe</h2>
+      <h2 id={`share-heading-${recipeId}`}>Share</h2>
       {share.state === "off" ? (
         <>
-          <p>
-            Make a link anyone can open without an account. They see this recipe and the recipes it uses, and can add a
-            copy to their own.
-          </p>
+          <p>Anyone with the link can read this recipe and the recipes it uses, and add a copy. No account needed.</p>
           <div className="button-row">
             <button type="button" className="button secondary" onClick={() => void start()} disabled={busy}>
               {busy ? "Sharing…" : "Share by link"}
@@ -99,9 +96,7 @@ export function ShareRecipe({ recipeId }: { recipeId: string }) {
         </>
       ) : (
         <>
-          <p>
-            Anyone with this link can read this recipe and the recipes it uses. Edits show the next time they open it.
-          </p>
+          <p>Anyone with this link can read this recipe and the recipes it uses. Edits show when they reopen it.</p>
           <label>
             Share link
             <input type="text" readOnly value={link} onFocus={(event) => event.target.select()} />
@@ -116,7 +111,7 @@ export function ShareRecipe({ recipeId }: { recipeId: string }) {
           </div>
           <p className="muted" role="status">
             {copied === "yes" && "Link copied."}
-            {copied === "failed" && "Could not copy. Select the link and copy it."}
+            {copied === "failed" && "Could not copy. Select the link instead."}
           </p>
         </>
       )}

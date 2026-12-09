@@ -17,10 +17,10 @@ export function parseExportFile(
   try {
     parsed = JSON.parse(text);
   } catch {
-    return { ok: false, error: "That file is not a Mimos export: it is not valid JSON." };
+    return { ok: false, error: "Not a Mimos export: invalid JSON." };
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    return { ok: false, error: "That file is not a Mimos export." };
+    return { ok: false, error: "Not a Mimos export." };
   }
   return { ok: true, document: parsed as Record<string, unknown> };
 }

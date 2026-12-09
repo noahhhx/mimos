@@ -39,10 +39,10 @@ test("invite someone, who joins, sees your recipe, and leaves", async ({ page, b
     await page.getByRole("link", { name: "Household" }).click();
     await expect(page.getByRole("heading", { name: "Household", level: 1 })).toBeVisible();
     await expect(page.locator(".member-list li")).toHaveText([`${host}You`]);
-    await page.getByRole("button", { name: "Create invite link" }).click();
+    await page.getByRole("button", { name: "Create link" }).click();
     link = await page.getByLabel("Invite link").inputValue();
     expect(link).toMatch(/\/app\/join\/[A-Za-z0-9_-]{43}$/);
-    await expect(page.getByText(/^Works once, until /)).toBeVisible();
+    await expect(page.getByText(/^Expires /)).toBeVisible();
   });
 
   const guestContext = await browser.newContext({
@@ -66,11 +66,9 @@ test("invite someone, who joins, sees your recipe, and leaves", async ({ page, b
 
     await test.step("the join page says what joining does", async () => {
       await expect(guestPage.getByRole("heading", { name: `Join ${host}'s household?` })).toBeVisible();
-      await expect(guestPage.getByText("Your recipes and your own ingredients come with you")).toBeVisible();
-      await expect(
-        guestPage.getByText("Your meal plans, shopping lists and plugin settings are deleted."),
-      ).toBeVisible();
-      await expect(guestPage.getByText("Your food log, fuel settings and training stay yours.")).toBeVisible();
+      await expect(guestPage.getByText("Your recipes and own ingredients come with you.")).toBeVisible();
+      await expect(guestPage.getByText("Your plans, shopping lists, and plugin settings are deleted.")).toBeVisible();
+      await expect(guestPage.getByText("Your log, fuel settings, and training stay private.")).toBeVisible();
     });
 
     await test.step("the guest joins", async () => {
@@ -97,13 +95,11 @@ test("invite someone, who joins, sees your recipe, and leaves", async ({ page, b
       await guestPage.goto("/app/household");
       await guestPage.getByRole("button", { name: "Leave household" }).click();
       const confirm = guestPage.getByRole("group", { name: "Leave this household?" });
-      await expect(confirm).toContainText(
-        "The household keeps its recipes, ingredients, meal plans and shopping lists",
-      );
-      await expect(confirm).toContainText("You keep your food log");
+      await expect(confirm).toContainText("The household keeps its recipes, ingredients, plans, and shopping lists");
+      await expect(confirm).toContainText("You keep your log");
       await confirm.getByRole("button", { name: "Leave household" }).click();
       await expect(guestPage.locator(".member-list li")).toHaveText([`${guest}You`]);
-      await expect(guestPage.getByText("It is just you for now.")).toBeVisible();
+      await expect(guestPage.getByText("Just you.")).toBeVisible();
       await expect(guestPage.getByRole("button", { name: "Leave household" })).toHaveCount(0);
     });
 

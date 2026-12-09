@@ -5,11 +5,11 @@ tags:
 - runFlow: subflows/signed-in.yaml
 - tapOn: Profile
 - tapOn: Household
-- assertVisible: Who is in it
-- assertVisible: It is just you for now.
-- tapOn: Create invite link
+- assertVisible: Members
+- assertVisible: Just you.
+- tapOn: Create link
 - scrollUntilVisible:
-    element: Works once, until .*
+    element: Expires .*
 - copyTextFrom: http.*/app/join/.*
 - takeScreenshot: invite-created
 - tapOn: Share link
@@ -32,26 +32,26 @@ tags:
 - assertVisible: Good (morning|afternoon|evening)\.
 - tapOn: Profile
 - tapOn: Household
-- assertVisible: It is just you for now.
+- assertVisible: Just you.
 - scrollUntilVisible:
     element: Open invite
 - tapOn: Invite link
 - pasteText
 - tapOn: Open invite
 - assertVisible: Join ${MIMOS_USER}'s household\?
-- assertVisible: Your recipes and your own ingredients come with you.*
+- assertVisible: Your recipes and own ingredients come with you.*
 - takeScreenshot: join-by-pasted-link
 - scrollUntilVisible:
     element: Join household
 - tapOn: Join household
-- assertVisible: Who is in it
+- assertVisible: Members
 - assertVisible: ${MIMOS_INVITEE}
 - assertVisible: ${MIMOS_USER}
-- assertNotVisible: It is just you for now.
+- assertNotVisible: Just you.
 - takeScreenshot: joined
-- tapOn: Create invite link
+- tapOn: Create link
 - scrollUntilVisible:
-    element: Works once, until .*
+    element: Expires .*
 - copyTextFrom: http.*/app/join/.*
 - evalScript: >-
     ${output.appLink = 'io.github.noahhhx.mimos://join?instance=' +
@@ -61,18 +61,18 @@ tags:
 - tapOn: Leave household
 - assertVisible: Leave this household\?
 - scrollUntilVisible:
-    element: You start again in a household of your own.
+    element: You start a household of your own.
 - takeScreenshot: leave-warnings
 - scrollUntilVisible:
     element: Stay
 - tapOn: Leave household
-- assertVisible: It is just you for now.
+- assertVisible: Just you.
 - openLink: ${output.appLink}
 - assertVisible: Join ${MIMOS_USER}'s household\?
 - takeScreenshot: join-by-app-link
 - scrollUntilVisible:
     element: Join household
 - tapOn: Join household
-- assertVisible: Who is in it
+- assertVisible: Members
 - assertVisible: ${MIMOS_USER}
-- assertNotVisible: It is just you for now.
+- assertNotVisible: Just you.

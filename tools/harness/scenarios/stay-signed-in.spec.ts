@@ -11,7 +11,7 @@ import { expect, test } from "./fixtures.ts";
 
 async function expectSignedIn(page: Page): Promise<void> {
   await page.goto(`${endpoints().web}/app/plan`);
-  const signInPrompt = page.getByText("You need to sign in to plan meals.");
+  const signInPrompt = page.getByText("Sign in to plan meals.");
   const week = page.getByRole("button", { name: "← Previous" });
   await expect(week.or(signInPrompt)).toBeVisible();
   await expect(signInPrompt, "the plan page asks to sign in again").toHaveCount(0);
@@ -39,7 +39,7 @@ test("signing out ends it in every tab", async ({ loggedInPage: page }) => {
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/$/);
   await other.goto(`${endpoints().web}/app/plan`);
-  await expect(other.getByText("You need to sign in to plan meals.")).toBeVisible();
+  await expect(other.getByText("Sign in to plan meals.")).toBeVisible();
 });
 
 test("the session outlasts a month away", async ({ loggedInPage: page }) => {

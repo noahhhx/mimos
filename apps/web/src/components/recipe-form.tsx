@@ -57,12 +57,12 @@ const pictureApi: PictureApi = {
   remove: (recipeId, pictureId) =>
     apiCall(
       () => deleteRecipePicture({ client: apiClient, path: { recipeId, pictureId } }),
-      "A picture could not be removed. Save again to retry.",
+      "Could not remove a picture. Save again to retry.",
     ),
   upload: (recipeId, blob) =>
     apiCall(
       () => addRecipePicture({ client: apiClient, path: { recipeId }, body: { file: blob } }),
-      "A picture could not be saved. Save again to retry.",
+      "Could not save a picture. Save again to retry.",
     ),
 };
 
@@ -161,7 +161,7 @@ export function RecipeForm({
       : await createRecipe({ client: apiClient, body: checked.input });
     if (result.error || !result.data) {
       setSaving(false);
-      setErrors([problemDetail(result, "The API rejected the recipe.")]);
+      setErrors([problemDetail(result, "Could not save the recipe.")]);
       return;
     }
     let saved = result.data;
@@ -238,9 +238,8 @@ export function RecipeForm({
 
       <h2>Ingredients</h2>
       <p className="muted">
-        Search for each ingredient or one of your recipes, or add your own ingredient when it isn&apos;t there. Measure
-        it in grams, millilitres, spoons, or pieces (a recipe in servings or whole) to count it toward nutrition, and
-        leave the amount blank for things like salt to taste.
+        Search ingredients or your recipes, or add your own. Measure in grams, millilitres, spoons, or pieces (a recipe
+        in servings or whole) to count toward nutrition. Leave the amount blank for salt to taste.
       </p>
       {values.ingredients.map((row, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id; every field is controlled, and the one uncontrolled state, the name's open list, closes when focus leaves for Remove.
@@ -406,7 +405,7 @@ export function RecipeForm({
 
       <p className="actions">
         <button type="submit" className="button" disabled={saving}>
-          {saving ? "Saving…" : savedId ? "Save changes" : "Create recipe"}
+          {saving ? "Saving…" : savedId ? "Save" : "Create recipe"}
         </button>
         {onCancel && (
           <button type="button" className="button secondary" onClick={onCancel} disabled={saving}>
@@ -467,16 +466,14 @@ function IngredientHint({ hint }: { hint: string | undefined }) {
 
 function CalculatedNutrition({ estimate, sent }: { estimate: Estimate | undefined; sent: number }) {
   if (estimate === "failed") {
-    return <p className="muted">Nutrition could not be calculated right now. It is calculated again when you save.</p>;
+    return <p className="muted">Could not calculate nutrition. It is calculated again on save.</p>;
   }
   const counted = estimate ? [...estimate.statuses.values()].filter((status) => status === "COUNTED").length : 0;
   return (
     <>
       <PerServing nutrition={estimate?.nutrition ?? {}} />
       <p className="muted">
-        {counted === 0
-          ? "Nothing counts yet. Pick what each ingredient counts as."
-          : `Counting ${counted} of ${sent} ingredients.`}
+        {counted === 0 ? "Nothing counts yet. Match each ingredient." : `Counting ${counted} of ${sent} ingredients.`}
       </p>
     </>
   );

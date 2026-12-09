@@ -73,8 +73,8 @@ actual fun BarcodeCamera(looking: Boolean, onDetect: (String) -> Unit, modifier:
         CameraState.Asking -> {}
         CameraState.Allowed ->
             CameraPreview(looking, onDetect, onFailed = { state = CameraState.Failed }, modifier)
-        CameraState.Refused -> Hint("The camera isn't allowed. Type the number instead.")
-        CameraState.Failed -> Hint("The camera didn't start. Type the number instead.")
+        CameraState.Refused -> Hint("No camera access. Type the number.")
+        CameraState.Failed -> Hint("The camera didn't start. Type the number.")
     }
 }
 

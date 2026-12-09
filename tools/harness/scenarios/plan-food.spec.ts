@@ -74,7 +74,7 @@ test("plans a banana and a scanned product as foods, not recipes", async ({ page
 
   await test.step("the shopping list has the banana", async () => {
     await page.goto(`/app/shopping-list?week=${monday}`);
-    await page.getByRole("button", { name: "Generate from this week's plan" }).click();
+    await page.getByRole("button", { name: "Generate" }).click();
     await expect(page.locator(".shopping-items li").filter({ hasText: "Banana" })).toBeVisible();
     const list = await api<ShoppingList>("GET", `/api/v1/plans/${monday}/shopping-list`);
     expect(list.items.find((item) => item.name === "Banana")?.quantity).toBe(2);

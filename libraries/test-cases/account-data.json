@@ -6,13 +6,13 @@
   "parseExportFileCases": [
     { "text": "{\"format\":\"mimos.export\",\"version\":1}", "document": { "format": "mimos.export", "version": 1 } },
     { "text": "  {}\n", "document": {} },
-    { "text": "recipes, plans", "error": "That file is not a Mimos export: it is not valid JSON." },
-    { "text": "", "error": "That file is not a Mimos export: it is not valid JSON." },
-    { "text": "{\"format\":", "error": "That file is not a Mimos export: it is not valid JSON." },
-    { "text": "[]", "error": "That file is not a Mimos export." },
-    { "text": "null", "error": "That file is not a Mimos export." },
-    { "text": "\"mimos\"", "error": "That file is not a Mimos export." },
-    { "text": "1", "error": "That file is not a Mimos export." }
+    { "text": "recipes, plans", "error": "Not a Mimos export: invalid JSON." },
+    { "text": "", "error": "Not a Mimos export: invalid JSON." },
+    { "text": "{\"format\":", "error": "Not a Mimos export: invalid JSON." },
+    { "text": "[]", "error": "Not a Mimos export." },
+    { "text": "null", "error": "Not a Mimos export." },
+    { "text": "\"mimos\"", "error": "Not a Mimos export." },
+    { "text": "1", "error": "Not a Mimos export." }
   ],
   "importSummaryCases": [
     {

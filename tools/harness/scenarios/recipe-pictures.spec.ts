@@ -106,7 +106,7 @@ test("adds pictures to a recipe, then removes one", async ({ loggedInPage: page 
   await test.step("removing one and saving keeps the other, after a reload too", async () => {
     await page.getByRole("button", { name: "Edit" }).click();
     await page.getByRole("button", { name: "Remove picture 1" }).click();
-    await page.getByRole("button", { name: "Save changes" }).click();
+    await page.getByRole("button", { name: "Save" }).click();
     await expect(formError.or(recipe.getByRole("heading", { name: title, level: 1 }))).toBeVisible();
     expect(await formError.allInnerTexts(), "the form reported an error").toEqual([]);
     await expect(row.locator("img")).toHaveCount(1);

@@ -57,7 +57,7 @@ export function NewIngredient({
       return;
     }
     if (FIELDS.some(({ key }) => values[key].trim() === "" || !(numbers[key] >= 0))) {
-      setError("Fill in all four values, using 0 when there is none.");
+      setError("Fill in all four values. Use 0 for none.");
       return;
     }
     setSaving(true);
@@ -67,7 +67,7 @@ export function NewIngredient({
     });
     setSaving(false);
     if (!result.data) {
-      setError((result.error as { detail?: string } | undefined)?.detail ?? "The ingredient could not be saved.");
+      setError((result.error as { detail?: string } | undefined)?.detail ?? "Could not save the ingredient.");
       return;
     }
     onCreated(result.data);
@@ -88,7 +88,7 @@ export function NewIngredient({
         }
       }}
     >
-      <p className="muted">A new ingredient of your own. Copy its nutrition from the label; only you will see it.</p>
+      <p className="muted">Copy nutrition from the label. Only you can see it.</p>
       {error && (
         <p className="error-text" role="alert">
           {error}

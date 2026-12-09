@@ -20,7 +20,7 @@ test("adds an unplanned item that survives regeneration, then removes it", async
   });
 
   await page.goto(`/app/shopping-list?week=${monday}`);
-  await expect(page.getByRole("button", { name: "Generate from this week's plan" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Generate" })).toBeVisible();
   const binBags = page.locator(".shopping-items li").filter({ hasText: "bin bags" });
 
   await test.step("add bin bags to a week with no list: the plan's banana comes too", async () => {

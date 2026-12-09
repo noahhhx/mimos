@@ -50,23 +50,21 @@ fun PluginsScreen(model: PluginsModel) {
         PageHeader(title = "Plugins", eyebrow = "Account", modifier = gutter)
         Section("What plugins are", gutter) {
             Text(
-                "Plugins are add-ons that whoever runs this Mimos chose to install, bringing " +
-                    "features beyond what Mimos does on its own. Country of the Week, for " +
-                    "example, spins a wheel to pick a country for your week and suggests dishes " +
-                    "from it."
+                "Plugins are add-ons installed on this server. Country of the Week, for " +
+                    "example, spins a wheel to pick a country for your week and suggests its " +
+                    "dishes."
             )
             Text(
-                "Every plugin starts off. Turning one on lets it remember things about you, under " +
-                    "a pseudonym rather than your name or account. Turn on the ones you want " +
-                    "below, and turn them off again at any time."
+                "Every plugin starts off. Turning one on lets it remember things about you " +
+                    "under a pseudonym, not your name or account. Turn it off any time."
             )
             Text(
-                "If you share a household, a plugin is on or off for everyone in it, whoever " +
-                    "turned it on, and it knows the household by one pseudonym."
+                "In a household, a plugin is on or off for everyone, and knows the " +
+                    "household by one pseudonym."
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(MimosTheme.spacing.m)) {
-            Text("On this Mimos", gutter, style = MimosTheme.typography.heading)
+            Text("On this server", gutter, style = MimosTheme.typography.heading)
             when (val current = state) {
                 PluginsState.Loading ->
                     Text("Loading plugins…", gutter, color = MimosTheme.colors.muted)
@@ -74,7 +72,7 @@ fun PluginsScreen(model: PluginsModel) {
                 is PluginsState.Loaded ->
                     if (current.plugins.isEmpty()) {
                         Text(
-                            "No plugins are installed on this Mimos right now.",
+                            "No plugins installed.",
                             gutter,
                             color = MimosTheme.colors.muted,
                         )

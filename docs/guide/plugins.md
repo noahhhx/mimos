@@ -1,63 +1,56 @@
 # Plugins
 
-Plugins are add-ons that whoever runs your Mimos chose to install. They
-bring features beyond what Mimos does on its own. Country of the Week, for
+Plugins are add-ons installed on your server. Country of the Week, for
 example, spins a wheel to pick a country for your week and suggests
 library dishes from its cuisine.
 
-To see them, open the profile menu at the top right and choose
-**Plugins**.
+Open the profile menu and choose **Plugins**.
 
 ![The Plugins page, with Country of the Week turned on](../assets/screenshots/plugins.png)
 
 ## Turning a plugin on or off
 
-Every plugin starts off. Tick a plugin to turn it on, and untick it to turn
-it off again. The change takes effect straight away. **About** links to the
-plugin's own page, where it has one.
+Plugins start off. Tick one to turn it on, untick to turn it off.
+**About** links to its page, where it has one.
 
-If you share a [household](household.md), a plugin is on or off for
-everyone in it. Anyone in the household can turn it on or off, and the
-change applies to all of you.
+In a shared [household](household.md), a plugin is on or off for everyone,
+and anyone can change it.
 
-If the page says no plugins are installed, your Mimos doesn't have any yet.
+If the page says no plugins are installed, your server has none.
 
 ## What a plugin can see
 
-A plugin you turn on sees the week you're planning: which slots are filled,
-with how many servings, and which library recipes are in them. It also sees
-the library itself. It never sees your own recipes, anyone's food log, who
-eats each meal, or who you are, and it can't change anything in Mimos. Its suggestions only reach
-your plan when you choose **Add to plan**. See
+A plugin that is on sees the week you're planning (which slots are filled,
+with how many servings, and which library recipes) and the library. It
+never sees your own recipes, anyone's food log, who eats each meal, or who
+you are, and it can't change anything in Mimos. Suggestions reach your
+plan only when you choose **Add to plan**. See
 [Suggestions](planning.md#suggestions).
 
-A plugin can remember things about you, such as which countries you've
-already had. Mimos gives each plugin a made-up ID for you instead of your
-name or account, and a different one for every plugin. In a shared
-household, that ID stands for the whole household, so the plugin remembers
-things about all of you together. What a plugin remembers stays with that
-plugin; it isn't part of your [account export](your-data.md).
+A plugin can remember things, such as which countries you've had. Mimos
+gives each plugin a different made-up ID for you instead of your name or
+account. In a shared household, it stands for the whole household. What a
+plugin remembers stays with it and isn't part of your
+[account export](your-data.md).
 
-A plugin that is off sees nothing about you.
+A plugin that is off sees nothing.
 
 ## Country of the Week
 
 Country of the Week gives each week a country to cook from, picked by
-spinning a wheel. You use it in the week's plan; see
-[Country of the Week](planning.md#country-of-the-week) for how.
+spinning a wheel. Use it in the [plan](planning.md#country-of-the-week).
 
-The wheel holds every country in the world. It's yours alone, or your
-household's if you share one:
+The wheel holds every country. It's yours, or your household's:
 
 - A country you choose for a week never comes up again.
 - A country you remove never comes up again.
 - A spin never lands on the same continent as the country you chose last,
   unless that continent is all that's left.
 
-Once a week has a country, its card fills the dinners you haven't planned
-yet with library recipes from that cuisine, at 2 servings each. Most
-countries have no library recipes yet, and then there's no card. The
-country stays chosen either way.
+Once a week has a country, its card offers library recipes from that
+cuisine for dinners you haven't planned, at 2 servings each. Most
+countries have none yet, and then there's no card. The country stays
+chosen.
 
 To write a plugin like it, see
 [Country of the Week](../plugins/country-week.md) in the plugin guide.

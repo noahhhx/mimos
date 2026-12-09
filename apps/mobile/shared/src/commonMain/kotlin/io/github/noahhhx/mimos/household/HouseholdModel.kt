@@ -76,8 +76,8 @@ sealed interface JoinState {
 /** The paste field for an invite link someone sent. */
 data class PasteState(val text: String = "", val error: String? = null)
 
-const val INVALID_INVITE = "This invite link is not valid. Ask for a new one."
-const val NOT_AN_INVITE = "That is not an invite link. It looks like https://…/app/join/…"
+const val INVALID_INVITE = "Invalid invite link. Ask for a new one."
+const val NOT_AN_INVITE = "Not an invite link. It looks like https://…/app/join/…"
 
 /**
  * The Household screen, as the web's Household and join pages (ADR-0019): who is in it, an invite

@@ -16,7 +16,7 @@
     var toggle = document.createElement("button");
     toggle.type = "button";
     toggle.className = "theme-toggle";
-    toggle.setAttribute("aria-label", "Toggle light and dark mode");
+    toggle.setAttribute("aria-label", "Toggle theme");
     var icon = document.createElement("span");
     icon.setAttribute("aria-hidden", "true");
     toggle.appendChild(icon);

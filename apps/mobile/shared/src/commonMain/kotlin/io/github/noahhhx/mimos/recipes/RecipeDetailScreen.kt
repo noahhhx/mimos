@@ -349,7 +349,7 @@ private fun LoadedRecipe(
 
     if (confirmDelete) {
         MimosDialog(
-            title = "Delete “${recipe.title}”?",
+            title = "Delete \"${recipe.title}\"?",
             onDismiss = { confirmDelete = false },
             actions = {
                 Button("Cancel", onClick = { confirmDelete = false }, kind = ButtonKind.Secondary)

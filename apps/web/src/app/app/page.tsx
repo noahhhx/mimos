@@ -107,7 +107,7 @@ export default function KitchenPage() {
     return (
       <>
         <PageHeader title="Mimos" />
-        <SignInPrompt>You need to sign in to use Mimos.</SignInPrompt>
+        <SignInPrompt>Sign in to use Mimos.</SignInPrompt>
       </>
     );
   }
@@ -146,7 +146,7 @@ export default function KitchenPage() {
             <h2 id="week-heading">This week</h2>
             {plan.state === "error" ? (
               <p className="card error" role="alert">
-                Could not load this week&apos;s plan.
+                Could not load the plan.
               </p>
             ) : plan.state === "loading" ? (
               <p className="muted">Loading…</p>
@@ -177,7 +177,7 @@ export default function KitchenPage() {
           <p className="muted">Loading…</p>
         ) : tonight === null ? (
           <>
-            <h3>Nothing planned for tonight</h3>
+            <h3>Nothing planned</h3>
             <div className="buttons">
               <Link className="button" href={planLink}>
                 Plan tonight
@@ -189,7 +189,7 @@ export default function KitchenPage() {
             <h3>{entryLabel(tonight.entry)}</h3>
             {recipe.state === "error" && tonightRecipeId && (
               <p className="card error" role="alert">
-                Could not load the recipe&apos;s details.
+                Could not load the recipe.
               </p>
             )}
             {recipe.state === "ok" && tonightRecipeId && recipe.data.id === tonightRecipeId && (
@@ -307,7 +307,7 @@ function ShoppingBlock({ shopping, weekStart }: { shopping: Load<ShoppingList | 
           <p className="muted">Loading…</p>
         ) : (
           <p>
-            No list yet. <Link href={listLink}>Make this week&apos;s list</Link>
+            No list yet. <Link href={listLink}>Make one</Link>
           </p>
         )}
       </>
@@ -318,7 +318,7 @@ function ShoppingBlock({ shopping, weekStart }: { shopping: Load<ShoppingList | 
     <>
       <h2 id="shopping-heading">{total > 0 ? `Still to buy · ${remaining} of ${total}` : "Still to buy"}</h2>
       {total === 0 ? (
-        <p className="muted">Nothing to buy this week.</p>
+        <p className="muted">Nothing to buy.</p>
       ) : (
         <ul className="to-buy">
           {shown.map((item) => (

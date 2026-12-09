@@ -115,14 +115,14 @@ export function toCollectionInput(draft: TabDraft): { input: RecipeCollectionInp
   if (name === "") {
     errors.push("Give the tab a name.");
   } else if (name.length > MAX_NAME) {
-    errors.push(`A tab's name can be at most ${MAX_NAME} characters.`);
+    errors.push(`A tab's name is at most ${MAX_NAME} characters.`);
   }
   if (draft.tags.length > MAX_TAGS) {
-    errors.push(`A tab can gather by at most ${MAX_TAGS} tags.`);
+    errors.push(`A tab can have at most ${MAX_TAGS} tags.`);
   }
   const long = draft.tags.find((tag) => tag.length > MAX_TAG);
   if (long) {
-    errors.push(`“${long}” is longer than ${MAX_TAG} characters.`);
+    errors.push(`"${long}" is longer than ${MAX_TAG} characters.`);
   }
   return errors.length > 0 ? { errors } : { input: { name, tags: draft.tags, recipeIds: draft.recipeIds } };
 }

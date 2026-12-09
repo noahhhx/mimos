@@ -54,8 +54,7 @@ export function SharedRecipeView({
         loadPicture={loadPicture}
       >
         <p className="muted recipe-cta">
-          Want your own copy? <Link href={importPath(token)}>Add it to your recipes</Link> to edit it, plan it, and shop
-          for it.
+          Want a copy? <Link href={importPath(token)}>Add it to your recipes</Link> to edit, plan and shop.
         </p>
       </RecipeView>
     </>

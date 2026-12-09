@@ -35,7 +35,7 @@ test("exports an account and imports it into a fresh one", async ({ page }, test
   await test.step("download the export", async () => {
     await openYourData(page);
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Download export" }).click();
+    await page.getByRole("button", { name: "Download" }).click();
     await (await download).saveAs(file);
     const exported = JSON.parse(await readFile(file, "utf8")) as { format: string; recipes: { title: string }[] };
     expect(exported.format).toBe("mimos.export");

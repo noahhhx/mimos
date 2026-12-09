@@ -92,7 +92,7 @@ export function ProfileMenu() {
                 Could not load your profile.
               </p>
             ) : profile.state === "loading" ? (
-              <p className="muted">Loading your profile…</p>
+              <p className="muted">Loading…</p>
             ) : (
               <>
                 <p className="profile-name">{profile.data.displayName}</p>

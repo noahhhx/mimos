@@ -30,22 +30,19 @@ fun UpdateRequired(
 ) {
     val uriHandler = LocalUriHandler.current
     EntryPage(brandMark, "Update the app") {
-        Text(
-            "$webOrigin needs version $minAppVersion of the app or later. " +
-                "This is version $APP_VERSION."
-        )
+        Text("$webOrigin needs app version $minAppVersion or later. This is $APP_VERSION.")
         Button(
             "Get the new app",
             onClick = { uriHandler.openUri(RELEASES_URL) },
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
-            "Install it over this one, and you stay signed in.",
+            "Install over this one to stay signed in.",
             style = MimosTheme.typography.small,
             color = MimosTheme.colors.muted,
         )
         Button(
-            "Change instance",
+            "Change server",
             onClick = onChangeInstance,
             kind = ButtonKind.Secondary,
             modifier = Modifier.fillMaxWidth(),

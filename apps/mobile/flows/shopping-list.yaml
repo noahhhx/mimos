@@ -12,9 +12,9 @@ appId: io.github.noahhhx.mimos.debug
 - assertVisible: Greek Salad
 - tapOn: Shopping
 - assertVisible: Shopping list
-- assertVisible: No list for this week yet.*
+- assertVisible: No list yet.*
 - takeScreenshot: shopping-empty
-- tapOn: Generate from this week's plan
+- tapOn: Generate
 - assertVisible: 0 of \d+ ticked
 - assertVisible: Produce.*
 - assertVisible: .*cucumber
@@ -61,6 +61,6 @@ appId: io.github.noahhhx.mimos.debug
 - scrollUntilVisible:
     element: Shopping list
     direction: UP
-- tapOn: Toggle light and dark mode
+- tapOn: Toggle theme
 - takeScreenshot: shopping-list-dark
-- tapOn: Toggle light and dark mode
+- tapOn: Toggle theme

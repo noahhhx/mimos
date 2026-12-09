@@ -109,7 +109,7 @@ export default function PlanPage() {
     return (
       <>
         <PageHeader title="Plan" />
-        <SignInPrompt>You need to sign in to plan meals.</SignInPrompt>
+        <SignInPrompt>Sign in to plan meals.</SignInPrompt>
       </>
     );
   }

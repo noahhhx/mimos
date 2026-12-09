@@ -62,13 +62,12 @@ fun describeLink(link: LineLink): String =
 fun lineHint(status: IngredientLineStatus?, link: LineLink?): String? {
     if (link == null) return null
     return when (status) {
-        IngredientLineStatus.UNMEASURED -> "No amount, so it adds nothing."
+        IngredientLineStatus.UNMEASURED -> "No amount, so not counted."
         IngredientLineStatus.UNIT_NOT_SUPPORTED ->
             when (link) {
                 is LineLink.Entry ->
                     "Not counted. ${link.entry.name} counts in ${unitsOf(link.entry.basis)}."
-                is LineLink.Recipe ->
-                    "Not counted. A recipe counts in servings or as a whole recipe."
+                is LineLink.Recipe -> "Not counted. A recipe counts in servings or whole."
             }
         IngredientLineStatus.NUTRITION_UNKNOWN ->
             (link as? LineLink.Recipe)?.let {

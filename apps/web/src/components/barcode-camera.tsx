@@ -110,8 +110,8 @@ export function BarcodeCamera({
         if (!stopped) {
           setProblem(
             error instanceof DOMException && error.name === "NotAllowedError"
-              ? "Mimos can't use the camera. Type the barcode instead."
-              : "The camera didn't start. Type the barcode instead.",
+              ? "No camera access. Type the barcode."
+              : "The camera didn't start. Type the barcode.",
           );
         }
       });

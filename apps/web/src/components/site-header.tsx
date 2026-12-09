@@ -30,7 +30,7 @@ export function SiteHeader() {
             Kitchen
           </Link>
           <div className="site-tools">
-            <button className="theme-toggle" type="button" data-theme-toggle aria-label="Toggle light and dark mode">
+            <button className="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
               <span aria-hidden="true" />
             </button>
             <ProfileMenu />

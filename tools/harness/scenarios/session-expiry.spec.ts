@@ -26,7 +26,7 @@ async function editStoredUser(page: Page, changes: Record<string, unknown>): Pro
 const anHourAgo = () => Math.floor(Date.now() / 1000) - 3600;
 
 async function expectSignedOut(page: Page): Promise<void> {
-  await expect(page.getByText("You need to sign in to plan meals.")).toBeVisible();
+  await expect(page.getByText("Sign in to plan meals.")).toBeVisible();
   await expect(page.getByRole("main").getByRole("button", { name: "Sign in" })).toBeVisible();
   await expect(page.getByText(/^Could not/)).toHaveCount(0);
 }
@@ -49,6 +49,6 @@ test("an expired token is renewed with the refresh token", async ({ loggedInPage
   await page.goto("/app/plan");
   expect((await plan).status()).toBe(200);
   await expect(page.getByRole("button", { name: "← Previous" })).toBeVisible();
-  await expect(page.getByText("You need to sign in to plan meals.")).toHaveCount(0);
+  await expect(page.getByText("Sign in to plan meals.")).toHaveCount(0);
   await expect(page.getByText(/^Could not/)).toHaveCount(0);
 });

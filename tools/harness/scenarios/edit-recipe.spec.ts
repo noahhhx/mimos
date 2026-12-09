@@ -56,7 +56,7 @@ test("creates a recipe, then edits it back to its view", async ({ loggedInPage: 
   await test.step("save an edit and land back on the view", async () => {
     await page.getByRole("button", { name: "Edit" }).click();
     await page.getByLabel("Title").fill(`${title} (edited)`);
-    await page.getByRole("button", { name: "Save changes" }).click();
+    await page.getByRole("button", { name: "Save" }).click();
     await expect(formError.or(recipe.getByRole("heading", { name: `${title} (edited)`, level: 1 }))).toBeVisible();
     expect(await formError.allInnerTexts(), "the form reported an error").toEqual([]);
     await expect(page.getByRole("heading", { name: "Edit recipe" })).toHaveCount(0);
@@ -69,7 +69,7 @@ test("creates a recipe, then edits it back to its view", async ({ loggedInPage: 
     await page.getByRole("button", { name: "Move ingredient 2 up" }).click();
     await expect(page.getByLabel("Ingredient 1 name")).toHaveValue("salt, to taste");
     await expect(page.getByLabel("Ingredient 2 amount")).toHaveValue("1");
-    await page.getByRole("button", { name: "Save changes" }).click();
+    await page.getByRole("button", { name: "Save" }).click();
     await expect(formError.or(recipe.getByRole("heading", { name: `${title} (edited)`, level: 1 }))).toBeVisible();
     expect(await formError.allInnerTexts(), "the form reported an error").toEqual([]);
   });

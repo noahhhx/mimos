@@ -49,11 +49,9 @@ export default function ImportSharedRecipePage() {
     return (
       <>
         <PageHeader eyebrow="Recipes" title="Add a shared recipe" />
-        <SignInPrompt returnTo={importPath(token)}>
-          Someone shared a recipe with you. Sign in, or create an account, to add a copy to your own recipes.
-        </SignInPrompt>
+        <SignInPrompt returnTo={importPath(token)}>Sign in or create an account to add this recipe.</SignInPrompt>
         <p>
-          <Link href={sharedPath(token)}>Read the recipe without signing in</Link>
+          <Link href={sharedPath(token)}>Read without signing in</Link>
         </p>
       </>
     );
@@ -63,7 +61,7 @@ export default function ImportSharedRecipePage() {
     return (
       <>
         <PageHeader eyebrow="Recipes" title="Add a shared recipe" />
-        <p className="muted">Loading the recipe…</p>
+        <p className="muted">Loading…</p>
       </>
     );
   }
@@ -71,12 +69,12 @@ export default function ImportSharedRecipePage() {
   if (preview.state === "invalid") {
     return (
       <>
-        <PageHeader eyebrow="Recipes" title="This link cannot be used" />
+        <PageHeader eyebrow="Recipes" title="Link not valid" />
         <p className="card error" role="alert">
-          This share link is not valid, or the person stopped sharing the recipe. Ask them for a new one.
+          This link is invalid, or sharing stopped. Ask for a new one.
         </p>
         <p>
-          <Link href="/app/recipes">Go to your recipes</Link>
+          <Link href="/app/recipes">Your recipes</Link>
         </p>
       </>
     );
@@ -99,27 +97,21 @@ export default function ImportSharedRecipePage() {
 
   return (
     <>
-      <PageHeader eyebrow="Recipes" title={`Add “${recipe.title}” to your recipes?`} />
+      <PageHeader eyebrow="Recipes" title={`Add "${recipe.title}" to your recipes?`} />
 
       <section className="card" aria-labelledby="what-heading">
         <h2 id="what-heading">What you get</h2>
         {recipe.description && <p>{recipe.description}</p>}
         <ul className="consequences">
-          <li>
-            Your own copy of the recipe, with its ingredients, steps, tags, nutrition and pictures. Change it however
-            you like.
-          </li>
+          <li>Your own copy, with ingredients, steps, tags, nutrition and pictures. Edit it freely.</li>
           {subRecipes.length > 0 && (
-            <li>
-              A copy of each recipe it uses: {subRecipes.map((sub) => sub.title).join(", ")}. Its ingredient lines link
-              to your copies.
-            </li>
+            <li>A copy of each recipe it uses: {subRecipes.map((sub) => sub.title).join(", ")}.</li>
           )}
-          <li>Any ingredients the sharer added to their own catalog come along. Their rating does not.</li>
-          <li>The copy does not follow later changes to the original. Adding it again makes another copy.</li>
+          <li>Ingredients they added come along. Their rating does not.</li>
+          <li>The copy does not follow later changes. Adding again makes another copy.</li>
         </ul>
         <p>
-          <Link href={sharedPath(token)}>Read the whole recipe first</Link>
+          <Link href={sharedPath(token)}>Read it first</Link>
         </p>
       </section>
 
@@ -130,7 +122,7 @@ export default function ImportSharedRecipePage() {
       )}
       <div className="button-row">
         <button type="button" className="button" onClick={() => void add()} disabled={importing}>
-          {importing ? "Adding…" : "Add to my recipes"}
+          {importing ? "Adding…" : "Add"}
         </button>
         <Link className="button secondary" href="/app/recipes">
           Not now

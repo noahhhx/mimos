@@ -56,7 +56,7 @@ fun SessionScreen(
             else
                 EntryPage(brandMark, "No answer") {
                     Text(
-                        "Mimos could not reach $origin to renew your sign-in.",
+                        "Could not reach $origin to renew your sign-in.",
                         color = MimosTheme.colors.muted,
                     )
                     Button("Try again", onClick = model::retry, modifier = fill)
@@ -88,7 +88,7 @@ fun SessionScreen(
                     )
                 }
                 Button(
-                    "Change instance",
+                    "Change server",
                     onClick = onChangeInstance,
                     kind = ButtonKind.Secondary,
                     modifier = fill,

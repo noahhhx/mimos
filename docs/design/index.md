@@ -60,6 +60,27 @@ Contrast is measured against `--bg`.
 - `--mono` is only for `pre` and `code`.
 - Method steps are serif at about 23px, readable from the counter.
 
+## Words
+
+Text is part of the design, and the shortest text that keeps its meaning
+wins.
+
+- **Cut first.** Drop a lede, hint, or label the heading, the controls, or
+  the layout already says. Keep what a user needs to decide: what a
+  destructive action loses, who can see shared data.
+- **One name per thing**, the same on web, Android, the guide, and API
+  errors: recipe, library, tab, plan, shopping list, log, fuel, household,
+  plugin, server, account, sign in, sign out.
+- **Errors** read "Could not save the recipe." and add what to do only when
+  there is something to do.
+- **Buttons** are a verb, with an object only when the verb alone is
+  ambiguous. In-progress labels end in `…` ("Saving…").
+- Sentence case, straight quotes, no exclamation marks, no "please" or
+  "successfully". No em dashes.
+- `npm run check` fails on curly quotes, em dashes, "The API rejected",
+  filler ("You need to", "please", "whoever runs it", "this Mimos"), and
+  "instance" in the user docs. The rest is judgment.
+
 ## Layout and components
 
 - **`PageHeader`** (`page-header.tsx`): an optional eyebrow, the serif
@@ -156,8 +177,8 @@ covers the page end to end.
 - **Tonight:** today's first dinner, with its description, total minutes,
   planned servings and kcal per serving, "Start cooking" and "Swap meal".
   With no dinner today it shows the latest main meal under "Today" (lunch,
-  then breakfast, then a snack); with nothing planned, "Nothing planned
-  for tonight" and "Plan tonight". "Today" is the local date
+  then breakfast, then a snack); with nothing planned, "Nothing planned"
+  and "Plan tonight". "Today" is the local date
   (`todayIso()`), never the UTC one.
 - **Still to buy · N of M:** at most five rows of the week's shopping list,
   unchecked items first. A list that was never generated shows "No list

@@ -46,7 +46,7 @@ test("tonight, the week, and a plugin's thought for an open evening", async ({ p
 
   await test.step("tonight is open, and the plugin offers it", async () => {
     await page.goto("/app");
-    await expect(tonight.getByRole("heading", { name: "Nothing planned for tonight" })).toBeVisible();
+    await expect(tonight.getByRole("heading", { name: "Nothing planned" })).toBeVisible();
     await expect(tonight.getByRole("link", { name: "Plan tonight" })).toBeVisible();
     await expect(week.locator("li.today")).toContainText("Nothing yet");
     await expect(thought.getByRole("heading", { name: /^A thought for / })).toBeVisible();

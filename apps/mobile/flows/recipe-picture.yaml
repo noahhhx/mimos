@@ -46,12 +46,12 @@ appId: io.github.noahhhx.mimos.debug
 - tapOn: Remove picture 1
 - assertNotVisible: ${output.title}, picture 1 of 1
 - scrollUntilVisible:
-    element: Save changes
-- tapOn: Save changes
+    element: Save
+- tapOn: Save
 - assertVisible: Your recipe · .*
 - assertNotVisible: ${output.title}, picture 1 of 1
 - tapOn: Delete
 - tapOn:
     text: Delete
     below: This cannot be undone\.
-- assertVisible: No personal recipes yet.*
+- assertVisible: Write one, or cook from the library.*

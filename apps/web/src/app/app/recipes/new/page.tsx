@@ -17,7 +17,7 @@ export default function NewRecipePage() {
     return (
       <>
         <PageHeader title="New recipe" />
-        <SignInPrompt>You need to sign in to write recipes.</SignInPrompt>
+        <SignInPrompt>Sign in to write recipes.</SignInPrompt>
       </>
     );
   }

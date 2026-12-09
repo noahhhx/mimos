@@ -36,7 +36,7 @@ fun NewIngredientDraft.checkInput(): CheckedIngredient {
     return when {
         name.isBlank() -> CheckedIngredient.Invalid("Give the ingredient a name.")
         values.any { it.isBlank() } || numbers.any { !(it >= 0) } ->
-            CheckedIngredient.Invalid("Fill in all four values, using 0 when there is none.")
+            CheckedIngredient.Invalid("Fill in all four values. Use 0 for none.")
         else ->
             CheckedIngredient.Valid(
                 IngredientInput(
@@ -61,7 +61,7 @@ suspend fun RecipesApi.saveIngredient(input: IngredientInput): SavedIngredient =
         throw cancelled
     } catch (failure: Exception) {
         SavedIngredient.Failed(
-            if (failure is ApiProblem) failure.detail ?: "The ingredient could not be saved."
+            if (failure is ApiProblem) failure.detail ?: "Could not save the ingredient."
             else "Could not reach the server."
         )
     }

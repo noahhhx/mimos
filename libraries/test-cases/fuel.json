@@ -168,7 +168,7 @@
       "about": "says synced body fat counts while the field is empty",
       "field": " ",
       "hints": { "bodyFatPercent": 12 },
-      "note": "Optional. While this is empty, your targets use 12% from intervals.icu."
+      "note": "Optional. Defaults to 12% from intervals.icu."
     },
     { "about": "says nothing once the field is filled", "field": "15", "hints": { "bodyFatPercent": 12 }, "note": null },
     { "about": "says nothing without synced body fat", "field": "", "hints": {}, "note": null },

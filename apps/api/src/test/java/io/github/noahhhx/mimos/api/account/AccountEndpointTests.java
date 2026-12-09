@@ -125,7 +125,7 @@ class AccountEndpointTests extends ApiIntegrationTestSupport {
         assertThat(exported.get("recipes")).hasSize(2);
         JsonNode entries = exported.get("mealPlans").get(0).get("entries");
         assertThat(entries).hasSize(3);
-        // Library recipes travel by slug, never by this instance's id.
+        // Library recipes travel by slug, never by this server's id.
         assertThat(entries.get(1).get("librarySlug").asText()).isEqualTo("shakshuka");
         assertThat(entries.get(1).has("recipeId")).isFalse();
         assertThat(exported.get("shoppingLists")
@@ -242,7 +242,7 @@ class AccountEndpointTests extends ApiIntegrationTestSupport {
         assertThat(skipped.get("plannedMeals").asInt()).isEqualTo(1);
         assertThat(skipped.get("warnings").get(0).asText())
                 .isEqualTo(
-                        "Ingredient \"retired-fruit\" is not in this instance's catalog:" + " 1 planned food skipped.");
+                        "Ingredient \"retired-fruit\" is not in this server's catalog:" + " 1 planned food skipped.");
     }
 
     @Test
@@ -451,8 +451,8 @@ class AccountEndpointTests extends ApiIntegrationTestSupport {
 
         assertThat(report.get("recipeCollections").asInt()).isEqualTo(2);
         assertThat(report.get("warnings").get(0).asText())
-                .isEqualTo("Library recipe \"retired-recipe\" is not in this instance's library:"
-                        + " 1 recipe tab kept without it.");
+                .isEqualTo("Library recipe \"retired-recipe\" is not in this server's library:"
+                        + " 1 tab kept without it.");
         assertThat(target.ok(HttpMethod.GET, "/api/v1/recipe-collections", null)
                         .get(0)
                         .get("recipeIds"))
@@ -573,10 +573,10 @@ class AccountEndpointTests extends ApiIntegrationTestSupport {
         String token = accessToken(createUser());
 
         ObjectNode newer = fixture().put("version", ExportUpgrader.CURRENT_VERSION + 1);
-        assertThat(importInto(api, token, newer, 400).get("detail").asText()).contains("newer version of Mimos");
+        assertThat(importInto(api, token, newer, 400).get("detail").asText()).contains("newer Mimos");
 
         ObjectNode other = objectMapper.createObjectNode().put("hello", "world");
-        assertThat(importInto(api, token, other, 400).get("detail").asText()).contains("not a Mimos export");
+        assertThat(importInto(api, token, other, 400).get("detail").asText()).contains("Not a Mimos export");
     }
 
     @Test
@@ -592,7 +592,7 @@ class AccountEndpointTests extends ApiIntegrationTestSupport {
         assertThat(report.get("plannedMeals").asInt()).isEqualTo(1);
         assertThat(report.get("mealLogs").asInt()).isEqualTo(3);
         assertThat(report.get("warnings").get(0).asText())
-                .isEqualTo("Library recipe \"retired-recipe\" is not in this instance's library:"
+                .isEqualTo("Library recipe \"retired-recipe\" is not in this server's library:"
                         + " 1 planned meal skipped, 1 logged meal kept without the recipe link.");
         JsonNode logs = get(api, token, "/api/v1/logs?from=" + MONDAY.plusDays(1) + "&to=" + MONDAY.plusDays(1));
         JsonNode breakfast = logs.get(0);

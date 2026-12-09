@@ -27,7 +27,7 @@ export default function CallbackPage() {
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Sign-in failed.");
+          setError(err instanceof Error ? err.message : "Could not sign in.");
         }
       });
     return () => {
@@ -38,12 +38,12 @@ export default function CallbackPage() {
   if (error) {
     return (
       <>
-        <PageHeader title="Sign-in failed" />
+        <PageHeader title="Could not sign in" />
         <div className="card" role="alert">
           <p>{error}</p>
         </div>
       </>
     );
   }
-  return <p className="muted">Finishing sign-in…</p>;
+  return <p className="muted">Signing in…</p>;
 }

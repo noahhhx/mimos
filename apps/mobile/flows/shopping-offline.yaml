@@ -15,7 +15,7 @@ onFlowComplete:
 - tapOn: Greek Salad
 - assertVisible: Greek Salad
 - tapOn: Shopping
-- tapOn: Generate from this week's plan
+- tapOn: Generate
 - assertVisible: 0 of \d+ ticked
 - assertVisible: .*cucumber
 - setAirplaneMode: enabled

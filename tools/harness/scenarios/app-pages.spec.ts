@@ -2,8 +2,8 @@ import { expect, test } from "./fixtures.ts";
 
 /**
  * Every signed-in page loads its data without an error alert. Catches API
- * calls the pages make on load being rejected (the "The API rejected the
- * request." family of bugs).
+ * calls the pages make on load being rejected (the "Could not load …" family
+ * of bugs).
  */
 const PAGES = [
   { path: "/app", heading: /^Good (morning|afternoon|evening)\.$/ },

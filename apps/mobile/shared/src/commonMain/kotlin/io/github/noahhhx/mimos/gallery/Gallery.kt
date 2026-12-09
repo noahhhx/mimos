@@ -82,7 +82,7 @@ fun Gallery(theme: ThemeModel, brandMark: Painter, onClose: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(MimosTheme.spacing.s),
         ) {
             Brand(brandMark, Modifier.weight(1f))
-            IconToggle("Toggle light and dark mode", theme::toggle) { ThemeGlyph() }
+            IconToggle("Toggle theme", theme::toggle) { ThemeGlyph() }
             Button("Close", onClose, kind = ButtonKind.Secondary, small = true)
         }
         Text("Theme: ${choice.key}", style = type.small, color = colors.muted)

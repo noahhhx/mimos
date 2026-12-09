@@ -55,7 +55,7 @@ export function buildCard(
   }
   return {
     title: `${country.name} week`,
-    blurb: `Lean into ${country.cuisine} cooking with ${entries.length} dinner${entries.length === 1 ? "" : "s"} from the library this week.`,
+    blurb: `${country.cuisine} cooking: ${entries.length} dinner${entries.length === 1 ? "" : "s"} from the library.`,
     icon: flag(country),
     entries,
   };

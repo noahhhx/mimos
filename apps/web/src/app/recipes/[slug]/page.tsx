@@ -37,7 +37,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
       </p>
       <RecipeView recipe={recipe}>
         <p className="muted recipe-cta">
-          Cook this every week? <Link href="/app">Plan it in Mimos</Link> and the shopping list builds itself.
+          <Link href="/app">Plan it in Mimos</Link> and the shopping list builds itself.
         </p>
       </RecipeView>
     </>

@@ -37,7 +37,7 @@ public class IntervalsIcuConnections {
 
     static final Pattern ATHLETE_ID = Pattern.compile("[A-Za-z0-9]{1,32}");
     static final int MAX_KEY_LENGTH = 200;
-    static final String UNREADABLE_KEY = "This instance can no longer read the saved API key. Enter it again.";
+    static final String UNREADABLE_KEY = "Mimos can no longer read the saved API key. Enter it again.";
 
     /** Longer than a sync can take (two calls, each within the client's timeouts), so a claim outlives its sync. */
     static final Duration CLAIM_LEASE = Duration.ofMinutes(2);

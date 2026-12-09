@@ -56,6 +56,6 @@ appId: io.github.noahhhx.mimos.debug
 - tapOn: ".*: \\d+ kcal, 0 g protein, 15 g carbs, 0 g fat"
 - assertNotVisible: Tap a day to see its meals\.
 - assertVisible: Delete Sugar, 15 g
-- tapOn: Toggle light and dark mode
+- tapOn: Toggle theme
 - takeScreenshot: log-dark
-- tapOn: Toggle light and dark mode
+- tapOn: Toggle theme

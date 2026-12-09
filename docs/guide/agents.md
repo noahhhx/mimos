@@ -1,16 +1,14 @@
 # Use Mimos from an AI agent
 
-You can connect an AI agent, such as Claude Code or Claude on claude.ai, to
-your Mimos and ask it for things in plain words. The agent signs in as you
-and works with your recipes, plans, shopping lists, and food log, the same
-way you do in the app.
+Connect an AI agent, such as Claude Code or Claude on claude.ai, and ask
+it for things in plain words. It signs in as you and works with your
+recipes, plans, shopping lists, and food log, as you do in the app.
 
-Mimos speaks the Model Context Protocol (MCP), which is how these agents
-connect to outside services. You need one address: your Mimos API's
-address with `/mcp` on the end. On the local development stack that is
-`http://localhost:8080/mcp`. On a self-hosted Mimos it is your API URL,
-for example `https://api.mimos.example.home/mcp`. Ask whoever runs your
-Mimos if you're not sure.
+Agents connect over the Model Context Protocol (MCP). You need one
+address: your API's address plus `/mcp`, such as
+`https://api.mimos.example.home/mcp`, or `http://localhost:8080/mcp` on
+the local development stack. Ask your server's admin if you're not
+sure.
 
 ## Connect Claude Code
 
@@ -24,25 +22,25 @@ Mimos if you're not sure.
 
 2. In Claude Code, run `/mcp`, choose **mimos**, and sign in.
 
-Your browser opens the Mimos sign-in page. After you sign in, Claude Code
-lists the Mimos tools and you can start asking.
+Your browser opens the sign-in page. After you sign in, Claude Code lists
+the Mimos tools.
 
 ## Connect Claude on claude.ai
 
 1. In claude.ai, open **Settings**, then **Connectors**, and add a custom
    connector.
-2. Enter your Mimos address ending in `/mcp`.
-3. Under the advanced settings, set the OAuth client ID to `mimos-agent`.
-   Leave the client secret empty.
+2. Enter your address ending in `/mcp`.
+3. Under the advanced settings, set the OAuth client ID to `mimos-agent`
+   and leave the client secret empty.
 4. Choose **Connect** and sign in to Mimos.
 
-claude.ai reaches your Mimos from the internet, so both the API and the
-sign-in page must be on public HTTPS addresses. A Mimos that only your home
-network can reach works with Claude Code, not with claude.ai.
+claude.ai connects from the internet, so the API and the sign-in page
+need public HTTPS addresses. A server reachable only from your home
+network works with Claude Code, not claude.ai.
 
 ## Ask for things
 
-Some prompts to start with:
+Try:
 
 - "Create my meal plan for next week: dinners only, mostly from the
   library."
@@ -54,12 +52,9 @@ Some prompts to start with:
 - "Log yesterday's lunch: the chili from the library, two servings."
 - "Turn on Country of the Week and plan Thursday from its suggestions."
 
-Search covers titles, descriptions, tags, and ingredient names, in your
-recipes and in the library.
-
 ## What an agent can and cannot do
 
-An agent signed in to your Mimos can do what you can do in the app:
+An agent can do what you can do in the app:
 
 - Read, search, write, change, and delete your household's recipes.
 - Read and search the library.
@@ -78,16 +73,14 @@ It can't:
 - Export or import your whole account. Use [Your data](your-data.md) for
   that.
 
-The agent acts as you. Anything it changes is changed in your account,
-exactly as if you had done it in the app. Read what it plans to do before
-you let it delete things.
+The agent acts as you, and its changes are yours. Read what it plans
+before you let it delete things.
 
 ## Stop an agent
 
-Remove the Mimos server from the agent: `claude mcp remove mimos` in Claude
-Code, or remove the connector in claude.ai's settings.
+Run `claude mcp remove mimos` in Claude Code, or remove the connector in
+claude.ai's settings.
 
-Agents usually ask to stay signed in after you close the browser, so
-signing out of Mimos does not end their access. To end it, open your
-account page (your sign-in address followed by `/realms/mimos/account`),
-go to **Applications**, and remove access for **Mimos Agent**.
+Signing out of Mimos does not end an agent's access. To end it, open your
+account page (your sign-in address plus `/realms/mimos/account`), go to
+**Applications**, and remove access for **Mimos Agent**.

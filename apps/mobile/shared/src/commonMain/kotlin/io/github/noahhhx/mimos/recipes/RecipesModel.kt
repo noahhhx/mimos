@@ -231,7 +231,8 @@ class RecipesModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                mutableDefaulting.value = DefaultState.Failed(describe(failure))
+                mutableDefaulting.value =
+                    DefaultState.Failed(describe(failure, "change the default tab"))
             }
         }
     }
@@ -308,7 +309,7 @@ class RecipesModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                mutableDeletion.value = DeleteState.Failed(describe(failure))
+                mutableDeletion.value = DeleteState.Failed(describe(failure, "delete the recipe"))
             }
         }
     }
@@ -337,7 +338,7 @@ class RecipesModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                mutableRating.value = RateState.Failed(describe(failure))
+                mutableRating.value = RateState.Failed(describe(failure, "rate the recipe"))
             }
         }
     }
@@ -358,7 +359,8 @@ class RecipesModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                if (isShown(recipe)) mutableSharing.value = ShareState.Failed(describe(failure))
+                if (isShown(recipe))
+                    mutableSharing.value = ShareState.Failed(describe(failure, "share the recipe"))
             }
         }
     }
@@ -375,7 +377,9 @@ class RecipesModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                if (isShown(recipe)) mutableSharing.value = ShareState.Failed(describe(failure))
+                if (isShown(recipe))
+                    mutableSharing.value =
+                        ShareState.Failed(describe(failure, "stop sharing the recipe"))
             }
         }
     }
@@ -395,7 +399,7 @@ class RecipesModel(
                     throw cancelled
                 } catch (failure: Exception) {
                     if ((failure as? ApiProblem)?.status == 404) ShareState.NotShared
-                    else ShareState.Failed(describe(failure))
+                    else ShareState.Failed(describe(failure, "check sharing"))
                 }
         }
     }
@@ -456,7 +460,7 @@ class RecipesModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                mutableList.value = RecipeListState.Failed(describe(failure))
+                mutableList.value = RecipeListState.Failed(describe(failure, "load the tab"))
             }
         }
     }
@@ -480,7 +484,7 @@ class RecipesModel(
                     throw cancelled
                 } catch (failure: Exception) {
                     if ((failure as? ApiProblem)?.status == 404) RecipeDetailState.NotFound
-                    else RecipeDetailState.Failed(describe(failure))
+                    else RecipeDetailState.Failed(describe(failure, "load the recipe"))
                 }
         }
     }
@@ -507,7 +511,7 @@ class RecipesModel(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (failure: Exception) {
-                    RecipeListState.Failed(describe(failure))
+                    RecipeListState.Failed(describe(failure, "load recipes"))
                 }
             if (loaded is RecipeListState.Loaded) {
                 mutableTab.value = shownTab(chosen, loaded.collections.orEmpty())
@@ -523,9 +527,8 @@ class RecipesModel(
             if (problem.status == 404) null else throw problem
         }
 
-    private fun describe(failure: Exception): String =
-        if (failure is ApiProblem) "The API rejected the request."
-        else "Could not reach the server."
+    private fun describe(failure: Exception, action: String): String =
+        if (failure is ApiProblem) "Could not $action." else "Could not reach the server."
 
     companion object {
         const val SEARCH_DELAY_MILLIS = 300L

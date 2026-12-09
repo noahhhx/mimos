@@ -242,7 +242,7 @@ export function panel(state: WeekState): WeekPanel {
           { type: "highlight", icon: flag(state.country), title: state.country.name, text: state.country.continent },
           {
             type: "text",
-            text: `${state.country.cuisine} recipes from the library show up under Suggestions when there are any.`,
+            text: `${state.country.cuisine} library recipes appear under Suggestions.`,
           },
           { type: "actions", actions: [{ id: "change", label: "Change country" }] },
         ],
@@ -250,14 +250,14 @@ export function panel(state: WeekState): WeekPanel {
     case "exhausted":
       if (state.removed === 0) {
         return {
-          blocks: [{ type: "text", text: "Every country has had its week. You cooked your way around the world." }],
+          blocks: [{ type: "text", text: "Every country has had its week." }],
         };
       }
       return {
         blocks: [
           {
             type: "text",
-            text: `No countries left to spin. You removed ${plural(state.removed, "country", "countries")} from the wheel; put them back to keep going.`,
+            text: `No countries left. You removed ${plural(state.removed, "country", "countries")} from the wheel.`,
           },
           { type: "actions", actions: [{ id: "restore", label: "Put removed countries back", primary: true }] },
         ],

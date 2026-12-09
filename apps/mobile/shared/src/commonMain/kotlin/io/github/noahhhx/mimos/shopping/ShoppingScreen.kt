@@ -194,7 +194,7 @@ private fun Generate(
         Button(
             when {
                 generating -> "Generating…"
-                generatedAt == null -> "Generate from this week's plan"
+                generatedAt == null -> "Generate"
                 else -> "Regenerate"
             },
             model::generate,
@@ -203,8 +203,7 @@ private fun Generate(
             enabled = !generating,
         )
         Text(
-            generatedAt?.let(::generatedText)
-                ?: "No list for this week yet. Generate one from the plan.",
+            generatedAt?.let(::generatedText) ?: "No list yet.",
             style = MimosTheme.typography.small,
             color = MimosTheme.colors.muted,
         )
@@ -284,7 +283,6 @@ private fun AddItemForm(model: ShoppingModel, modifier: Modifier) {
             fields.name,
             { v -> model.edit { it.copy(name = v) } },
             "Item",
-            placeholder = "Anything else to buy",
             maxLength = 200,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         )

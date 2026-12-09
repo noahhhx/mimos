@@ -161,10 +161,9 @@ private fun Form(
 
         Heading("Ingredients")
         Text(
-            "Search for each ingredient or one of your recipes, or add your own ingredient when it " +
-                "isn't there. Measure it in grams, millilitres, spoons, or pieces (a recipe in " +
-                "servings or whole) to count it toward nutrition, and leave the amount blank for " +
-                "things like salt to taste.",
+            "Search ingredients or your recipes, or add your own. Measure in grams, " +
+                "millilitres, spoons, or pieces (a recipe in servings or whole) to count toward " +
+                "nutrition. Leave the amount blank for salt to taste.",
             style = MimosTheme.typography.small,
             color = MimosTheme.colors.muted,
         )
@@ -240,7 +239,7 @@ private fun Form(
             Button(
                 when {
                     form.saving -> "Saving…"
-                    form.recipeId != null -> "Save changes"
+                    form.recipeId != null -> "Save"
                     else -> "Create recipe"
                 },
                 model::save,
@@ -458,7 +457,7 @@ private fun IngredientPicker(
                 }
                 if (adds) {
                     ListRow(
-                        "+ Add “$typed” as a new ingredient",
+                        "+ Add \"$typed\" as a new ingredient",
                         onClick = {
                             open = false
                             onAdd()
@@ -475,7 +474,7 @@ private fun CalculatedNutrition(estimate: Estimate, sent: Int) {
     val colors = MimosTheme.colors
     if (estimate == Estimate.Failed) {
         Text(
-            "Nutrition could not be calculated right now. It is calculated again when you save.",
+            "Could not calculate nutrition. It is calculated again on save.",
             color = colors.muted,
         )
         return
@@ -490,7 +489,7 @@ private fun CalculatedNutrition(estimate: Estimate, sent: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(MimosTheme.spacing.s)) {
         PerServing(shown?.nutrition ?: Nutrition())
         Text(
-            if (counted == 0) "Nothing counts yet. Pick what each ingredient counts as."
+            if (counted == 0) "Nothing counts yet. Match each ingredient."
             else "Counting $counted of $sent ingredients.",
             color = colors.muted,
         )
