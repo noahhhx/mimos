@@ -1,26 +1,45 @@
 package io.github.noahhhx.mimos.api.recipes;
 
+import io.github.noahhhx.mimos.recipes.recipe.PictureContent;
+import io.github.noahhhx.mimos.recipes.recipe.Recipe;
+import io.github.noahhhx.mimos.recipes.recipe.RecipePictureService;
 import io.github.noahhhx.mimos.recipes.recipe.RecipeService;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeShareService;
+import io.github.noahhhx.mimos.recipes.recipe.SharedRecipe;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.openapitools.api.PublicApi;
 import org.openapitools.model.RecipeDetail;
 import org.openapitools.model.RecipeSummary;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Unauthenticated read access to the curated library (SEO recipe pages).
- * Only library recipes are ever exposed here — personal recipes never are.
+ * Unauthenticated read access to the curated library (SEO recipe pages) and
+ * to recipes shared by link (ADR-0037). A personal recipe is served here only
+ * through the token of its share, never by id or slug.
  */
 @RestController
 public class PublicRecipesController implements PublicApi {
 
-    private final RecipeService recipeService;
+    /** A share can end at any moment, so a shared picture is checked again on every view. */
+    private static final CacheControl REVALIDATE = CacheControl.noCache().cachePrivate();
 
-    public PublicRecipesController(RecipeService recipeService) {
+    private final RecipeService recipeService;
+    private final RecipeShareService shares;
+    private final RecipePictureService pictures;
+
+    public PublicRecipesController(
+            RecipeService recipeService, RecipeShareService shares, RecipePictureService pictures) {
         this.recipeService = recipeService;
+        this.shares = shares;
+        this.pictures = pictures;
     }
 
     @Override
@@ -37,5 +56,28 @@ public class PublicRecipesController implements PublicApi {
                 .map(found -> RecipeApiMapper.toDetail(found, List.of()))
                 .orElseThrow(() -> new NoSuchElementException("no library recipe with slug: " + slug));
         return ResponseEntity.ok(recipe);
+    }
+
+    @Override
+    public ResponseEntity<org.openapitools.model.SharedRecipe> getSharedRecipe(String token) {
+        SharedRecipe shared = shares.view(token);
+        return ResponseEntity.ok(new org.openapitools.model.SharedRecipe()
+                .recipe(sharedDetail(shared.recipe()))
+                .subRecipes(shared.subRecipes().stream().map(this::sharedDetail).toList()));
+    }
+
+    @Override
+    public ResponseEntity<Resource> getSharedRecipePicture(String token, UUID recipeId, UUID pictureId) {
+        PictureContent content = shares.picture(token, recipeId, pictureId);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(content.format().mediaType()))
+                .contentLength(content.bytes().length)
+                .cacheControl(REVALIDATE)
+                .header("X-Content-Type-Options", "nosniff")
+                .body(new ByteArrayResource(content.bytes()));
+    }
+
+    private RecipeDetail sharedDetail(Recipe recipe) {
+        return RecipeApiMapper.toDetail(recipe, pictures.list(recipe.id()));
     }
 }

@@ -24,6 +24,7 @@ import io.github.noahhhx.mimos.recipes.collection.RecipeCollectionService;
 import io.github.noahhhx.mimos.recipes.recipe.Ingredient;
 import io.github.noahhhx.mimos.recipes.recipe.IngredientDraft;
 import io.github.noahhhx.mimos.recipes.recipe.IngredientService;
+import io.github.noahhhx.mimos.recipes.recipe.LinkRemap;
 import io.github.noahhhx.mimos.recipes.recipe.Nutrition;
 import io.github.noahhhx.mimos.recipes.recipe.NutritionBasis;
 import io.github.noahhhx.mimos.recipes.recipe.NutritionSource;
@@ -157,7 +158,7 @@ public class AccountImporter {
         run.importFuel(document.getFuelProfile(), present(document.getTrainingSessions(), "trainingSessions"));
         return new ImportReport()
                 .sourceVersion(upgraded.sourceVersion())
-                .recipes(run.recipeIds.size())
+                .recipes(run.links.recipeCount())
                 .recipeCollections(run.tabs)
                 .plannedMeals(run.plannedMeals)
                 .shoppingLists(run.lists)
@@ -195,14 +196,12 @@ public class AccountImporter {
 
         private final UUID household;
         private final UUID profile;
-        /** Exported recipe id to the id it was imported as. */
-        private final Map<UUID, UUID> recipeIds = new HashMap<>();
+        /** What the export's recipes and ingredients were imported as. */
+        private final LinkRemap links = new LinkRemap();
         /** Library slugs resolved so far; empty when the slug is not in this library. */
         private final Map<String, Optional<UUID>> librarySlugs = new HashMap<>();
 
         private final Map<String, MissingLibraryRecipe> missingSlugs = new LinkedHashMap<>();
-        /** The export's own ingredient slugs to the slugs they were imported as. */
-        private final Map<String, String> ingredientSlugs = new HashMap<>();
         /** Catalog slugs not in this instance's catalog, and the recipes that linked them. */
         private final Map<String, Set<String>> missingCatalogSlugs = new LinkedHashMap<>();
         /** Ingredient slugs this instance lacks, and how many planned foods were skipped for each. */
@@ -224,10 +223,10 @@ public class AccountImporter {
         void importIngredients(List<ExportedIngredient> exported) {
             eachAt("ingredients", exported, ingredient -> {
                 String exportedSlug = present(ingredient.getSlug(), "slug");
-                if (ingredientSlugs.containsKey(exportedSlug)) {
+                if (links.hasIngredient(exportedSlug)) {
                     throw new IllegalArgumentException("slug " + exportedSlug + " is used by another ingredient");
                 }
-                ingredientSlugs.put(
+                links.ingredient(
                         exportedSlug,
                         ingredients
                                 .create(
@@ -259,19 +258,16 @@ public class AccountImporter {
 
         private void importRecipe(ExportedRecipe recipe) {
             UUID exportedId = present(recipe.getId(), "id");
-            List<Ingredient> lines = present(recipe.getIngredients(), "ingredients").stream()
-                    .map(ingredient -> {
-                        UUID linked = present(ingredient, "ingredient").getRecipeId();
-                        return new Ingredient(
-                                fromBigDecimal(ingredient.getQuantity()),
-                                ingredient.getUnit(),
-                                ingredient.getName(),
-                                ingredient.getNote(),
-                                ingredient.getCatalogSlug(),
-                                linked == null ? null : imported(linked));
-                    })
-                    .toList();
-            List<Ingredient> linkable = relinked(recipe.getTitle(), lines);
+            List<Ingredient> lines = links.relink(present(recipe.getIngredients(), "ingredients").stream()
+                    .map(ingredient -> new Ingredient(
+                            fromBigDecimal(present(ingredient, "ingredient").getQuantity()),
+                            ingredient.getUnit(),
+                            ingredient.getName(),
+                            ingredient.getNote(),
+                            ingredient.getCatalogSlug(),
+                            ingredient.getRecipeId()))
+                    .toList());
+            List<Ingredient> linkable = withoutUnknownIngredients(recipe.getTitle(), lines);
             NutritionSource source = NutritionSource.valueOf(
                     present(recipe.getNutritionSource(), "nutritionSource").name());
             // A calculated recipe that lost a link keeps the nutrition it was exported with.
@@ -297,7 +293,7 @@ public class AccountImporter {
                                     .toList()),
                     present(recipe.getCreatedAt(), "createdAt").toInstant(),
                     present(recipe.getUpdatedAt(), "updatedAt").toInstant());
-            recipeIds.put(exportedId, restored.id());
+            links.recipe(exportedId, restored.id());
             Integer rating = recipe.getRating();
             if (rating != null) {
                 at("rating", () -> recipes.rate(household, restored.id(), rating));
@@ -454,7 +450,7 @@ public class AccountImporter {
 
         private @Nullable PlannedItem resolveFood(PlannedFoodInput food) {
             String exported = present(food.getCatalogSlug(), "catalogSlug");
-            String own = ingredientSlugs.get(exported);
+            String own = links.ingredient(exported);
             if (own != null) {
                 return new PlannedItem.Food(own, food.getUnit());
             }
@@ -486,41 +482,33 @@ public class AccountImporter {
         }
 
         private UUID imported(UUID exportedId) {
-            UUID id = recipeIds.get(exportedId);
+            UUID id = links.recipe(exportedId);
             if (id == null) {
                 throw new IllegalArgumentException("recipeId " + exportedId + " is not one of the export's recipes");
             }
             return id;
         }
 
-        /**
-         * The lines with links to the export's own ingredients moved to their
-         * imported slugs, and links this instance cannot resolve dropped.
-         */
-        private List<Ingredient> relinked(String recipeTitle, List<Ingredient> lines) {
-            Set<String> shared = new HashSet<>();
+        /** The lines with links this instance's catalog cannot resolve dropped, and the recipes that lost one noted. */
+        private List<Ingredient> withoutUnknownIngredients(String recipeTitle, List<Ingredient> lines) {
+            Set<String> slugs = new HashSet<>();
             lines.forEach(line -> {
-                String slug = line.catalogSlug();
-                if (slug != null && !ingredientSlugs.containsKey(slug)) {
-                    shared.add(slug);
+                if (line.catalogSlug() != null) {
+                    slugs.add(line.catalogSlug());
                 }
             });
-            Set<String> known =
-                    ingredients.findVisibleBySlugs(household, shared).keySet();
+            Set<String> known = ingredients.findVisibleBySlugs(household, slugs).keySet();
             return lines.stream()
                     .map(line -> {
                         String slug = line.catalogSlug();
                         if (slug == null || known.contains(slug)) {
                             return line;
                         }
-                        String imported = ingredientSlugs.get(slug);
-                        if (imported == null) {
-                            missingCatalogSlugs
-                                    .computeIfAbsent(slug, key -> new LinkedHashSet<>())
-                                    .add(recipeTitle);
-                        }
+                        missingCatalogSlugs
+                                .computeIfAbsent(slug, key -> new LinkedHashSet<>())
+                                .add(recipeTitle);
                         return new Ingredient(
-                                line.quantity(), line.unit(), line.name(), line.note(), imported, line.recipeId());
+                                line.quantity(), line.unit(), line.name(), line.note(), null, line.recipeId());
                     })
                     .toList();
         }

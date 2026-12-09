@@ -50,8 +50,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth.requestMatchers("/actuator/health")
                         .permitAll()
                         // Public, read-only library access backing the SEO
-                        // recipe pages (ADR-0005). Personal recipes are never
-                        // exposed under /api/v1/public.
+                        // recipe pages (ADR-0005). A personal recipe is exposed
+                        // under /api/v1/public only through the secret token of
+                        // its share, and never by id or slug (ADR-0037).
                         .requestMatchers("/api/v1/public/**")
                         .permitAll()
                         .anyRequest()

@@ -135,6 +135,25 @@ class RequestLoggingFilterTest {
                         "accept=application/json");
     }
 
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "/api/v1/public/shared-recipes/s3cr3t-token",
+                "/api/v1/public/shared-recipes/s3cr3t-token/recipes/1/pictures/2",
+                "/api/v1/shared-recipes/s3cr3t-token/import"
+            })
+    void keepsAShareTokenOutOfTheAccessLine(String uri) throws Exception {
+        request.setRequestURI(uri);
+
+        filter.doFilter(request, response, new MockFilterChain());
+
+        ILoggingEvent event = single();
+        assertThat(event.getFormattedMessage()).doesNotContain("s3cr3t-token").contains("/shared-recipes/{token}");
+        assertThat(event.getKeyValuePairs())
+                .extracting(pair -> String.valueOf(pair.value))
+                .noneMatch(value -> value.contains("s3cr3t-token"));
+    }
+
     @Test
     void namesTheExceptionSpringMvcResolved() throws Exception {
         request.setMethod("POST");
