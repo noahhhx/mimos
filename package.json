@@ -23,6 +23,7 @@
   },
   "scripts": {
     "lint": "biome check .",
-    "format": "biome format --write ."
+    "format": "biome format --write .",
+    "check": "node tools/harness/src/repo-rules.ts && tools/harness/check-release.sh"
   }
 }

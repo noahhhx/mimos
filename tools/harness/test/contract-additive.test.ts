@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { removalsBetween } from "../src/contract-additive.ts";
+import { removalsBetween, undocumentedOperations } from "../src/contract-additive.ts";
 
 const base = `
 paths:
@@ -29,7 +29,10 @@ components:
 test("a pure addition passes", () => {
   const next = base
     .replace("enum: [one, two]", "enum: [one, two, three]")
-    .replace("        id: { type: string }", "        id: { type: string }\n        extra: { type: string }")
+    .replace(
+      "        id: { type: string }",
+      "        id: { type: string }\n        extra: { type: string, description: Older servers leave it out. }",
+    )
     .replace("  /b:", "  /c:\n    get:\n      operationId: getC\n  /b:");
   assert.deepEqual(removalsBetween(base, next), []);
 });
@@ -52,7 +55,10 @@ test("a removed schema property fails, nested ones too", () => {
       base,
       base.replace("            deep: { type: string }\n", "            other: { type: string }\n"),
     ),
-    ["removed property deep at #/components/schemas/Thing/properties/nested"],
+    [
+      "new property other at #/components/schemas/Thing/properties/nested has no description saying that older servers or clients leave it out (a client must cope without it)",
+      "removed property deep at #/components/schemas/Thing/properties/nested",
+    ],
   );
 });
 
@@ -103,7 +109,10 @@ test("a parameter inserted before others is a pure addition", () => {
 test("a new response code, optional property, and oneOf member pass", () => {
   const next = operation
     .replace('        "404"', '        "201": { description: made }\n        "404"')
-    .replace("        name: { type: string }", "        name: { type: string }\n        tag: { type: string }")
+    .replace(
+      "        name: { type: string }",
+      "        name: { type: string }\n        tag: { type: string, description: Older servers leave it out. }",
+    )
     .replace(
       "            - type: object",
       '            - $ref: "#/components/schemas/Triangle"\n            - type: object',
@@ -121,7 +130,7 @@ test("a removed parameter is reported as one, whatever its position", () => {
   );
   assert.deepEqual(
     removalsBetween(operation, operation.replace('        - $ref: "#/components/parameters/Limit"\n', "")),
-    ["removed parameter #/components/parameters/Limit at #/paths//list/get/parameters"],
+    ["removed parameter limit in query at #/paths//list/get/parameters"],
   );
 });
 
@@ -180,7 +189,10 @@ const keepOptional = "keep it optional, and say in its description that older se
 test("a name newly required on an existing schema fails, naming the schema, the field, and the fix", () => {
   const next = operation
     .replace("required: [id, name]", "required: [id, name, tag]")
-    .replace("        name: { type: string }", "        name: { type: string }\n        tag: { type: string }");
+    .replace(
+      "        name: { type: string }",
+      "        name: { type: string }\n        tag: { type: string, description: Older servers leave it out. }",
+    );
   assert.deepEqual(removalsBetween(operation, next), [
     `newly required tag at #/components/schemas/Shape; ${keepOptional}`,
   ]);
@@ -239,7 +251,10 @@ test("a new required parameter on an existing operation fails", () => {
 
 test("a new schema with required fields, and a new optional field or parameter, pass", () => {
   const next = operation
-    .replace("        name: { type: string }", "        name: { type: string }\n        tag: { type: string }")
+    .replace(
+      "        name: { type: string }",
+      "        name: { type: string }\n        tag: { type: string, description: Older servers leave it out. }",
+    )
     .replace("        - $ref:", "        - { name: page, in: query, schema: { type: integer } }\n        - $ref:")
     .replace(
       "  schemas:\n",
@@ -252,4 +267,72 @@ test("a name dropped from required is not newly required, only no longer require
   assert.deepEqual(removalsBetween(operation, operation.replace("required: [id, name]", "required: [name]")), [
     "removed id from required at #/components/schemas/Shape",
   ]);
+});
+
+test("a new required parameter added by $ref fails like an inline one", () => {
+  const next = operation
+    .replace(
+      "    Limit: {",
+      "    Page: { name: page, in: query, required: true, schema: { type: integer } }\n    Limit: {",
+    )
+    .replace(
+      '        - $ref: "#/components/parameters/Limit"',
+      '        - $ref: "#/components/parameters/Limit"\n        - $ref: "#/components/parameters/Page"',
+    );
+  assert.deepEqual(removalsBetween(operation, next), [
+    "new required parameter page in query at #/paths//list/get/parameters; keep it optional, and say in its description that older servers or clients leave it out",
+  ]);
+});
+
+test("a $ref swapped to another schema fails", () => {
+  const next = operation.replace(
+    "        value:\n",
+    '        other: { $ref: "#/components/schemas/Circle" }\n        value:\n',
+  );
+  const swapped = next.replace(
+    'other: { $ref: "#/components/schemas/Circle" }',
+    'other: { $ref: "#/components/schemas/Square" }',
+  );
+  assert.deepEqual(removalsBetween(next, swapped), [
+    "changed $ref from #/components/schemas/Circle to #/components/schemas/Square at #/components/schemas/Shape/properties/other; add a new optional field instead",
+  ]);
+});
+
+test("a required name inside a property that had no schema of its own fails", () => {
+  const previous = operation.replace(
+    "        name: { type: string }",
+    "        name: { type: string }\n        meta: { description: free-form }",
+  );
+  const next = previous.replace(
+    "meta: { description: free-form }",
+    "meta: { description: free-form, type: object, required: [source], properties: { source: { type: string } } }",
+  );
+  assert.ok(
+    removalsBetween(previous, next).includes(
+      "newly required source at #/components/schemas/Shape/properties/meta; keep it optional, and say in its description that older servers or clients leave it out",
+    ),
+  );
+});
+
+test("every operation needs a summary and a description", () => {
+  const spec = `
+paths:
+  /a:
+    get: { summary: Get a, description: Returns a. }
+    post: { summary: Make a }
+`;
+  assert.deepEqual(undocumentedOperations(spec), ["POST /a has no description"]);
+});
+
+test("a new property on a released schema must say older servers or clients leave it out", () => {
+  const add = (description: string) =>
+    operation.replace(
+      "        name: { type: string }",
+      `        name: { type: string }\n        tag: { type: string, description: "${description}" }`,
+    );
+  assert.deepEqual(removalsBetween(operation, add("A label.")), [
+    "new property tag at #/components/schemas/Shape has no description saying that older servers or clients leave it out (a client must cope without it)",
+  ]);
+  assert.deepEqual(removalsBetween(operation, add("A label. Older servers leave it out.")), []);
+  assert.deepEqual(removalsBetween(operation, add("A label; servers before tags leave it out.")), []);
 });

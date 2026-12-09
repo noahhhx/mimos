@@ -119,7 +119,7 @@ class IngredientSeedTests {
             // Most of USDA's carbs for baking powder are its mineral salts, which yield nothing.
             "baking-powder");
 
-    /** User-facing copy never uses one (AGENTS.md). */
+    /** User-facing copy never uses one (tools/harness/src/repo-rules.ts). */
     private static final int EM_DASH = 0x2014;
 
     private static final Pattern KEBAB_CASE = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");

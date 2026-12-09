@@ -44,12 +44,19 @@ export function parseLoglevelArgs(argv: string[]): LoglevelArgs {
   return { kind: "set", logger, level: upper, run: values.run };
 }
 
+/** A reminder while loggers are still at levels the harness set, or undefined. */
+export function changedLevelsNote(originals: Originals): string | undefined {
+  const loggers = Object.keys(originals);
+  if (loggers.length === 0) return undefined;
+  return `log levels changed by harness loglevel are still set (${loggers.sort().join(", ")}); run harness loglevel --reset when done`;
+}
+
 /** Logger → the configured level it had before the harness first changed it (null: it inherited). */
 export type Originals = Record<string, string | null>;
 
 const STATE_PATH = join(REPO_ROOT, LOGLEVEL_STATE);
 
-function readOriginals(): Originals {
+export function readOriginals(): Originals {
   return existsSync(STATE_PATH) ? (JSON.parse(readFileSync(STATE_PATH, "utf8")) as Originals) : {};
 }
 

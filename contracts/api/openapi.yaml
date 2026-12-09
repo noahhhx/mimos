@@ -219,6 +219,9 @@ paths:
       tags: [fuel]
       operationId: getMyTrainingSession
       summary: One of the caller's training sessions
+      description: >
+        One session from the caller's own training, synced from intervals.icu
+        or entered by hand. Another person's session is a 404.
       responses:
         '200':
           description: The session.
@@ -1037,6 +1040,9 @@ paths:
       tags: [recipes]
       operationId: listLibraryRecipes
       summary: The curated recipe library
+      description: >
+        Summaries of the shared library recipes, the same for every household.
+        Fetch one with getRecipe for its ingredients, steps, and nutrition.
       parameters:
         - name: q
           in: query
@@ -1376,6 +1382,9 @@ paths:
       operationId: getPublicRecipe
       x-mcp: false
       summary: A library recipe by slug (unauthenticated)
+      description: >
+        A library recipe's full detail for the public recipe page, with no
+        sign-in. Personal recipes are never served here.
       responses:
         '200':
           description: The recipe.
@@ -1550,6 +1559,9 @@ paths:
       tags: [planning]
       operationId: deleteMealPlanEntry
       summary: Remove a planned meal
+      description: >
+        Removes one entry from the household's plan for the week starting
+        startDate.
       responses:
         '204':
           description: Removed.
@@ -1794,6 +1806,10 @@ paths:
       tags: [logging]
       operationId: listMealLogs
       summary: The caller's meal logs in a date range
+      description: >
+        The caller's own logs, never another household member's. from and to
+        are inclusive; to must not be before from, and the range is at most
+        62 days, or the request is a 400.
       parameters:
         - name: from
           in: query
@@ -1862,6 +1878,9 @@ paths:
       tags: [logging]
       operationId: deleteMealLog
       summary: Delete a meal log entry
+      description: >
+        Deletes one of the caller's own log entries. Another person's entry
+        is a 404.
       responses:
         '204':
           description: Deleted.
@@ -1874,6 +1893,10 @@ paths:
       tags: [logging]
       operationId: summarizeMealLogs
       summary: Per-day calorie and macro totals for a date range
+      description: >
+        Sums the caller's own logs per day. from and to are inclusive; to
+        must not be before from, and the range is at most 62 days, or the
+        request is a 400.
       parameters:
         - name: from
           in: query

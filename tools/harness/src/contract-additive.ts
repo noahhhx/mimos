@@ -13,6 +13,15 @@ function isObject(value: Json): value is Record<string, Json> {
 
 const COMPOSITIONS = ["oneOf", "anyOf", "allOf"];
 const NOT_CONTRACT = ["example", "examples"];
+const OLDER = "that older servers or clients leave it out (a client must cope without it)";
+const OLDER_PATTERN =
+  /\b(older|earlier|previous) (servers?|clients?|apps?|versions?|releases?)\b|\bbefore (version|v)\s?\d|\b(servers?|clients?|apps?) (from )?before\b/i;
+
+/** A property a released client never saw must say so, or a caller assumes it is always there. */
+function saysOlderVersionsLackIt(schema: Json): boolean {
+  return isObject(schema) && typeof schema.description === "string" && OLDER_PATTERN.test(schema.description);
+}
+
 const KEEP_OPTIONAL = "keep it optional, and say in its description that older servers or clients leave it out";
 
 function refOf(item: Json): string | undefined {
@@ -58,10 +67,6 @@ function removedMembers(role: string, previous: Json[], next: Json, path: string
   return found;
 }
 
-function isSchema(value: Record<string, Json>): boolean {
-  return value.type === "object" || isObject(value.properties) || Array.isArray(value.required);
-}
-
 /**
  * A name new to the required list of a schema the last release had, or a
  * parameter or request body that became required. A new client rejects an
@@ -69,7 +74,6 @@ function isSchema(value: Record<string, Json>): boolean {
  */
 function newlyRequired(previous: Record<string, Json>, current: Record<string, Json>, path: string): string[] {
   if (Array.isArray(current.required)) {
-    if (!isSchema(previous)) return [];
     const had = Array.isArray(previous.required) ? previous.required : [];
     return current.required
       .filter((name) => typeof name === "string" && !had.includes(name))
@@ -90,9 +94,8 @@ function newlyRequired(previous: Record<string, Json>, current: Record<string, J
  * operation, parameter, response status, schema property, enum value, or
  * oneOf/anyOf/allOf member, a property no longer required, a changed type, or
  * a newly required name, parameter, or request body. Anything the new spec
- * only adds is fine (ADR-0029). It does not catch a $ref swapped to a
- * different schema, a new parameter added by $ref, or a required name inside
- * a schema or property the last release did not have.
+ * only adds is fine (ADR-0029). A $ref swapped to another schema fails too:
+ * the checker cannot tell whether the two are compatible.
  */
 export function removals(previous: Json, next: Json, path = "#"): string[] {
   if (Array.isArray(previous)) {
@@ -109,6 +112,14 @@ export function removals(previous: Json, next: Json, path = "#"): string[] {
     if (NOT_CONTRACT.includes(key)) {
       continue;
     }
+    if (key === "$ref" && typeof value === "string") {
+      if (current.$ref !== value) {
+        found.push(
+          `changed $ref from ${value} to ${String(current.$ref)} at ${path}; add a new optional field instead`,
+        );
+      }
+      continue;
+    }
     if (key === "enum" && Array.isArray(value)) {
       const kept = Array.isArray(current.enum) ? current.enum : [];
       for (const option of value) {
@@ -118,6 +129,11 @@ export function removals(previous: Json, next: Json, path = "#"): string[] {
       }
     } else if (key === "properties" && isObject(value)) {
       const kept = isObject(current.properties) ? current.properties : {};
+      for (const [name, schema] of Object.entries(kept)) {
+        if (!(name in value) && !saysOlderVersionsLackIt(schema)) {
+          found.push(`new property ${name} at ${path} has no description saying ${OLDER}`);
+        }
+      }
       for (const [name, schema] of Object.entries(value)) {
         if (name in kept) {
           found.push(...removals(schema, kept[name], `${here}/${name}`));
@@ -171,14 +187,73 @@ function removedOperations(previous: Record<string, Json>, next: Record<string, 
   return found;
 }
 
+/**
+ * Inlines every `#/components/parameters/*` reference in an operation's
+ * parameter list, so a parameter added by $ref is judged like an inline one.
+ */
+function inlineParameterRefs(spec: Json): Json {
+  const shared =
+    isObject(spec) && isObject(spec.components) && isObject(spec.components.parameters)
+      ? spec.components.parameters
+      : {};
+  const walk = (value: Json, key: string | undefined, underPaths: boolean): Json => {
+    if (Array.isArray(value)) {
+      return value.map((item) => {
+        const ref = key === "parameters" && underPaths ? refOf(item) : undefined;
+        const name = ref?.startsWith("#/components/parameters/")
+          ? ref.slice("#/components/parameters/".length)
+          : undefined;
+        return name !== undefined && name in shared ? shared[name] : walk(item, undefined, underPaths);
+      });
+    }
+    if (!isObject(value)) return value;
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, walk(v, k, underPaths || (key === undefined && k === "paths"))]),
+    );
+  };
+  return walk(spec, undefined, false);
+}
+
 export function removalsBetween(previousYaml: string, nextYaml: string): string[] {
-  return [...new Set(removals(load(previousYaml), load(nextYaml)))];
+  return [...new Set(removals(inlineParameterRefs(load(previousYaml)), inlineParameterRefs(load(nextYaml))))];
+}
+
+/** Operations an agent could not use from their MCP tool alone: no summary or description (ADR-0014). */
+export function undocumentedOperations(specYaml: string): string[] {
+  const spec = load(specYaml);
+  const paths = isObject(spec) && isObject(spec.paths) ? spec.paths : {};
+  const found: string[] = [];
+  for (const [route, item] of Object.entries(paths)) {
+    if (!isObject(item)) continue;
+    for (const method of METHODS) {
+      const operation = item[method];
+      if (!isObject(operation)) continue;
+      for (const field of ["summary", "description"]) {
+        const text = operation[field];
+        if (typeof text !== "string" || text.trim() === "") {
+          found.push(`${method.toUpperCase()} ${route} has no ${field}`);
+        }
+      }
+    }
+  }
+  return found;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [previousFile, nextFile] = process.argv.slice(2);
+  if (previousFile === "--lint" && nextFile) {
+    const missing = undocumentedOperations(readFileSync(nextFile, "utf8"));
+    for (const line of missing) {
+      console.error(
+        `${line}: an agent reads only these as the MCP tool; state the rules a caller would otherwise guess`,
+      );
+    }
+    if (missing.length > 0) process.exit(1);
+    console.log("Every operation has a summary and a description.");
+    process.exit(0);
+  }
   if (!previousFile || !nextFile) {
-    console.error("usage: contract-additive.ts <previous.yaml> <next.yaml>");
+    console.error("usage: contract-additive.ts <previous.yaml> <next.yaml> | --lint <spec.yaml>");
     process.exit(2);
   }
   const found = removalsBetween(readFileSync(previousFile, "utf8"), readFileSync(nextFile, "utf8"));

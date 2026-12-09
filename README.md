@@ -49,8 +49,8 @@ npm test -w @mimos/country-week   # reference plugin tests (Node 22.18+)
 mkdocs build --strict     # docs build (pip install -r docs/requirements.txt)
 ```
 
-Architecture and conventions live in [AGENTS.md](AGENTS.md); significant
-decisions are recorded as [ADRs](docs/decisions/index.md).
+Significant decisions are recorded as [ADRs](docs/decisions/index.md);
+conventions are enforced by the checks in [AGENTS.md](AGENTS.md).
 
 Frontend development server (against the compose backend):
 

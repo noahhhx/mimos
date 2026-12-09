@@ -8,8 +8,11 @@ type Rule = {
   name: string;
   fix: string;
   applies: (path: string) => boolean;
-  matches?: (line: string) => boolean;
+  /** `block` is the CSS selector line the match sits under, if any. */
+  matches?: (line: string, block: string) => boolean;
 };
+
+const BUILD_MANIFEST = /(^|\/)(pom\.xml|package\.json|[^/]*\.gradle\.kts|libs\.versions\.toml)$/;
 
 const USER_FACING_COPY = [
   /^apps\/web\/src\/.*\.(tsx?|css)$/,
@@ -41,6 +44,25 @@ export const RULES: Rule[] = [
     matches: (line) => /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/.test(line),
   },
   {
+    name: "no motion or rounded corners in the web app",
+    fix: "Evening Kitchen has straight edges and no motion; the plugin wheel's spin (.wheel*) is the one exception (ADR-0008, ADR-0017)",
+    applies: (path) => /^apps\/web\/src\/.*\.(tsx?|css)$/.test(path),
+    matches: (line, block) =>
+      (/\b(transition|animation)(-[a-z-]+)?\s*:|@keyframes|\btransition(Property|Duration)?\s*:/.test(line) &&
+        !block.trimStart().startsWith(".wheel")) ||
+      /\bborder(-[a-z-]+)?-radius\s*:(?!\s*0(px)?\s*([;!}]|$))/.test(line) ||
+      /\bborderRadius\s*:(?!\s*0\b)/.test(line),
+  },
+  {
+    name: "no cloud-provider SDKs",
+    fix: "use only containers, Postgres, an S3-compatible API, and standard OIDC; never a provider's own API (ADR-0031)",
+    applies: (path) => BUILD_MANIFEST.test(path),
+    matches: (line) =>
+      /com\.google\.cloud|com\.azure|com\.amazonaws|@google-cloud\/|@azure\/|firebase|@aws-sdk\/(?!client-s3\b)/.test(
+        line,
+      ),
+  },
+  {
     name: "no source directory named target",
     fix: "rename the package: .gitignore and .dockerignore drop every target directory as build output",
     applies: (path) => /\/src\/(.+\/)?target\//.test(path),
@@ -64,9 +86,14 @@ export function check(path: string, text: string): Violation[] {
   return rules.flatMap((rule) => {
     const { matches } = rule;
     if (!matches) return [{ rule: rule.name, fix: rule.fix, path, line: 1, text: path }];
-    return code.flatMap((line, i) =>
-      matches(line) ? [{ rule: rule.name, fix: rule.fix, path, line: i + 1, text: (original[i] ?? "").trim() }] : [],
-    );
+    let block = "";
+    return code.flatMap((line, i) => {
+      if (/^\S.*\{\s*$/.test(line)) block = line;
+      else if (/^\}/.test(line)) block = "";
+      return matches(line, block)
+        ? [{ rule: rule.name, fix: rule.fix, path, line: i + 1, text: (original[i] ?? "").trim() }]
+        : [];
+    });
   });
 }
 

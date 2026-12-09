@@ -19,6 +19,11 @@ internal val bannedGroups =
         "com.google.mlkit",
         "com.google.android.play",
         "com.android.billingclient",
+        "com.google.android.material",
+        "androidx.compose.material",
+        "androidx.compose.material3",
+        "org.jetbrains.compose.material",
+        "org.jetbrains.compose.material3",
     )
 
 internal fun isBanned(group: String): Boolean = bannedGroups.any {
@@ -34,7 +39,7 @@ class NoPlayServicesPlugin : Plugin<Project> {
             project.tasks.register("checkNoPlayServices", NoPlayServicesCheck::class.java) {
                 group = LifecycleBasePlugin.VERIFICATION_GROUP
                 description =
-                    "Fails when $RELEASE_RUNTIME_CLASSPATH holds a banned Google artifact."
+                    "Fails when $RELEASE_RUNTIME_CLASSPATH holds Play Services or Material."
                 rootComponent.set(
                     project.configurations.named(RELEASE_RUNTIME_CLASSPATH).flatMap {
                         it.incoming.resolutionResult.rootComponent
@@ -56,7 +61,7 @@ abstract class NoPlayServicesCheck : DefaultTask() {
                 .map { it.displayName }
         if (banned.isNotEmpty()) {
             throw GradleException(
-                "Google Play Services are banned from the app (ADR-0029). " +
+                "Google Play Services and Material are banned from the app (ADR-0029). " +
                     "$RELEASE_RUNTIME_CLASSPATH holds: ${banned.sorted().joinToString(", ")}"
             )
         }

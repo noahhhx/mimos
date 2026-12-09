@@ -105,6 +105,9 @@ export const deleteMyTraining = <ThrowOnError extends boolean = false>(options: 
 
 /**
  * One of the caller's training sessions
+ *
+ * One session from the caller's own training, synced from intervals.icu or entered by hand. Another person's session is a 404.
+ *
  */
 export const getMyTrainingSession = <ThrowOnError extends boolean = false>(options: Options<GetMyTrainingSessionData, ThrowOnError>): RequestResult<GetMyTrainingSessionResponses, GetMyTrainingSessionErrors, ThrowOnError> => (options.client ?? client).get<GetMyTrainingSessionResponses, GetMyTrainingSessionErrors, ThrowOnError>({ url: '/api/v1/me/training/{sessionId}', ...options });
 
@@ -404,6 +407,9 @@ export const replaceIngredient = <ThrowOnError extends boolean = false>(options:
 
 /**
  * The curated recipe library
+ *
+ * Summaries of the shared library recipes, the same for every household. Fetch one with getRecipe for its ingredients, steps, and nutrition.
+ *
  */
 export const listLibraryRecipes = <ThrowOnError extends boolean = false>(options?: Options<ListLibraryRecipesData, ThrowOnError>): RequestResult<ListLibraryRecipesResponses, ListLibraryRecipesErrors, ThrowOnError> => (options?.client ?? client).get<ListLibraryRecipesResponses, ListLibraryRecipesErrors, ThrowOnError>({ url: '/api/v1/recipes/library', ...options });
 
@@ -527,6 +533,9 @@ export const listPublicRecipes = <ThrowOnError extends boolean = false>(options?
 
 /**
  * A library recipe by slug (unauthenticated)
+ *
+ * A library recipe's full detail for the public recipe page, with no sign-in. Personal recipes are never served here.
+ *
  */
 export const getPublicRecipe = <ThrowOnError extends boolean = false>(options: Options<GetPublicRecipeData, ThrowOnError>): RequestResult<GetPublicRecipeResponses, GetPublicRecipeErrors, ThrowOnError> => (options.client ?? client).get<GetPublicRecipeResponses, GetPublicRecipeErrors, ThrowOnError>({ url: '/api/v1/public/recipes/{slug}', ...options });
 
@@ -571,6 +580,9 @@ export const addMealPlanEntry = <ThrowOnError extends boolean = false>(options: 
 
 /**
  * Remove a planned meal
+ *
+ * Removes one entry from the household's plan for the week starting startDate.
+ *
  */
 export const deleteMealPlanEntry = <ThrowOnError extends boolean = false>(options: Options<DeleteMealPlanEntryData, ThrowOnError>): RequestResult<DeleteMealPlanEntryResponses, DeleteMealPlanEntryErrors, ThrowOnError> => (options.client ?? client).delete<DeleteMealPlanEntryResponses, DeleteMealPlanEntryErrors, ThrowOnError>({ url: '/api/v1/plans/{startDate}/entries/{entryId}', ...options });
 
@@ -676,6 +688,9 @@ export const updateShoppingListItem = <ThrowOnError extends boolean = false>(opt
 
 /**
  * The caller's meal logs in a date range
+ *
+ * The caller's own logs, never another household member's. from and to are inclusive; to must not be before from, and the range is at most 62 days, or the request is a 400.
+ *
  */
 export const listMealLogs = <ThrowOnError extends boolean = false>(options: Options<ListMealLogsData, ThrowOnError>): RequestResult<ListMealLogsResponses, ListMealLogsErrors, ThrowOnError> => (options.client ?? client).get<ListMealLogsResponses, ListMealLogsErrors, ThrowOnError>({ url: '/api/v1/logs', ...options });
 
@@ -696,11 +711,17 @@ export const createMealLog = <ThrowOnError extends boolean = false>(options: Opt
 
 /**
  * Delete a meal log entry
+ *
+ * Deletes one of the caller's own log entries. Another person's entry is a 404.
+ *
  */
 export const deleteMealLog = <ThrowOnError extends boolean = false>(options: Options<DeleteMealLogData, ThrowOnError>): RequestResult<DeleteMealLogResponses, DeleteMealLogErrors, ThrowOnError> => (options.client ?? client).delete<DeleteMealLogResponses, DeleteMealLogErrors, ThrowOnError>({ url: '/api/v1/logs/{logId}', ...options });
 
 /**
  * Per-day calorie and macro totals for a date range
+ *
+ * Sums the caller's own logs per day. from and to are inclusive; to must not be before from, and the range is at most 62 days, or the request is a 400.
+ *
  */
 export const summarizeMealLogs = <ThrowOnError extends boolean = false>(options: Options<SummarizeMealLogsData, ThrowOnError>): RequestResult<SummarizeMealLogsResponses, SummarizeMealLogsErrors, ThrowOnError> => (options.client ?? client).get<SummarizeMealLogsResponses, SummarizeMealLogsErrors, ThrowOnError>({ url: '/api/v1/logs/summary', ...options });
 
