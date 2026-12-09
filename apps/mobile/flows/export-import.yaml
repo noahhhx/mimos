@@ -83,5 +83,5 @@ tags:
 - tapOn:
     text: Import
     below: Export file
-- assertVisible: Import needs an empty account, and this one already has recipes.*
+- assertVisible: Import needs an empty account. This one has recipes.*
 - takeScreenshot: not-empty

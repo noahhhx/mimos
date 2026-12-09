@@ -39,7 +39,7 @@ tags:
 - pasteText
 - tapOn: Open invite
 - assertVisible: Join ${MIMOS_USER}'s household\?
-- assertVisible: Your recipes and your own ingredients come with you.*
+- assertVisible: Your recipes and own ingredients come with you.*
 - takeScreenshot: join-by-pasted-link
 - scrollUntilVisible:
     element: Join household
@@ -61,7 +61,7 @@ tags:
 - tapOn: Leave household
 - assertVisible: Leave this household\?
 - scrollUntilVisible:
-    element: You start again in a household of your own.
+    element: You start a household of your own.
 - takeScreenshot: leave-warnings
 - scrollUntilVisible:
     element: Stay

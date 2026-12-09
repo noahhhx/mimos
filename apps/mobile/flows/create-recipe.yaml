@@ -50,7 +50,7 @@ appId: io.github.noahhhx.mimos.debug
 - hideKeyboard
 - scrollUntilVisible:
     element: Save ingredient
-- assertVisible: A new ingredient of your own.*
+- assertVisible: Copy nutrition from the label.*
 - tapOn: New ingredient calories
 - inputText: "5"
 - tapOn: New ingredient protein g

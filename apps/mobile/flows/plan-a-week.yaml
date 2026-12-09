@@ -73,7 +73,7 @@ appId: io.github.noahhhx.mimos.debug
 - tapOn: \+ Add "Dragon fruit" as a new ingredient
 - hideKeyboard
 - scrollUntilVisible:
-    element: A new ingredient of your own.*
+    element: Copy nutrition from the label.*
     centerElement: true
 - tapOn: New ingredient calories
 - inputText: "60"
