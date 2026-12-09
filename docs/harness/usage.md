@@ -30,7 +30,8 @@ pinned to the same version
 ## The investigation loop
 
 When something fails on the running stack, agents (and humans) follow
-this loop. `harness --help` lists the commands; this page explains them.
+this loop. `harness --help` lists the commands; this page explains them,
+and the `mimos-harness` skill in `.agents/skills/` points here.
 
 1. **Start** — `harness up --debug`: fresh images plus the debug overlay.
 2. **Reproduce** — a scenario (`harness ui <name>`) or an API call

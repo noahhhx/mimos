@@ -4,6 +4,7 @@ import { containerImageLabels, ps } from "../compose.ts";
 import { BUILD_INPUTS, composeProject, REPO_ROOT } from "../config.ts";
 import { exec } from "../exec.ts";
 import { freshness, gitProbe, latestSourceChange } from "../stale.ts";
+import { changedLevelsNote, readOriginals } from "./loglevel.ts";
 
 /** Per-service state and health, and whether built images trail their sources. */
 
@@ -136,6 +137,8 @@ image was built; run harness up (it always rebuilds) to refresh.`,
     if (notes.length) {
       process.stdout.write(`\n${notes.join("\n")}\n\nRun \`harness up\` to rebuild and restart.\n`);
     }
+    const levels = changedLevelsNote(readOriginals());
+    if (levels) process.stdout.write(`\n${levels}\n`);
     return 0;
   },
 };
