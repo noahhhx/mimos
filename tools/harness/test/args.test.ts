@@ -168,6 +168,7 @@ test("ui: scenarios are the spec files in tools/harness/scenarios", () => {
     "session-expiry",
     "shared-week",
     "shopping-added-items",
+    "shopping-week-nav",
     "stay-signed-in",
   ]);
 });
