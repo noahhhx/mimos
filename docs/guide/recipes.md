@@ -259,10 +259,40 @@ rating travels with the recipe in [your export](your-data.md).
 Open one of your recipes and choose **Edit** to change it, or **Delete** to
 remove it. Library recipes are read-only.
 
+## Sharing a recipe
+
+Send one of your recipes to a friend with a link. Open the recipe and
+choose **Share by link**, then **Copy link** and paste it into a message.
+In the Android app, choose **Share** to send the link through your phone's
+share sheet.
+
+Anyone with the link can read the recipe without an account. They also see
+every recipe it uses as an ingredient, and can follow those links, as long
+as the recipe came from your [household](household.md). They see nothing else of your household, and not your rating.
+
+The link shows the recipe as it is now, so your edits appear the next time
+someone opens it. Choose **Stop sharing** to end the link at once, and
+deleting the recipe ends it too. Sharing the recipe again makes a new link.
+Anyone in your household can share or stop sharing. Library recipes have
+public pages already and can't be shared this way.
+
+A friend who is signed in can choose **Add it to your recipes** on the
+shared page. People without an account are asked to sign in or create one,
+then return to the same page. Mimos copies the recipe, the recipes it uses
+that your household wrote, and the ingredients you added to your own
+catalog, with the steps, tags, nutrition, and pictures. Your rating and
+recipe tabs stay with you. The copy is theirs to edit, and it doesn't
+follow your later changes. Adding it again makes another copy.
+
+The Android app shares links but doesn't open them. Your friend adds the
+recipe through the link in a browser, and the copy then shows up in their
+app.
+
 ## Sharing the library
 
 Every library recipe has its own public page, which you can find through
 **Library** at the top of any page. Send the link to anyone; they don't
-need an account to read it. Your own recipes are never public.
+need an account to read it. Your own recipes are never public, unless you
+[share one by link](#sharing-a-recipe).
 
 ![The public library](../assets/screenshots/library.png)
