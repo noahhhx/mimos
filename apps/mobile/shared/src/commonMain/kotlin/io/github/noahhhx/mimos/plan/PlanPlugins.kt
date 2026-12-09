@@ -169,7 +169,7 @@ fun SuggestionsSection(model: PlanModel, week: PlanWeek, modifier: Modifier = Mo
         Column {
             Text("Suggestions", style = MimosTheme.typography.heading)
             Text(
-                "From the plugins you turned on.",
+                "From your plugins.",
                 style = MimosTheme.typography.small,
                 color = MimosTheme.colors.muted,
             )

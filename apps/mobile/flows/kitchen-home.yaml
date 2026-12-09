@@ -2,7 +2,7 @@ appId: io.github.noahhhx.mimos.debug
 ---
 - runFlow: subflows/signed-in.yaml
 - assertVisible: Tonight
-- assertVisible: Nothing planned for tonight
+- assertVisible: Nothing planned
 - assertVisible: No list yet\.
 - takeScreenshot: kitchen-empty
 - tapOn: Plan tonight
@@ -16,9 +16,9 @@ appId: io.github.noahhhx.mimos.debug
 - assertVisible: Tonight
 - assertVisible: Greek Salad
 - assertVisible: \d+ servings
-- tapOn: Make this week's list
+- tapOn: Make one
 - assertVisible: Shopping list
-- tapOn: Generate from this week's plan
+- tapOn: Generate
 - assertVisible: 0 of \d+ ticked
 - tapOn: Kitchen
 - assertVisible: Still to buy · (\d+) of \1

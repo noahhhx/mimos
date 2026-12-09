@@ -83,7 +83,7 @@ fun KitchenScreen(model: KitchenModel, actions: KitchenActions) {
         PageHeader(title = greeting(time.hour), eyebrow = longDateLabel(today), modifier = gutter)
         when {
             week == Block.Failed ->
-                ErrorState("Could not load this week's plan.", model::open, gutter)
+                ErrorState("Could not load the plan.", model::open, gutter)
             loaded == null -> Text("Loading…", gutter, color = MimosTheme.colors.muted)
             else -> Tonight(model, pickTonight(loaded.entries, today), actions, gutter)
         }
@@ -112,7 +112,7 @@ private fun Tonight(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(spacing.m)) {
         SectionHeading(tonight?.label?.text ?: TonightLabel.Tonight.text)
         if (tonight == null) {
-            Text("Nothing planned for tonight", style = MimosTheme.typography.heading)
+            Text("Nothing planned", style = MimosTheme.typography.heading)
             Button("Plan tonight", actions.onPlanTonight)
             return@Column
         }
@@ -122,7 +122,7 @@ private fun Tonight(
         if (what is PlannedWhat.Recipe) {
             when (val current = recipe) {
                 Block.Failed ->
-                    Notice("Could not load the recipe's details.", Modifier.fillMaxWidth())
+                    Notice("Could not load the recipe.", Modifier.fillMaxWidth())
                 is Block.Loaded ->
                     if (current.value.id == what.recipeId) {
                         if (current.value.description.isNotBlank()) {
@@ -179,13 +179,13 @@ private fun StillToBuyBlock(model: KitchenModel, actions: KitchenActions, modifi
             list == Block.Loaded(null) -> {
                 Text("No list yet.")
                 Button(
-                    "Make this week's list",
+                    "Make one",
                     actions.onOpenShopping,
                     kind = ButtonKind.Secondary,
                 )
             }
             toBuy == null -> Text("Loading…", color = MimosTheme.colors.muted)
-            toBuy.total == 0 -> Text("Nothing to buy this week.", color = MimosTheme.colors.muted)
+            toBuy.total == 0 -> Text("Nothing to buy.", color = MimosTheme.colors.muted)
             else -> {
                 ToBuyRows(loaded)
                 Button("Full list", actions.onOpenShopping, kind = ButtonKind.Secondary)

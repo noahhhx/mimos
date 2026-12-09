@@ -345,7 +345,7 @@ test("landed shows where the wheel stops and offers choose, skip, and remove", (
 test("a locked week shows its flag in the summary and offers to change", () => {
   const p = panel({ kind: "locked", country: country("PE") });
   assert.deepEqual(p.summary, { icon: "\u{1F1F5}\u{1F1EA}", label: "Peru" });
-  assert.deepEqual(texts(p), ["Peruvian recipes from the library show up under Suggestions when there are any."]);
+  assert.deepEqual(texts(p), ["Peruvian library recipes appear under Suggestions."]);
   assert.deepEqual(buttons(p), [{ id: "change", label: "Change country" }]);
 });
 

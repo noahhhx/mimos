@@ -249,7 +249,7 @@ The plugin saves the choice and answers with the `locked` panel:
     { "type": "highlight", "icon": "🇵🇪", "title": "Peru", "text": "South America" },
     {
       "type": "text",
-      "text": "Peruvian recipes from the library show up under Suggestions when there are any."
+      "text": "Peruvian library recipes appear under Suggestions."
     },
     { "type": "actions", "actions": [{ "id": "change", "label": "Change country" }] }
   ]

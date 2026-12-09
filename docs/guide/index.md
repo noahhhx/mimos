@@ -75,7 +75,7 @@ button.
 1. Open **Recipes**, look through the **Library** tab, and pick a few
    dinners you like the look of.
 2. Open **Plan** and add them to the days you'll cook them.
-3. Open **Shopping** and choose **Generate from this week's plan**. Take
+3. Open **Shopping** and choose **Generate**. Take
    the list to the store.
 4. On the night, open the **Kitchen** and choose **Start cooking**.
 

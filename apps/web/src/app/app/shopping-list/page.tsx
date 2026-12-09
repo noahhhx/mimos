@@ -169,12 +169,12 @@ export default function ShoppingListPage() {
 
       <p className="generate">
         <button type="button" className="button" onClick={() => void generate()} disabled={generating}>
-          {generating ? "Generating…" : neverGenerated ? "Generate from this week's plan" : "Regenerate"}
+          {generating ? "Generating…" : neverGenerated ? "Generate" : "Regenerate"}
         </button>
       </p>
       <p className="muted">
         {neverGenerated
-          ? "No list for this week yet. Generate one from the plan."
+          ? "No list yet."
           : list
             ? `Generated ${new Date(list.generatedAt).toLocaleString()} · regenerating keeps checked-off and added items.`
             : ""}
@@ -194,7 +194,6 @@ export default function ShoppingListPage() {
             <input
               type="text"
               maxLength={200}
-              placeholder="Anything else to buy"
               value={fields.name}
               onChange={(e) => setFields({ ...fields, name: e.target.value })}
             />

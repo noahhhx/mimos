@@ -59,7 +59,7 @@ test("buildCard fills unplanned dinner slots and never a taken one", () => {
   assert.ok(card);
   assert.equal(card.title, "Italy week");
   assert.equal(card.icon, "\u{1F1EE}\u{1F1F9}");
-  assert.ok(card.blurb?.startsWith("Lean into Italian cooking"));
+  assert.ok(card.blurb?.startsWith("Italian cooking"));
   assert.deepEqual(
     card.entries.map((entry) => entry.date),
     ["2026-09-08", "2026-09-09"], // Monday's dinner is taken; Tuesday's lunch does not block dinner

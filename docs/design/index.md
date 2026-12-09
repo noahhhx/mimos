@@ -174,8 +174,8 @@ covers the page end to end.
 - **Tonight:** today's first dinner, with its description, total minutes,
   planned servings and kcal per serving, "Start cooking" and "Swap meal".
   With no dinner today it shows the latest main meal under "Today" (lunch,
-  then breakfast, then a snack); with nothing planned, "Nothing planned
-  for tonight" and "Plan tonight". "Today" is the local date
+  then breakfast, then a snack); with nothing planned, "Nothing planned"
+  and "Plan tonight". "Today" is the local date
   (`todayIso()`), never the UTC one.
 - **Still to buy · N of M:** at most five rows of the week's shopping list,
   unchecked items first. A list that was never generated shows "No list

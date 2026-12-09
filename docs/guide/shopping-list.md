@@ -14,8 +14,8 @@ the list too, by its name and amount.
 
 ## Making the list
 
-The first time, the page says there's no list for the week yet. Choose
-**Generate from this week's plan**. The items are grouped by aisle, such
+The first time, the page says there's no list yet. Choose
+**Generate**. The items are grouped by aisle, such
 as produce and pantry, so you can shop the store in one pass.
 
 The list doesn't change on its own when you change the plan. After editing
