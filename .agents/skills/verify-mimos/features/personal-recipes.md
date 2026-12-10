@@ -17,6 +17,7 @@ into tabs, and shares them by link.
 - `recipe-pictures`: upload, re-encode to JPEG at most 1600px, remove, and cancel a removal.
 - `recipe-sort-filter`: `Sort by`, tag chips, and `Clear tags`.
 - `recipe-tabs`: make a tab, set it as default, and delete it.
+- `recipe-tab-filters`: a tab's **Filters** limit its `Filter by tag` row; none chosen shows every tag.
 - `hide-recipe-tabs`: `Hide tab`, `Show hidden`, and `Hide again` on the tab bar.
 - `recipe-sharing`: share by link; a guest views it and imports it.
 - `recipe-as-ingredient`: use one recipe as another's ingredient.
@@ -62,6 +63,7 @@ Preconditions:
 - **Pictures.** `$S/harness ui recipe-pictures --run latest`.
 - **Sort and filter.** `$S/harness ui recipe-sort-filter --run latest`.
 - **Tabs.** `$S/harness ui recipe-tabs --run latest`.
+- **Tab filters.** `$S/harness ui recipe-tab-filters --run latest`.
 - **Hide tabs.** `$S/harness ui hide-recipe-tabs --run latest`.
 - **Share.** `$S/harness ui recipe-sharing --run latest`. A guest browser
   opens the link.
