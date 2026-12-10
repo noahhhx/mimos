@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Build and start the verification stack, then wait until it is usable.
+#   .agents/skills/verify-mimos/scripts/launch [--fresh] [--no-debug]
+# --fresh     wipe mimos-verify's database volume first (empty data dir).
+# --no-debug  the CI shape: no debug overlay (no JDWP, actuator extras, JSON logs).
+# Prints the run folder of `harness up`. Exit 0 only once doctor passes.
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+fresh=0 debug=(--debug)
+for arg in "$@"; do
+  case "$arg" in
+    --fresh) fresh=1 ;;
+    --no-debug) debug=() ;;
+    *) echo "unknown option $arg" >&2; exit 64 ;;
+  esac
+done
+
+"$HERE/doctor" --ports || exit $?
+((fresh)) && "$HERE/harness" reset
+# `harness up` builds images (rebuilds from the working tree) and waits on healthchecks.
+"$HERE/harness" up "${debug[@]}"
+echo "up: $(readlink -f "$HERE/../../../../.harness/runs/latest")"
+
+# Healthchecks pass before Keycloak's realm users or the seed library are usable; poll doctor.
+for _ in $(seq 1 30); do
+  if "$HERE/doctor" >/tmp/verify-mimos-doctor.$$ 2>&1; then cat /tmp/verify-mimos-doctor.$$; rm -f /tmp/verify-mimos-doctor.$$; exit 0; fi
+  sleep 5
+done
+cat /tmp/verify-mimos-doctor.$$; rm -f /tmp/verify-mimos-doctor.$$
+echo "Stack never became usable; read the up run's summary.md and \`$HERE/harness logs\`." >&2
+exit 1

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# The repo's harness, pinned to the verification compose project.
+#   .agents/skills/verify-mimos/scripts/harness <command> [args...]
+# Same commands as `devenv shell -- harness`, but every compose call targets
+# project mimos-verify (its own containers, images, and database volume), so
+# a verification run never touches the developer's `mimos` stack or data.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
+cd "$ROOT"
+export COMPOSE_PROJECT_NAME="${VERIFY_PROJECT:-mimos-verify}"
+exec devenv shell -- harness "$@"

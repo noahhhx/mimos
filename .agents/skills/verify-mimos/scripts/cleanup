@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Tear down what launch started: the mimos-verify containers, network, and
+# database volume. Never touches another compose project, the emulator's
+# .harness/android/, or any evidence under .harness/runs/.
+#   .agents/skills/verify-mimos/scripts/cleanup [--keep-data]
+# --keep-data  stop containers but keep the database volume (`harness down`).
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$HERE/../../../.." && pwd)"
+PROJECT="${VERIFY_PROJECT:-mimos-verify}"
+[[ "$PROJECT" == mimos || "$PROJECT" == mimos-release ]] && { echo "refusing to clean up $PROJECT: not ours" >&2; exit 1; }
+
+if [[ "${1:-}" == --keep-data ]]; then
+  "$HERE/harness" down
+else
+  "$HERE/harness" reset
+fi
+# Log levels a debug session changed only matter to a running API; drop the stale record.
+rm -f "$ROOT/.harness/loglevels.json"
+
+left=$(docker ps -a --filter "label=com.docker.compose.project=$PROJECT" -q | wc -l)
+((left == 0)) || { echo "FAIL  $left $PROJECT containers remain" >&2; exit 1; }
+echo "ok    $PROJECT stopped$([[ "${1:-}" == --keep-data ]] || echo ' and its volumes removed')"
+echo "Evidence kept in $ROOT/.harness/runs/ (latest: $(readlink -f "$ROOT/.harness/runs/latest"))"
