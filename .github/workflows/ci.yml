@@ -55,6 +55,25 @@ jobs:
     needs: [android]
     uses: ./.github/workflows/android-skew.yml
 
+  # The one check main's ruleset requires: a skipped job passes (android flows
+  # skip on a pull request that does not touch what they run), a failed or
+  # cancelled one fails. Requiring the jobs by name would not work, as a
+  # skipped matrix job reports under its unexpanded name.
+  passed:
+    name: CI passed
+    if: always()
+    needs: [backend, typescript, docs, dependency-graph, selfhost, android, android-skew]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          failed=$(jq -r 'to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | "\(.key): \(.value.result)"' <<<"$NEEDS")
+          if [ -n "$failed" ]; then echo "$failed"; exit 1; fi
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+
   release:
     name: Release
     # !failure() rather than the default success(), so a skipped android-flows
