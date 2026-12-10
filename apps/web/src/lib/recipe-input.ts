@@ -223,3 +223,22 @@ function optionalNumber(value: string): number | undefined {
   const parsed = Number(trimmed);
   return Number.isFinite(parsed) ? parsed : undefined;
 }
+
+const MAX_TAG_SUGGESTIONS = 8;
+
+/** Known tags matching the tag being typed (after the last comma), minus those already entered. */
+export function tagSuggestions(typed: string, known: readonly string[]): string[] {
+  const segments = typed.split(",");
+  const term = (segments.pop() ?? "").trim().toLowerCase();
+  const entered = new Set(segments.map((tag) => tag.trim().toLowerCase()));
+  const matches = known.filter((tag) => !entered.has(tag) && tag.includes(term));
+  const rank = (tag: string) => (tag.startsWith(term) ? 0 : 1);
+  return matches.toSorted((a, b) => rank(a) - rank(b) || a.localeCompare(b)).slice(0, MAX_TAG_SUGGESTIONS);
+}
+
+/** The typed tags with the one being typed replaced by `tag`, ready for the next. */
+export function withTag(typed: string, tag: string): string {
+  const segments = typed.split(",");
+  segments.pop();
+  return [...segments.map((segment) => segment.trim()), tag].join(", ") + ", ";
+}

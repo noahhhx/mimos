@@ -6,8 +6,10 @@ import type { RecipeDetail } from "@mimos/api-client";
 
 import {
   formValuesOf,
+  tagSuggestions,
   toEstimateInput,
   toRecipeInput,
+  withTag,
   unitChoices,
   type RecipeFormValues,
 } from "../src/lib/recipe-input.ts";
@@ -88,6 +90,47 @@ describe("unitChoices", () => {
   for (const { current, isRecipe, expected } of cases.unitChoiceCases) {
     it(`offers ${JSON.stringify(expected)} for ${JSON.stringify(current)}${isRecipe ? " on a recipe row" : ""}`, () => {
       assert.deepEqual(unitChoices(current, isRecipe), expected);
+    });
+  }
+});
+
+describe("tagSuggestions", () => {
+  const known = ["dinner", "lunch", "vegan", "vegetarian", "side dinner"];
+  const table: { name: string; typed: string; known?: string[]; expected: string[] }[] = [
+    {
+      name: "empty term offers every tag",
+      typed: "",
+      expected: ["dinner", "lunch", "side dinner", "vegan", "vegetarian"],
+    },
+    { name: "prefix before substring", typed: "din", expected: ["dinner", "side dinner"] },
+    { name: "case-insensitive", typed: "VEG", expected: ["vegan", "vegetarian"] },
+    { name: "uses the last segment", typed: "lunch, ve", expected: ["vegan", "vegetarian"] },
+    { name: "excludes entered tags", typed: "dinner, ", expected: ["lunch", "side dinner", "vegan", "vegetarian"] },
+    { name: "no match", typed: "zzz", expected: [] },
+    {
+      name: "caps at 8",
+      typed: "",
+      known: Array.from({ length: 12 }, (_, i) => `t${String(i).padStart(2, "0")}`),
+      expected: ["t00", "t01", "t02", "t03", "t04", "t05", "t06", "t07"],
+    },
+  ];
+  for (const { name, typed, known: list, expected } of table) {
+    it(name, () => {
+      assert.deepEqual(tagSuggestions(typed, list ?? known), expected);
+    });
+  }
+});
+
+describe("withTag", () => {
+  const table = [
+    { typed: "", tag: "dinner", expected: "dinner, " },
+    { typed: "din", tag: "dinner", expected: "dinner, " },
+    { typed: "dinner, veg", tag: "vegetarian", expected: "dinner, vegetarian, " },
+    { typed: "a,b ,c", tag: "cake", expected: "a, b, cake, " },
+  ];
+  for (const { typed, tag, expected } of table) {
+    it(`${JSON.stringify(typed)} + ${tag}`, () => {
+      assert.equal(withTag(typed, tag), expected);
     });
   }
 });
