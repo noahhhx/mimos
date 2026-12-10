@@ -326,7 +326,10 @@ public class AccountImporter {
                         household,
                         profile,
                         new RecipeCollectionDraft(
-                                present(tab.getName(), "name"), present(tab.getTags(), "tags"), picks),
+                                present(tab.getName(), "name"),
+                                present(tab.getTags(), "tags"),
+                                tab.getFilterTags() == null ? List.of() : tab.getFilterTags(),
+                                picks),
                         present(tab.getCreatedAt(), "createdAt").toInstant());
                 byte[] picture = tab.getPicture();
                 if (picture != null) {

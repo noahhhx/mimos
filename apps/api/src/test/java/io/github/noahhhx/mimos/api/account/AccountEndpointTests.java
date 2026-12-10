@@ -86,7 +86,10 @@ class AccountEndpointTests extends ApiIntegrationTestSupport {
                 "POST",
                 "/api/v1/recipe-collections",
                 objectMapper.valueToTree(Map.of(
-                        "name", "Export tab", "tags", List.of("Test"), "recipeIds", List.of(soupId, shakshukaId))));
+                        "name", "Export tab",
+                        "tags", List.of("Test"),
+                        "filterTags", List.of("Soup", "Test"),
+                        "recipeIds", List.of(soupId, shakshukaId))));
         String tabId = tab.get("id").asText();
         TestPictures.put(api, source, "/api/v1/recipe-collections/" + tabId + "/picture", jpeg);
         api.put()
@@ -166,6 +169,7 @@ class AccountEndpointTests extends ApiIntegrationTestSupport {
         assertThat(tabs).hasSize(2);
         assertThat(tabs.get(0).get("name").asText()).isEqualTo("Export tab");
         assertThat(tabs.get(0).get("tags").get(0).asText()).isEqualTo("test");
+        assertThat(tabs.get(0).get("filterTags")).extracting(JsonNode::asText).containsExactly("soup", "test");
         assertThat(tabs.get(0).get("recipeIds").get(0).asText()).isEqualTo(soupId);
         assertThat(tabs.get(0).get("librarySlugs").get(0).asText()).isEqualTo("shakshuka");
         assertThat(tabs.get(0).get("picture").asText()).isEqualTo(base64(jpeg));

@@ -168,7 +168,8 @@ public final class ExportUpgrader {
     /**
      * Version 11 (ADR-0038): the household's {@code planNotes}. Version 10
      * had none, and a document without the section has no notes, so its data
-     * comes through unchanged.
+     * comes through unchanged. A tab's optional {@code filterTags} (ADR-0036)
+     * joined this version before its release; a tab without it shows every tag.
      */
     private static ObjectNode allowPlanNotes(ObjectNode document) {
         return document;

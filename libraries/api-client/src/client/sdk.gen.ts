@@ -456,7 +456,7 @@ export const listRecipeCollections = <ThrowOnError extends boolean = false>(opti
 /**
  * Create a recipe tab
  *
- * Creates a tab for the caller's household. name is required, 1 to 60 characters after trimming, and unique in the household ignoring case (a taken name is a 409). tags (at most 12, each at most 30 characters) are trimmed and lowercased, and match recipe tags ignoring case. recipeIds picks recipes by id, from listMyRecipes or listLibraryRecipes; an id that is not one of the household's recipes or a library recipe is a 400. Either list may be empty, so a tab can be made empty and filled later. A new tab has no picture and is nobody's default.
+ * Creates a tab for the caller's household. name is required, 1 to 60 characters after trimming, and unique in the household ignoring case (a taken name is a 409). tags (at most 12, each at most 30 characters) are trimmed and lowercased, and match recipe tags ignoring case. filterTags, optional and with the same rules, are the tags the tab offers as filters; none means every tag of its recipes. recipeIds picks recipes by id, from listMyRecipes or listLibraryRecipes; an id that is not one of the household's recipes or a library recipe is a 400. Either list may be empty, so a tab can be made empty and filled later. A new tab has no picture and is nobody's default.
  *
  */
 export const createRecipeCollection = <ThrowOnError extends boolean = false>(options: Options<CreateRecipeCollectionData, ThrowOnError>): RequestResult<CreateRecipeCollectionResponses, CreateRecipeCollectionErrors, ThrowOnError> => (options.client ?? client).post<CreateRecipeCollectionResponses, CreateRecipeCollectionErrors, ThrowOnError>({
@@ -487,7 +487,7 @@ export const getRecipeCollection = <ThrowOnError extends boolean = false>(option
 /**
  * Replace a recipe tab's name, tags, and picks
  *
- * Replaces name, tags, and recipeIds with the rules of createRecipeCollection, so send all three (read the tab first with getRecipeCollection). The picture and everyone's default stay.
+ * Replaces name, tags, filterTags, and recipeIds with the rules of createRecipeCollection, so send all four (read the tab first with getRecipeCollection); an absent filterTags clears it. The picture and everyone's default stay.
  *
  */
 export const replaceRecipeCollection = <ThrowOnError extends boolean = false>(options: Options<ReplaceRecipeCollectionData, ThrowOnError>): RequestResult<ReplaceRecipeCollectionResponses, ReplaceRecipeCollectionErrors, ThrowOnError> => (options.client ?? client).put<ReplaceRecipeCollectionResponses, ReplaceRecipeCollectionErrors, ThrowOnError>({
