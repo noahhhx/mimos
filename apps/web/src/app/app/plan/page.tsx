@@ -7,7 +7,7 @@ import { addMealPlanEntry } from "@mimos/api-client";
 
 import { useAuth } from "@/components/auth-provider";
 import { PageHeader } from "@/components/page-header";
-import { DayInspector, EntryInspector, WeekHint } from "@/components/plan/inspector";
+import { DayInspector, EntryInspector, NoteInspector, WeekHint } from "@/components/plan/inspector";
 import { Ledger } from "@/components/plan/ledger";
 import { MealPicker, type PlanItem, type PlanSlot } from "@/components/plan/meal-picker";
 import { Suggestions } from "@/components/plan/suggestions";
@@ -17,7 +17,7 @@ import { WeekPanelSection } from "@/components/week-panel";
 import { apiClient } from "@/lib/api";
 import { eatsIt, parsePlanView, visibleEntries, type PlanView } from "@/lib/diners";
 import { addDays, dayLabel, mondayOf, todayIso, weekDays } from "@/lib/format";
-import { standingSelection, toggleSelection, type LedgerSelection } from "@/lib/plan-ledger";
+import { selectionKey, standingSelection, toggleSelection, type LedgerSelection } from "@/lib/plan-ledger";
 import { showsPlannedTotals } from "@/lib/planned-totals";
 
 const VIEW_KEY = "mimos.plan.view";
@@ -79,12 +79,12 @@ export default function PlanPage() {
 
   // A new selection moves focus to the inspector's title, so a keyboard or
   // screen reader user lands on what they opened (and a phone shows the sheet).
-  const selectionKey = selection === null ? null : selection.kind === "entry" ? selection.id : selection.date;
+  const openKey = selection === null ? null : selectionKey(selection);
   useEffect(() => {
-    if (selectionKey !== null) {
+    if (openKey !== null) {
       inspectorTitle.current?.focus();
     }
-  }, [selectionKey]);
+  }, [openKey]);
 
   const closeInspector = useCallback(() => {
     setSelection(null);
@@ -93,7 +93,7 @@ export default function PlanPage() {
   }, []);
 
   useEffect(() => {
-    if (selectionKey === null) {
+    if (openKey === null) {
       return;
     }
     const onKey = (event: KeyboardEvent) => {
@@ -103,7 +103,7 @@ export default function PlanPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selectionKey, closeInspector]);
+  }, [openKey, closeInspector]);
 
   if (!user) {
     return (
@@ -118,6 +118,7 @@ export default function PlanPage() {
   const shared = members.length > 1;
   const shown = shared ? visibleEntries(plan?.entries ?? [], view) : (plan?.entries ?? []);
   const days = weekDays(weekStart);
+  const notes = plan?.notes ?? [];
   const today = todayIso();
   const fuelByDay = new Map(
     fuel !== null && fuel.week === weekStart && showsPlannedTotals(shared, view)
@@ -131,9 +132,12 @@ export default function PlanPage() {
     selection,
     shown.map((entry) => entry.id),
     fuelByDay.size > 0 ? days : [],
+    notes.map((note) => note.id),
   );
   const selectedEntry = standing?.kind === "entry" ? (shown.find((entry) => entry.id === standing.id) ?? null) : null;
   const selectedDay = standing?.kind === "day" ? standing.date : null;
+  const newNoteDay = standing?.kind === "new-note" ? standing.date : null;
+  const selectedNote = standing?.kind === "note" ? (notes.find((note) => note.id === standing.id) ?? null) : null;
 
   const refresh = () => reload();
 
@@ -245,12 +249,14 @@ export default function PlanPage() {
             days={days}
             today={today}
             entries={shown}
+            notes={notes}
             members={members}
             shared={shared}
             fuelByDay={fuelByDay}
             targetsOn={targetsOn}
             selectedEntryId={selectedEntry?.id}
             selectedDay={selectedDay}
+            selectedNoteId={selectedNote?.id}
             onChoose={choose}
             onAdd={openPicker}
           />
@@ -264,6 +270,16 @@ export default function PlanPage() {
               weekStart={weekStart}
               members={members}
               ingredients={ingredients}
+              titleRef={inspectorTitle}
+              onChanged={refresh}
+              onError={setError}
+              onClose={closeInspector}
+            />
+          ) : selectedNote || newNoteDay ? (
+            <NoteInspector
+              key={selectedNote?.id ?? `new:${newNoteDay}`}
+              note={selectedNote}
+              date={newNoteDay ?? weekStart}
               titleRef={inspectorTitle}
               onChanged={refresh}
               onError={setError}

@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import type { FuelTarget, PlannedDayTotal, TrainingSession } from "@mimos/api-client";
+import type { FuelTarget, PlanNote, PlannedDayTotal, TrainingSession } from "@mimos/api-client";
 
 import {
   dayHead,
+  laneNotes,
   ledgerFuel,
   ledgerFuelLabel,
+  noteProblem,
   sessionShort,
   standingSelection,
   toggleSelection,
@@ -60,6 +62,117 @@ describe("standingSelection", () => {
     assert.equal(standingSelection({ kind: "entry", id: "gone" }, ["a"], days), null);
     assert.equal(standingSelection({ kind: "day", date: "2026-11-16" }, ["a"], days), null);
     assert.equal(standingSelection(null, ["a"], days), null);
+  });
+});
+
+describe("standingSelection and notes", () => {
+  const days = ["2026-11-09", "2026-11-10"];
+
+  it("keeps a note that is still there and a note not yet saved, and drops one that is gone", () => {
+    assert.deepEqual(standingSelection({ kind: "note", id: "n" }, [], days, ["n"]), { kind: "note", id: "n" });
+    assert.equal(standingSelection({ kind: "note", id: "n" }, [], days, ["other"]), null);
+    assert.deepEqual(standingSelection({ kind: "new-note", date: "2026-11-10" }, [], [], []), {
+      kind: "new-note",
+      date: "2026-11-10",
+    });
+  });
+
+  it("toggles a note and a new note like anything else", () => {
+    assert.equal(toggleSelection({ kind: "note", id: "n" }, { kind: "note", id: "n" }), null);
+    assert.deepEqual(toggleSelection({ kind: "note", id: "n" }, { kind: "new-note", date: "2026-11-09" }), {
+      kind: "new-note",
+      date: "2026-11-09",
+    });
+    assert.equal(
+      toggleSelection({ kind: "new-note", date: "2026-11-09" }, { kind: "new-note", date: "2026-11-09" }),
+      null,
+    );
+  });
+});
+
+describe("laneNotes", () => {
+  const week = ["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"];
+  const note = (id: string, startDate: string, endDate = startDate): PlanNote => ({
+    id,
+    startDate,
+    endDate,
+    text: id,
+    createdAt: "2026-12-01T00:00:00Z",
+  });
+  const placed = (notes: PlanNote[]) =>
+    laneNotes(notes, week).chips.map(({ note: { id }, lane, column, span }) => ({ id, lane, column, span }));
+
+  it("has one empty lane to add to when there are no notes", () => {
+    assert.deepEqual(laneNotes([], week), { chips: [], lanes: 1, addLane: [0, 0, 0, 0, 0, 0, 0] });
+  });
+
+  it("puts a one-day note over its day and a run over its days", () => {
+    assert.deepEqual(placed([note("dinner", "2026-12-10"), note("trip", "2026-12-11", "2026-12-12")]), [
+      { id: "dinner", lane: 0, column: 3, span: 1 },
+      { id: "trip", lane: 0, column: 4, span: 2 },
+    ]);
+  });
+
+  it("clips a note that starts before or ends after the week", () => {
+    const chips = laneNotes([note("holiday", "2026-12-04", "2026-12-19")], week).chips;
+    assert.deepEqual(
+      chips.map(({ column, span, startsBefore, endsAfter }) => ({ column, span, startsBefore, endsAfter })),
+      [{ column: 0, span: 7, startsBefore: true, endsAfter: true }],
+    );
+    assert.deepEqual(placed([note("tail", "2026-12-01", "2026-12-08")]), [{ id: "tail", lane: 0, column: 0, span: 2 }]);
+  });
+
+  it("leaves out notes that are not in the week, including ones touching only its edge", () => {
+    assert.deepEqual(placed([note("before", "2026-12-01", "2026-12-06"), note("after", "2026-12-14")]), []);
+    assert.deepEqual(placed([note("sunday", "2026-12-13", "2026-12-14")]), [
+      { id: "sunday", lane: 0, column: 6, span: 1 },
+    ]);
+  });
+
+  it("stacks notes that overlap and lets the others share a lane", () => {
+    assert.deepEqual(
+      placed([
+        note("holiday", "2026-12-08", "2026-12-12"),
+        note("dinner", "2026-12-10"),
+        note("monday", "2026-12-07"),
+        note("weekend", "2026-12-12", "2026-12-13"),
+      ]),
+      [
+        { id: "monday", lane: 0, column: 0, span: 1 },
+        { id: "holiday", lane: 0, column: 1, span: 5 },
+        { id: "dinner", lane: 1, column: 3, span: 1 },
+        { id: "weekend", lane: 1, column: 5, span: 2 },
+      ],
+    );
+  });
+
+  it("keeps the given order for notes that start together", () => {
+    assert.deepEqual(placed([note("a", "2026-12-09"), note("b", "2026-12-09", "2026-12-10")]), [
+      { id: "a", lane: 0, column: 2, span: 1 },
+      { id: "b", lane: 1, column: 2, span: 2 },
+    ]);
+  });
+
+  it("gives each day an add lane that is free on that day, and a row for it", () => {
+    const layout = laneNotes([note("holiday", "2026-12-08", "2026-12-09"), note("dinner", "2026-12-08")], week);
+    assert.deepEqual(layout.addLane, [0, 2, 1, 0, 0, 0, 0]);
+    assert.equal(layout.lanes, 3);
+  });
+});
+
+describe("noteProblem", () => {
+  it("accepts a note on one day, a run of days, and a year", () => {
+    assert.equal(noteProblem("Dinner out", "2026-12-10", "2026-12-10"), null);
+    assert.equal(noteProblem(" Holiday ", "2026-12-12", "2026-12-19"), null);
+    assert.equal(noteProblem("A year", "2026-01-01", "2027-01-02"), null);
+  });
+
+  it("names what is wrong", () => {
+    assert.equal(noteProblem("  ", "2026-12-10", "2026-12-10"), "Write a note.");
+    assert.match(noteProblem("x".repeat(201), "2026-12-10", "2026-12-10") ?? "", /200/);
+    assert.equal(noteProblem("Hi", "", "2026-12-10"), "Pick both dates.");
+    assert.equal(noteProblem("Hi", "2026-12-10", "2026-12-09"), "To is before From.");
+    assert.equal(noteProblem("Too long", "2026-01-01", "2027-01-03"), "A note can cover at most a year.");
   });
 });
 

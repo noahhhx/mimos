@@ -1889,6 +1889,41 @@ button.ledger-day:hover,
   }
 }
 
+/* The Notes row: a chip over the days a note covers, in as many lanes as overlapping notes need. */
+.ledger-notes-row > td {
+  padding: 3px;
+}
+
+.ledger-notes-row:has(+ .ledger-notes-row) > td {
+  border-bottom-color: transparent;
+}
+
+.ledger-note {
+  display: block;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-left: 3px solid var(--accent);
+  background: var(--hover);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.ledger-note-cell,
+.ledger-note-cell.empty {
+  min-height: 0;
+  padding: 0;
+}
+
+.ledger-note-cell.empty .ledger-add {
+  min-height: 30px;
+}
+
 @media (max-width: 639px) {
   .ledger {
     min-width: 760px;
@@ -1903,6 +1938,30 @@ button.ledger-day:hover,
     font-size: 11px;
     letter-spacing: 0.04em;
   }
+}
+
+/* A note's form in the inspector. */
+.note-form {
+  min-width: 0;
+  justify-items: stretch;
+}
+
+.note-form input {
+  min-width: 0;
+}
+
+.note-form label {
+  margin: 0;
+}
+
+.note-dates {
+  display: grid;
+  gap: 8px;
+}
+
+.note-actions {
+  display: flex;
+  gap: 8px;
 }
 
 /* The rail: the inspector, then the week's plugins. */
