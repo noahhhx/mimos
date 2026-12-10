@@ -1,0 +1,64 @@
+# Meal plan
+
+The Plan page is a week ledger: a table of days by meal slots. A user fills
+a slot with a recipe or a single food (searched, or scanned by barcode),
+sets amounts in the inspector, and sees each day's planned calories against
+its target. Households share a week. The Country of the Week plugin
+suggests a cuisine for the week.
+
+## Sub-features
+
+- `plan-recipe`: `Add <Slot> for <day>` opens the dialog `Pick a meal`, and a pick fills the cell.
+- `plan-food`: plan a catalog food (banana) or a barcode product without a recipe.
+- `plan-totals`: each day's `Planned for <day>: <kcal> of <target> kcal` updates live.
+- `plan-week-nav`: `Week of <date>`, with previous and next weeks.
+- `plan-shared-week`: household members see and plan the same week (the `Whose meals` tabs).
+- `plan-country-week`: opt in on Plugins, spin the wheel, choose or change a country.
+- `plan-fuel`: training-day targets from the fuel profile and intervals.icu.
+
+## How to get to it (user POV)
+
+- From the app nav, click the link `Plan` (`/app/plan`).
+- From the Kitchen home's week rail.
+- From `/app/plugins`, turn on Country of the Week. The plan then shows
+  the group `Plugins for this week`.
+
+## Driving it with the harness
+
+Preconditions:
+
+- Baseline from the [index](./README.md). Use a registered account for an
+  empty week (the scenarios do this). The open-food-facts fake is up
+  (doctor checks it).
+
+- **Plan foods.** `$S/harness ui plan-food`. In a fresh account's week it
+  plans a banana as Monday's snack through `Pick a meal`, scans Marmite by
+  the typed barcode `50184453`, sees the totals change, generates the
+  shopping list with the banana, and logs the snack. Expect `Banana,
+  2 pieces` on `/app/log`.
+- **Second view.** In the same scenario, `apiAs(page)("GET",
+  "/api/v1/plans/<monday>")` returns an entry with `food.catalogSlug ===
+  "banana"` and no `recipeId`. From outside, run `$S/harness sql "select
+  count(*) from meal_plan_entry where created_at > now() - interval '10
+  minutes'" --run latest`.
+- **Totals.** `$S/harness ui planned-totals --run latest`.
+- **Shared week.** `$S/harness ui shared-week --run latest` and
+  `$S/harness ui household --run latest`.
+- **Country of the Week.** `$S/harness ui plugin-opt-in --run latest`, then
+  `$S/harness ui country-wheel --run latest`.
+- **Fuel.** `$S/harness ui fuel-profile`, `fuel-targets`, and
+  `intervals-icu`, each with `--run latest`.
+- **Kitchen rail.** `$S/harness ui kitchen-home --run latest`. It plans
+  the week's earlier evenings and restores them.
+
+## Gotchas
+
+- Days count from Monday in the browser's local time zone
+  (`browserWeek()`). A run near midnight or on a Sunday crosses weeks, so
+  compute dates the way the fixture does.
+- Use the `planLedger(page)` helper in `fixtures.ts` instead of new selectors.
+  Cells show names only; amounts live in the inspector
+  (`complementary "Details"`).
+- The seed has one cuisine, Italy, so country-dependent journeys choose
+  `IT`. A random spin may land elsewhere and find no suggestions.
+- `plan-food` resets the Open Food Facts fake at its start.

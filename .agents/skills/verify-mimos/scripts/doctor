@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Read-only: is the verification stack worth driving?
+#   .agents/skills/verify-mimos/scripts/doctor          # full check
+#   .agents/skills/verify-mimos/scripts/doctor --ports  # only: are the ports free or ours?
+# Exit 0 = drive it. Exit 1 = a line starting FAIL names what is wrong.
+# Exit 2 = another stack holds the ports: do not drive, do not stop it.
+# Writes nothing: no run folder, no data.
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
+PROJECT="${VERIFY_PROJECT:-mimos-verify}"
+WEB=http://localhost:3000 API=http://localhost:8080 KC=http://localhost:8081
+fail=0
+ok() { printf 'ok    %s\n' "$*"; }
+bad() { printf 'FAIL  %s\n' "$*"; fail=1; }
+
+command -v jq >/dev/null || { echo "FAIL  jq not on PATH; run inside devenv shell"; exit 1; }
+docker info >/dev/null 2>&1 || { echo "FAIL  no Docker daemon"; exit 1; }
+
+# 1. Who owns the stack's ports? Another compose project (the developer's
+# `mimos`, `mimos-release`, another worktree) means stop here.
+foreign=0
+for port in 3000 8080 8081 5432 8090 8091; do
+  owner=$(docker ps --filter "publish=$port" --format '{{.Label "com.docker.compose.project"}}' | head -1)
+  if [[ -z "$owner" ]]; then
+    if ss -ltnH "sport = :$port" | grep -q .; then
+      printf 'STOP  port %s is held by a non-Docker process\n' "$port"; foreign=1
+    fi
+  elif [[ "$owner" != "$PROJECT" ]]; then
+    printf 'STOP  port %s belongs to compose project "%s", not %s\n' "$port" "$owner" "$PROJECT"; foreign=1
+  fi
+done
+if ((foreign)); then
+  echo "Another stack is running. Do not drive or stop it; ask the user, or wait for it to go."
+  exit 2
+fi
+[[ "${1:-}" == "--ports" ]] && { echo "ok    ports free or owned by $PROJECT"; exit 0; }
+
+# 2. Our containers: from this checkout, all running and healthy.
+mapfile -t rows < <(docker ps -a --filter "label=com.docker.compose.project=$PROJECT" \
+  --format '{{.Label "com.docker.compose.service"}}|{{.State}}|{{.Status}}|{{.Label "com.docker.compose.project.working_dir"}}')
+if ((${#rows[@]} == 0)); then
+  echo "FAIL  no $PROJECT containers; launch with .agents/skills/verify-mimos/scripts/launch"; exit 1
+fi
+for row in "${rows[@]}"; do
+  IFS='|' read -r svc state status wd <<<"$row"
+  [[ "$wd" == "$ROOT/deploy/docker" ]] || bad "$svc was started from $wd, not this checkout"
+  if [[ "$state" != running ]]; then bad "$svc is $state ($status)"
+  elif [[ "$status" == *unhealthy* || "$status" == *starting* ]]; then bad "$svc: $status"
+  else ok "$svc: $status"; fi
+done
+for svc in postgres keycloak api web country-week intervals-icu-fake open-food-facts-fake; do
+  printf '%s\n' "${rows[@]}" | grep -q "^$svc|" || bad "service $svc missing"
+done
+
+# 3. Usable, not just up: migrations ran, the realm and its users exist,
+# the seed library loaded, and the web app serves.
+health=$(curl -fsS "$API/actuator/health" 2>/dev/null | jq -r .status 2>/dev/null)
+[[ "$health" == UP ]] && ok "api health UP" || bad "api health: ${health:-no answer}"
+curl -fsS "$KC/realms/mimos/.well-known/openid-configuration" >/dev/null 2>&1 \
+  && ok "keycloak realm mimos" || bad "keycloak realm mimos not served"
+token=$(curl -fsS "$KC/realms/mimos/protocol/openid-connect/token" -d grant_type=password \
+  -d client_id=mimos-web -d username=test -d password=mimos-test 2>/dev/null | jq -r '.access_token // empty')
+[[ -n "$token" ]] && ok "user test can sign in" || bad "user test cannot get a token (realm import unfinished?)"
+if [[ -n "$token" ]]; then
+  me=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" "$API/api/v1/me")
+  [[ "$me" == 200 ]] && ok "GET /api/v1/me 200" || bad "GET /api/v1/me $me"
+fi
+library=$(curl -fsS "$API/api/v1/public/recipes" 2>/dev/null | jq 'if type=="array" then length else (.items // .content // [] | length) end' 2>/dev/null)
+[[ "${library:-0}" -gt 0 ]] && ok "seed library: $library recipes" || bad "seed library empty or unreadable"
+web=$(curl -s -o /dev/null -w '%{http_code}' "$WEB/recipes")
+[[ "$web" == 200 ]] && ok "web /recipes 200" || bad "web /recipes $web"
+
+# 4. Built from what is checked out now? (`harness status` names a stale image's changed file.)
+status=$("$ROOT/.agents/skills/verify-mimos/scripts/harness" status 2>&1)
+if grep -q stale <<<"$status"; then
+  bad "an image is stale; relaunch (launch rebuilds):"; grep stale <<<"$status" | sed 's/^/      /'
+else ok "images fresh for $(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" diff --quiet || echo ' + working tree')"; fi
+
+((fail)) && { echo "Not ready. Fix the FAIL lines before driving."; exit 1; }
+echo "Ready: drive it."

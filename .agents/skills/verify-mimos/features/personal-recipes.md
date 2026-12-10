@@ -1,0 +1,77 @@
+# Personal recipes
+
+A signed-in user writes their own recipes, with title, description,
+servings, times, tags, measured or unmeasured ingredients, steps, and
+pictures. Nutrition is typed in or calculated from linked ingredients. The
+user then edits, scales, rates, sorts, and filters recipes, groups them
+into tabs, and shares them by link.
+
+## Sub-features
+
+- `recipe-create`: the `New recipe` form saves and lands on `/app/recipes/<uuid>`.
+- `recipe-form-errors`: per-row errors, browser-blocked input, and Enter submits.
+- `recipe-edit`: edit or cancel, with repeated tags, partial nutrition, and unmeasured lines.
+- `recipe-nutrition`: lines link to catalog ingredients, and totals update as you type.
+- `recipe-scale`: the servings stepper (`Fewer servings`, `More servings`, `Reset`) scales amounts.
+- `recipe-rating`: rate, keep the rating across a reload, and clear it.
+- `recipe-pictures`: upload, re-encode to JPEG at most 1600px, remove, and cancel a removal.
+- `recipe-sort-filter`: `Sort by`, tag chips, and `Clear tags`.
+- `recipe-tabs`: make a tab, set it as default, and delete it.
+- `recipe-sharing`: share by link; a guest views it and imports it.
+- `recipe-as-ingredient`: use one recipe as another's ingredient.
+
+## How to get to it (user POV)
+
+- From the app nav (`navigation "App"`), click the link `Recipes`, then the
+  link `+ New recipe`.
+- Open a recipe from the `Recipes` list to view, edit, scale, rate, or
+  share it.
+- Open a share link at `/shared/<token>` (signed out) or
+  `/app/shared/<token>` (signed in).
+
+## Driving it with the harness
+
+Preconditions:
+
+- Baseline from the [index](./README.md). Use user `test`, or a registered
+  account for the tab, sort, and sharing scenarios.
+
+- **Create (the full user path).** `$S/harness ui create-recipe`. It
+  clicks `Recipes`, then `+ New recipe`, fills `Title`, `Description`,
+  `Servings`, `Prep minutes`, `Cook minutes`, `Tags (comma-separated)`,
+  `Ingredient 1 amount`, `Ingredient 1 unit`, `Ingredient 1 name`, and
+  `Step 1`, then clicks `Create recipe`. The level-1 heading is the title
+  `Harness soup <ISO time>`, and the URL matches
+  `/app/recipes/<uuid>`. `main` has no alert.
+- **Created recipe, second view.** `$S/harness sql "select r.title,
+  r.servings, r.prep_minutes, r.cook_minutes, (select count(*) from
+  recipe_ingredient i where i.recipe_id = r.id) as ingredients from recipe r
+  where r.title like 'Harness soup %' order by r.created_at desc limit 1"
+  --run latest`. Expect 1 row with servings 2, prep 10, cook 20, and
+  ingredients 1.
+- **Form errors.** `$S/harness ui recipe-form-errors --run latest`.
+- **Edit.** `$S/harness ui edit-recipe --run latest`.
+- **Nutrition.** `$S/harness ui calculated-nutrition --run latest` and
+  `$S/harness ui counted-ingredients --run latest`.
+- **Scale.** `$S/harness ui scale-recipe --run latest`. Its screenshot is
+  `browser/scale-recipe/…/scaled.png`, which shows `2.5 Eggs` and `500 g
+  All-purpose flour`.
+- **Rate.** `$S/harness ui recipe-rating --run latest`.
+- **Pictures.** `$S/harness ui recipe-pictures --run latest`.
+- **Sort and filter.** `$S/harness ui recipe-sort-filter --run latest`.
+- **Tabs.** `$S/harness ui recipe-tabs --run latest`.
+- **Share.** `$S/harness ui recipe-sharing --run latest`. A guest browser
+  opens the link.
+- **Recipe as ingredient.** `$S/harness ui recipe-as-ingredient --run latest`.
+
+## Gotchas
+
+- Titles carry timestamps, so reruns pile recipes up in `test`'s list. Use
+  `$S/launch --fresh` for a clean list, or a registered account.
+- `create-recipe` is the regression test for the recipe 415
+  (`docs/harness/step-7-recipe-415.md`). If it fails, read the HAR's
+  `Content-Type` first.
+- `recipe-pictures` asserts page-level scroll at phone width. A failure
+  there is real layout, not flakiness.
+- `harness api POST /api/v1/recipes` is fine for preconditions (as in
+  `scale-recipe`), but it does not prove `recipe-create`.
