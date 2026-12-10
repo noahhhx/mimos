@@ -94,6 +94,7 @@ export type CoverDraft =
 export type TabDraft = {
   name: string;
   tags: string[];
+  filterTags: string[];
   recipeIds: string[];
   cover: CoverDraft;
   openByDefault: boolean;
@@ -103,6 +104,7 @@ export function tabDraftOf(collection?: RecipeCollection): TabDraft {
   return {
     name: collection?.name ?? "",
     tags: collection?.tags ?? [],
+    filterTags: collection?.filterTags ?? [],
     recipeIds: collection?.recipeIds ?? [],
     cover: collection?.pictureId ? { kind: "saved", pictureId: collection.pictureId } : { kind: "none" },
     openByDefault: collection?.isDefault ?? false,
@@ -118,6 +120,25 @@ export function toggleTag(draft: TabDraft, tag: string): TabDraft {
   return draft.tags.includes(tag)
     ? { ...draft, tags: draft.tags.filter((t) => t !== tag) }
     : { ...draft, tags: [...draft.tags, tag] };
+}
+
+export function toggleFilterTag(draft: TabDraft, tag: string): TabDraft {
+  return draft.filterTags.includes(tag)
+    ? { ...draft, filterTags: draft.filterTags.filter((t) => t !== tag) }
+    : { ...draft, filterTags: [...draft.filterTags, tag] };
+}
+
+/**
+ * The tags a tab offers as filters: those of its recipes, narrowed to the
+ * tab's chosen filter tags when it has any. A chosen tag no recipe has is
+ * left out, since it would match nothing.
+ */
+export function filterTagsFor(recipeTags: readonly string[], chosen: readonly string[] | undefined): string[] {
+  if (!chosen || chosen.length === 0) {
+    return [...recipeTags];
+  }
+  const wanted = new Set(chosen);
+  return recipeTags.filter((tag) => wanted.has(tag.toLowerCase()));
 }
 
 export function togglePick(draft: TabDraft, recipeId: string): TabDraft {
@@ -159,7 +180,12 @@ export function toCollectionInput(draft: TabDraft): { input: RecipeCollectionInp
   if (long) {
     errors.push(`"${long}" is longer than ${MAX_TAG} characters.`);
   }
-  return errors.length > 0 ? { errors } : { input: { name, tags: draft.tags, recipeIds: draft.recipeIds } };
+  if (draft.filterTags.length > MAX_TAGS) {
+    errors.push(`A tab can have at most ${MAX_TAGS} filters.`);
+  }
+  return errors.length > 0
+    ? { errors }
+    : { input: { name, tags: draft.tags, filterTags: draft.filterTags, recipeIds: draft.recipeIds } };
 }
 
 export type TabApi = {
