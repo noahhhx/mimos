@@ -28,7 +28,7 @@ directory. Below, `S=.agents/skills/verify-mimos/scripts`, run from the repo roo
 | `$S/doctor [--ports]` | Read-only readiness check. Exit 0 ready, 1 not ready (`FAIL` lines), 2 someone else's stack. |
 | `$S/harness <cmd> …` | `devenv shell -- harness <cmd>` with `COMPOSE_PROJECT_NAME=mimos-verify`. Use it for **every** harness command in a verification. |
 | `$S/cleanup [--keep-data]` | `harness reset` (or `down`) for mimos-verify only; evidence stays. |
-| `$S/pr-media <pr> <file>...` | Uploads screenshots or videos to the `pr-media` branch and prints Markdown for the PR description. |
+| `$S/pr-media <pr> <file>...` | Uploads screenshots or videos to the `pr-media` branch and prints Markdown for the PR description. A weekly workflow deletes them 90 days after the PR closes. |
 
 ## Launch
 

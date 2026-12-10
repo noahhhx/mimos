@@ -1,0 +1,60 @@
+name: PR media
+
+# Prunes the pr-media branch, which holds the screenshots and videos shown in
+# pull request descriptions (.agents/skills/verify-mimos/scripts/pr-media):
+# media of a pull request closed or merged over 90 days ago is deleted, and
+# the branch is rewritten so its history drops it too
+# (tools/harness/src/pr-media-prune.ts). Those descriptions' images then break.
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List what would be pruned, and prune nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: pr-media
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    name: Prune media of closed pull requests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Check out pr-media
+        id: media
+        run: |
+          if ! git ls-remote --exit-code --heads origin pr-media >/dev/null; then
+            echo "No pr-media branch yet."
+            exit 0
+          fi
+          git fetch --depth 1 origin pr-media
+          git worktree add --detach "$RUNNER_TEMP/media" FETCH_HEAD
+          echo "dir=$RUNNER_TEMP/media" >>"$GITHUB_OUTPUT"
+
+      - name: Prune
+        if: steps.media.outputs.dir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          DIR: ${{ steps.media.outputs.dir }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: node tools/harness/src/pr-media-prune.ts --dir "$DIR" $DRY_RUN

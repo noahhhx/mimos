@@ -6,7 +6,8 @@
 # `pr-media` branch (an orphan branch holding only media, created on first
 # use) at pr-<number>/<file name>, through the GitHub API; the local
 # checkout is untouched. Re-uploading a name replaces it. Images render
-# inline; GitHub shows a video as a link.
+# inline; GitHub shows a video as a link. .github/workflows/pr-media.yml
+# deletes a pull request's media 90 days after it is closed or merged.
 set -euo pipefail
 (($# >= 2)) || { echo "usage: $0 <pr-number> <file>..." >&2; exit 64; }
 pr="$1"; shift
