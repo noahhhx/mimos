@@ -6,6 +6,7 @@ import type { RecipeCollection, RecipeCollectionInput } from "@mimos/api-client"
 import {
   landingTab,
   normalizeTag,
+  parseHiddenTabs,
   pickedFirst,
   saveTab,
   tabDraftOf,
@@ -13,6 +14,7 @@ import {
   tabParam,
   tagChoices,
   toCollectionInput,
+  toggleHiddenTab,
   toggleTag,
   togglePick,
   type TabApi,
@@ -214,5 +216,48 @@ describe("saveTab", () => {
     const done = await saveTab(api, { draft: tabDraftOf() });
     assert.deepEqual(calls, []);
     assert.equal(done.error, "Give the tab a name.");
+  });
+});
+
+describe("hidden tabs", () => {
+  it("reads the stored array of tab params", () => {
+    assert.deepEqual(parseHiddenTabs('["library","c1"]'), new Set(["library", "c1"]));
+  });
+
+  it("ignores missing, broken, or oddly shaped storage without throwing", () => {
+    assert.deepEqual(parseHiddenTabs(null), new Set());
+    assert.deepEqual(parseHiddenTabs("{nope"), new Set());
+    assert.deepEqual(parseHiddenTabs('{"a":1}'), new Set());
+    assert.deepEqual(parseHiddenTabs('["mine",3,null,{"x":1},"library"]'), new Set(["mine", "library"]));
+  });
+
+  it("hides a tab, then shows it again, without changing the original set", () => {
+    const none = new Set<string>();
+    const hid = toggleHiddenTab(none, { kind: "library" });
+    assert.deepEqual(hid, new Set(["library"]));
+    assert.deepEqual(none, new Set());
+    assert.deepEqual(toggleHiddenTab(hid, { kind: "library" }), new Set());
+    assert.deepEqual(toggleHiddenTab(none, { kind: "collection", id: "c1" }), new Set(["c1"]));
+  });
+
+  it("never hides the gallery", () => {
+    assert.deepEqual(toggleHiddenTab(new Set(), { kind: "gallery" }), new Set());
+  });
+
+  it("lands on the library instead of a hidden My recipes", () => {
+    assert.deepEqual(landingTab([], new Set(["mine"])), { kind: "library" });
+    assert.deepEqual(tabFromParam(null, [], new Set(["mine"])), { kind: "library" });
+    assert.deepEqual(tabFromParam("gone", [], new Set(["mine"])), { kind: "library" });
+  });
+
+  it("lands on My recipes when the library is hidden too", () => {
+    assert.deepEqual(landingTab([], new Set(["mine", "library"])), { kind: "mine" });
+  });
+
+  it("keeps the default tab and gallery rules, and opens a hidden tab asked for by name", () => {
+    const hidden = new Set(["mine"]);
+    assert.deepEqual(landingTab([tab("a", true)], hidden), { kind: "collection", id: "a" });
+    assert.deepEqual(landingTab([tab("a")], hidden), { kind: "gallery" });
+    assert.deepEqual(tabFromParam("mine", [], hidden), { kind: "mine" });
   });
 });

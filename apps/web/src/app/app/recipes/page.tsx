@@ -29,7 +29,7 @@ import {
   recipeTags,
   type RecipeSort,
 } from "@/lib/recipe-order";
-import { sameTab, tabFromParam, tabParam, type RecipeTab } from "@/lib/recipe-tabs";
+import { parseHiddenTabs, sameTab, tabFromParam, tabParam, toggleHiddenTab, type RecipeTab } from "@/lib/recipe-tabs";
 
 /**
  * The recipe book: your own recipes and the curated library side by side,
@@ -47,6 +47,7 @@ export default function RecipesPage() {
 
 function RecipeBook() {
   const SORT_KEY = "mimos.recipes.sort";
+  const HIDDEN_KEY = "mimos.recipes.hidden";
 
   const { user } = useAuth();
   const router = useRouter();
@@ -58,9 +59,12 @@ function RecipeBook() {
   const [members, setMembers] = useState<{ key: string; recipes: RecipeSummary[] } | null>(null);
   const [sort, setSort] = useState<RecipeSort>(DEFAULT_RECIPE_SORT);
   const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set());
+  const [hidden, setHidden] = useState<Set<string> | null>(null);
+  const [revealed, setRevealed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const tab: RecipeTab | null = collections === null ? null : tabFromParam(param, collections);
+  const tab: RecipeTab | null =
+    collections === null || hidden === null ? null : tabFromParam(param, collections, hidden);
   const openId = tab?.kind === "collection" ? tab.id : undefined;
   const membersKey = openId === undefined ? undefined : `${openId}\n${query}`;
 
@@ -71,6 +75,24 @@ function RecipeBook() {
       // Storage can be unavailable; the default stands.
     }
   }, []);
+
+  useEffect(() => {
+    try {
+      setHidden(parseHiddenTabs(window.localStorage.getItem(HIDDEN_KEY)));
+    } catch {
+      setHidden(new Set());
+    }
+  }, []);
+
+  const toggleHidden = (target: RecipeTab) => {
+    const next = toggleHiddenTab(hidden ?? new Set(), target);
+    setHidden(next);
+    try {
+      window.localStorage.setItem(HIDDEN_KEY, JSON.stringify([...next]));
+    } catch {
+      // Not remembered, but the choice still applies.
+    }
+  };
 
   const chooseSort = (next: RecipeSort) => {
     setSort(next);
@@ -209,15 +231,22 @@ function RecipeBook() {
     });
   };
 
+  const existing = new Set(["mine", "library", ...(collections ?? []).map((collection) => collection.id)]);
+  const hiddenCount = [...(hidden ?? [])].filter((each) => existing.has(each)).length;
+
   const tabButton = (target: RecipeTab, label: string) => {
     const active = tab !== null && sameTab(tab, target);
+    const isHidden = hidden?.has(tabParam(target)) ?? false;
+    if (isHidden && !active && !revealed) {
+      return null;
+    }
     return (
       <button
         key={tabParam(target)}
         type="button"
         role="tab"
         aria-selected={active}
-        className={active ? "active" : undefined}
+        className={[active ? "active" : "", isHidden ? "hidden-tab" : ""].filter(Boolean).join(" ") || undefined}
         onClick={() => open(target)}
       >
         {label}
@@ -259,6 +288,11 @@ function RecipeBook() {
         {tabButton({ kind: "mine" }, `My recipes (${mine?.length ?? "…"})`)}
         {tabButton({ kind: "library" }, `Library (${library?.length ?? "…"})`)}
         {collections?.map((collection) => tabButton({ kind: "collection", id: collection.id }, collection.name))}
+        {hiddenCount > 0 && (
+          <button type="button" onClick={() => setRevealed((on) => !on)}>
+            {revealed ? "Hide again" : `Show hidden (${hiddenCount})`}
+          </button>
+        )}
       </div>
 
       {error && (
@@ -273,21 +307,31 @@ function RecipeBook() {
         <TabGallery collections={collections ?? []} />
       ) : (
         <>
-          {opened && (
-            <p className="button-row">
-              <Link href={`/app/recipes/tabs/${opened.id}`} className="button secondary small">
-                Edit tab
-              </Link>
-              <button
-                type="button"
-                className={opened.isDefault ? "button small" : "button secondary small"}
-                aria-pressed={opened.isDefault}
-                onClick={() => void toggleDefault(opened)}
-              >
-                Open by default
-              </button>
-            </p>
-          )}
+          <p className="button-row">
+            {opened && (
+              <>
+                <Link href={`/app/recipes/tabs/${opened.id}`} className="button secondary small">
+                  Edit tab
+                </Link>
+                <button
+                  type="button"
+                  className={opened.isDefault ? "button small" : "button secondary small"}
+                  aria-pressed={opened.isDefault}
+                  onClick={() => void toggleDefault(opened)}
+                >
+                  Open by default
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              className={hidden?.has(tabParam(tab)) ? "button small" : "button secondary small"}
+              aria-pressed={hidden?.has(tabParam(tab)) ?? false}
+              onClick={() => toggleHidden(tab)}
+            >
+              Hide tab
+            </button>
+          </p>
 
           <div className="recipe-filters">
             <input

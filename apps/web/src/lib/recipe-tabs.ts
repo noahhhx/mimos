@@ -10,12 +10,43 @@ export type RecipeTab =
 
 type Listed = Pick<RecipeCollection, "id" | "isDefault">;
 
-export function landingTab(collections: readonly Listed[]): RecipeTab {
+const NONE: ReadonlySet<string> = new Set();
+
+export function landingTab(collections: readonly Listed[], hidden: ReadonlySet<string> = NONE): RecipeTab {
   const preferred = collections.find((collection) => collection.isDefault);
   if (preferred) {
     return { kind: "collection", id: preferred.id };
   }
-  return collections.length > 0 ? { kind: "gallery" } : { kind: "mine" };
+  if (collections.length > 0) {
+    return { kind: "gallery" };
+  }
+  return hidden.has("mine") && !hidden.has("library") ? { kind: "library" } : { kind: "mine" };
+}
+
+/** The tabs a person hid on this device, as stored: a JSON array of tab params. */
+export function parseHiddenTabs(raw: string | null): Set<string> {
+  if (raw === null) {
+    return new Set();
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return new Set(Array.isArray(parsed) ? parsed.filter((each): each is string => typeof each === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+/** Hides the tab, or shows it again when it was hidden. The gallery cannot be hidden. */
+export function toggleHiddenTab(hidden: ReadonlySet<string>, tab: RecipeTab): Set<string> {
+  const next = new Set(hidden);
+  const param = tabParam(tab);
+  if (tab.kind === "gallery") {
+    return next;
+  }
+  if (!next.delete(param)) {
+    next.add(param);
+  }
+  return next;
 }
 
 export function tabParam(tab: RecipeTab): string {
@@ -30,7 +61,11 @@ export function tabParam(tab: RecipeTab): string {
   }
 }
 
-export function tabFromParam(param: string | null, collections: readonly Listed[]): RecipeTab {
+export function tabFromParam(
+  param: string | null,
+  collections: readonly Listed[],
+  hidden: ReadonlySet<string> = NONE,
+): RecipeTab {
   if (param === "mine" || param === "library") {
     return { kind: param };
   }
@@ -40,7 +75,7 @@ export function tabFromParam(param: string | null, collections: readonly Listed[
   if (param && collections.some((collection) => collection.id === param)) {
     return { kind: "collection", id: param };
   }
-  return landingTab(collections);
+  return landingTab(collections, hidden);
 }
 
 export function sameTab(a: RecipeTab, b: RecipeTab): boolean {

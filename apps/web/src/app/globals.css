@@ -848,6 +848,10 @@ main.wrap {
   color: var(--fg);
 }
 
+.tabs button.hidden-tab {
+  opacity: 0.55;
+}
+
 .app-nav a.active,
 .tabs button.active {
   color: var(--fg);
