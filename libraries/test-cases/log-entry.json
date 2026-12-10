@@ -4,11 +4,16 @@
     "dahl": { "id": "r-dahl", "title": "Red Lentil Dahl", "nutrition": { "calories": 450, "proteinG": 20, "carbsG": 61, "fatG": 12 } },
     "bread": { "id": "r-bread", "title": "Banana bread", "nutrition": { "calories": 450, "proteinG": 20, "carbsG": 61, "fatG": 12 } },
     "unknown": { "id": "r-unknown", "title": "Mystery stew", "nutrition": {} },
+    "egg-pasta": { "id": "r-egg-pasta", "title": "Fresh egg pasta", "nutrition": { "calories": 450, "proteinG": 20, "carbsG": 61, "fatG": 12 } },
+    "chicken": { "id": "r-chicken", "title": "Salt and pepper chicken", "nutrition": { "calories": 450, "proteinG": 20, "carbsG": 61, "fatG": 12 } },
+    "pesto": { "id": "r-pesto", "title": "Pesto", "nutrition": { "calories": 450, "proteinG": 20, "carbsG": 61, "fatG": 12 } },
     "calories-only": { "id": "r-calories", "title": "Soup", "nutrition": { "calories": 333.33 } }
   },
   "ingredients": {
     "sugar": { "slug": "sugar", "name": "Sugar", "isShared": true, "basis": "PER_100_G", "nutrition": { "calories": 400, "proteinG": 0, "carbsG": 100, "fatG": 0 } },
     "own-sugar": { "slug": "own-sugar", "name": "Sugar", "isShared": false, "basis": "PER_100_G", "nutrition": { "calories": 400, "proteinG": 0, "carbsG": 100, "fatG": 0 } },
+    "egg": { "slug": "egg", "name": "Egg", "isShared": true, "basis": "PER_PIECE", "nutrition": { "calories": 72, "proteinG": 6, "carbsG": 0.4, "fatG": 5 } },
+    "shared-pesto": { "slug": "shared-pesto", "name": "Pesto", "isShared": true, "basis": "PER_100_G", "nutrition": { "calories": 450, "proteinG": 5, "carbsG": 5, "fatG": 40 } },
     "olive-oil": { "slug": "olive-oil", "name": "Olive oil", "isShared": true, "basis": "PER_100_ML", "nutrition": { "calories": 900, "proteinG": 0, "carbsG": 0, "fatG": 100 } },
     "banana": { "slug": "banana", "name": "Banana", "isShared": true, "basis": "PER_PIECE", "nutrition": { "calories": 105, "proteinG": 1.3, "carbsG": 27, "fatG": 0.4 } },
     "partial": { "slug": "partial", "name": "Sugar", "isShared": true, "basis": "PER_100_G", "nutrition": { "calories": 400, "carbsG": 100 } },
@@ -143,6 +148,20 @@
       "recipes": ["bread", "dahl"],
       "ingredients": ["sugar", "banana"],
       "expected": ["ingredient:banana", "recipe:r-bread"]
+    },
+    {
+      "about": "a recipe that only has the word in an ingredient or tag is not offered, and a name that starts with it comes before one that has it later",
+      "query": "egg",
+      "recipes": ["chicken", "egg-pasta"],
+      "ingredients": ["egg"],
+      "expected": ["ingredient:egg", "recipe:r-egg-pasta"]
+    },
+    {
+      "about": "on a tie the recipe comes first, so the user's recipe is offered before the shared ingredient",
+      "query": "pesto",
+      "recipes": ["pesto"],
+      "ingredients": ["shared-pesto"],
+      "expected": ["recipe:r-pesto", "ingredient:shared-pesto"]
     },
     { "about": "offers nothing before anything is typed", "query": "", "recipes": ["dahl"], "ingredients": ["sugar"], "expected": [] },
     { "about": "offers nothing for blank text", "query": "  ", "recipes": ["dahl"], "ingredients": ["sugar"], "expected": [] }
