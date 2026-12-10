@@ -158,6 +158,17 @@ nutrition. Library recipes work the same way.
 Your recipes can be planned, shopped for, and logged like library
 recipes.
 
+### Your ingredients
+
+Open **Ingredients** to see the ingredients you added, beyond the shared
+ones. Choose **Add ingredient**, then give its name, what its nutrition is
+for (100 g, 100 ml, or one piece), and the four values from its label. Use
+**Edit** to change one and **Delete** to remove it. Recipe lines that use a
+deleted ingredient stay, but stop counting toward nutrition. Your household
+shares these ingredients.
+
+You can also add one from a recipe's ingredient search.
+
 ### Using one of your recipes as an ingredient
 
 A recipe can use another of yours, like a sandwich made with your
