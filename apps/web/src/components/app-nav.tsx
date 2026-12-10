@@ -10,6 +10,7 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/app", label: "Kitchen" },
   { href: "/app/recipes", label: "Recipes" },
+  { href: "/app/ingredients", label: "Ingredients" },
   { href: "/app/plan", label: "Plan" },
   { href: "/app/shopping-list", label: "Shopping" },
   { href: "/app/log", label: "Log" },

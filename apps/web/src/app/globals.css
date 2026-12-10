@@ -2330,6 +2330,35 @@ button.ledger-day:hover,
   font-size: 13px;
 }
 
+/* ---------- Ingredients (app/app/ingredients/page.tsx) ---------- */
+
+.ingredient-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+/* One row per ingredient: its name, its values, and Edit and Delete. */
+.ingredient-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ingredient-list li > .muted {
+  flex: 1 1 240px;
+  font-size: 13px;
+}
+
+.ingredient-list .actions {
+  display: flex;
+  gap: 8px;
+}
+
 /* ---------- Household (app/app/household, app/app/join) ---------- */
 
 .household-section {

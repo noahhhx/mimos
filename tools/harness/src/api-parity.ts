@@ -14,6 +14,8 @@ export const WEB_ONLY_BY_DESIGN: Readonly<Record<string, string>> = {
   addPlanNote: "the app does not show plan notes yet (ADR-0038)",
   updatePlanNote: "the app does not show plan notes yet (ADR-0038)",
   deletePlanNote: "the app does not show plan notes yet (ADR-0038)",
+  replaceIngredient: "the app only adds ingredients, from a recipe; it has no Ingredients page yet (ADR-0016)",
+  deleteIngredient: "the app only adds ingredients, from a recipe; it has no Ingredients page yet (ADR-0016)",
 };
 
 const HTTP_METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"];
