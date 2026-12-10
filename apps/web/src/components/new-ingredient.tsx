@@ -1,6 +1,12 @@
 import { useState } from "react";
 
-import { createIngredient, type CatalogIngredient, type Nutrition, type NutritionBasis } from "@mimos/api-client";
+import {
+  createIngredient,
+  replaceIngredient,
+  type CatalogIngredient,
+  type Nutrition,
+  type NutritionBasis,
+} from "@mimos/api-client";
 
 import { apiClient } from "@/lib/api";
 
@@ -24,18 +30,21 @@ type Values = Record<(typeof FIELDS)[number]["key"], string>;
  * form: its name, what its nutrition is for, and the four values from its
  * label, optionally started from what is already known (a scanned product
  * that lacks a value). It sits inside the recipe's form, so Enter saves the ingredient
- * rather than submitting the recipe.
+ * rather than submitting the recipe. With `existing`, it changes that
+ * ingredient instead (its slug stays).
  */
 export function NewIngredient({
   initialName,
   initialBasis,
   initialNutrition,
+  existing,
   onCreated,
   onCancel,
 }: {
   initialName: string;
   initialBasis: NutritionBasis;
   initialNutrition?: Nutrition;
+  existing?: CatalogIngredient;
   onCreated: (entry: CatalogIngredient) => void;
   onCancel: () => void;
 }) {
@@ -61,10 +70,10 @@ export function NewIngredient({
       return;
     }
     setSaving(true);
-    const result = await createIngredient({
-      client: apiClient,
-      body: { name: name.trim(), basis, nutrition: numbers },
-    });
+    const body = { name: name.trim(), basis, nutrition: numbers };
+    const result = existing
+      ? await replaceIngredient({ client: apiClient, path: { ingredientSlug: existing.slug }, body })
+      : await createIngredient({ client: apiClient, body });
     setSaving(false);
     if (!result.data) {
       setError((result.error as { detail?: string } | undefined)?.detail ?? "Could not save the ingredient.");
@@ -78,7 +87,7 @@ export function NewIngredient({
     <div
       className="new-ingredient"
       role="group"
-      aria-label="New ingredient"
+      aria-label={existing ? "Edit ingredient" : "New ingredient"}
       onKeyDown={(e) => {
         if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
           e.preventDefault();
@@ -88,7 +97,7 @@ export function NewIngredient({
         }
       }}
     >
-      <p className="muted">Copy nutrition from the label. Only you can see it.</p>
+      <p className="muted">Copy nutrition from the label. Your household can see it.</p>
       {error && (
         <p className="error-text" role="alert">
           {error}
@@ -132,7 +141,7 @@ export function NewIngredient({
       </div>
       <p className="actions">
         <button type="button" className="button" onClick={() => void save()} disabled={saving}>
-          {saving ? "Saving…" : "Save ingredient"}
+          {saving ? "Saving…" : existing ? "Save changes" : "Save ingredient"}
         </button>
         <button type="button" className="button secondary" onClick={onCancel} disabled={saving}>
           Cancel
