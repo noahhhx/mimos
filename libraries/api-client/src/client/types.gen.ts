@@ -772,6 +772,49 @@ export type MealPlanEntry = {
 export type MealPlan = {
     startDate: string;
     entries: Array<MealPlanEntry>;
+    /**
+     * The household's notes that overlap the week, by `startDate` then creation. This instance always writes it, but servers before plan notes leave it out, so a client that may reach one reads its absence as no notes.
+     *
+     */
+    notes?: Array<PlanNote>;
+};
+
+/**
+ * A note on one day or a run of days, owned by the household and not tied to a week.
+ */
+export type PlanNote = {
+    id: string;
+    startDate: string;
+    /**
+     * The last day, included. Equal to `startDate` for a single day.
+     */
+    endDate: string;
+    text: string;
+    createdAt: string;
+};
+
+export type PlanNoteInput = {
+    /**
+     * Trimmed; 1 to 200 characters.
+     */
+    text: string;
+    startDate: string;
+    /**
+     * The last day, included; not before `startDate`, at most 366 days after it. Defaults to `startDate`.
+     */
+    endDate?: string;
+};
+
+/**
+ * What to change; at least one of `text`, `startDate`, and `endDate`.
+ */
+export type PlanNotePatch = {
+    /**
+     * Trimmed; 1 to 200 characters.
+     */
+    text?: string;
+    startDate?: string;
+    endDate?: string;
 };
 
 /**
@@ -1137,13 +1180,13 @@ export type DailyLogSummary = {
 };
 
 /**
- * One person's data, in export format version 10 (ADR-0011, ADR-0019, ADR-0022, ADR-0023, ADR-0026, ADR-0027, ADR-0035, ADR-0036). Any change to this schema, or to what a section holds, bumps the version and adds an upgrade step from the previous one.
+ * One person's data, in export format version 11 (ADR-0011, ADR-0019, ADR-0022, ADR-0023, ADR-0026, ADR-0027, ADR-0035, ADR-0036, ADR-0038). Any change to this schema, or to what a section holds, bumps the version and adds an upgrade step from the previous one.
  *
  */
 export type AccountExport = {
     format: 'mimos.export';
     /**
-     * The format version. This instance exports version 10.
+     * The format version. This instance exports version 11.
      */
     version: number;
     exportedAt: string;
@@ -1165,6 +1208,11 @@ export type AccountExport = {
      *
      */
     mealPlans: Array<ExportedMealPlan>;
+    /**
+     * The household's plan notes, oldest first. This instance always writes it, but servers before plan notes export version 10 or earlier and leave it out, so a client that may reach one reads its absence as no notes.
+     *
+     */
+    planNotes?: Array<ExportedPlanNote>;
     /**
      * The household's shopping lists.
      */
@@ -1307,6 +1355,16 @@ export type ExportedPlanEntry = {
 };
 
 /**
+ * A plan note, on one day or a run of days.
+ */
+export type ExportedPlanNote = {
+    startDate: string;
+    endDate: string;
+    text: string;
+    createdAt: string;
+};
+
+/**
  * A week's generated shopping list, as it was when exported.
  */
 export type ExportedShoppingList = {
@@ -1422,6 +1480,8 @@ export type IngredientSlug = string;
 export type PlanWeek = string;
 
 export type EntryId = string;
+
+export type NoteId = string;
 
 export type ShoppingListItemId = string;
 
@@ -3430,6 +3490,101 @@ export type UpdateMealPlanEntryResponses = {
 };
 
 export type UpdateMealPlanEntryResponse = UpdateMealPlanEntryResponses[keyof UpdateMealPlanEntryResponses];
+
+export type AddPlanNoteData = {
+    body: PlanNoteInput;
+    path?: never;
+    query?: never;
+    url: '/api/v1/plan-notes';
+};
+
+export type AddPlanNoteErrors = {
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    400: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    401: Problem;
+};
+
+export type AddPlanNoteError = AddPlanNoteErrors[keyof AddPlanNoteErrors];
+
+export type AddPlanNoteResponses = {
+    /**
+     * The created note.
+     */
+    201: PlanNote;
+};
+
+export type AddPlanNoteResponse = AddPlanNoteResponses[keyof AddPlanNoteResponses];
+
+export type DeletePlanNoteData = {
+    body?: never;
+    path: {
+        noteId: string;
+    };
+    query?: never;
+    url: '/api/v1/plan-notes/{noteId}';
+};
+
+export type DeletePlanNoteErrors = {
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    401: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    404: Problem;
+};
+
+export type DeletePlanNoteError = DeletePlanNoteErrors[keyof DeletePlanNoteErrors];
+
+export type DeletePlanNoteResponses = {
+    /**
+     * Removed.
+     */
+    204: void;
+};
+
+export type DeletePlanNoteResponse = DeletePlanNoteResponses[keyof DeletePlanNoteResponses];
+
+export type UpdatePlanNoteData = {
+    body: PlanNotePatch;
+    path: {
+        noteId: string;
+    };
+    query?: never;
+    url: '/api/v1/plan-notes/{noteId}';
+};
+
+export type UpdatePlanNoteErrors = {
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    400: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    401: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    404: Problem;
+};
+
+export type UpdatePlanNoteError = UpdatePlanNoteErrors[keyof UpdatePlanNoteErrors];
+
+export type UpdatePlanNoteResponses = {
+    /**
+     * The updated note.
+     */
+    200: PlanNote;
+};
+
+export type UpdatePlanNoteResponse = UpdatePlanNoteResponses[keyof UpdatePlanNoteResponses];
 
 export type GetPlanSuggestionsData = {
     body?: never;

@@ -1594,7 +1594,8 @@ paths:
         plans a recipe (`recipeId` and `recipeTitle`) or a single food
         (`food`, an ingredient with its unit); exactly one of the two is
         present, and `servings` is servings of the recipe or the food's
-        amount in `food.unit`.
+        amount in `food.unit`. `notes` lists the household's notes that
+        overlap the week, including those that start earlier or end later.
       responses:
         '200':
           description: The week's plan.
@@ -1732,6 +1733,77 @@ paths:
           description: Removed.
         '400':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+
+  /api/v1/plan-notes:
+    post:
+      tags: [planning]
+      operationId: addPlanNote
+      summary: Add a note to the plan
+      description: >
+        Adds a note for one day, or for a run of days when `endDate` is
+        given (inclusive, at most 366 days after `startDate`). `endDate`
+        defaults to `startDate`. `text` is trimmed and must be 1 to 200
+        characters. A note belongs to the household, not to a week. getMealPlan
+        returns it with every week it overlaps.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanNoteInput'
+      responses:
+        '201':
+          description: The created note.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanNote'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+  /api/v1/plan-notes/{noteId}:
+    parameters:
+      - $ref: '#/components/parameters/NoteId'
+    patch:
+      tags: [planning]
+      operationId: updatePlanNote
+      summary: Change a plan note
+      description: >
+        Send any of `text`, `startDate`, and `endDate`; leaving one out keeps
+        it. The same limits as addPlanNote apply to the result: `endDate` must
+        not be before `startDate`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanNotePatch'
+      responses:
+        '200':
+          description: The updated note.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanNote'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    delete:
+      tags: [planning]
+      operationId: deletePlanNote
+      summary: Remove a plan note
+      description: Removes one of the household's notes.
+      responses:
+        '204':
+          description: Removed.
         '401':
           $ref: '#/components/responses/Problem'
         '404':
@@ -2175,6 +2247,13 @@ components:
         format: date
     EntryId:
       name: entryId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    NoteId:
+      name: noteId
       in: path
       required: true
       schema:
@@ -3115,6 +3194,65 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MealPlanEntry'
+        notes:
+          type: array
+          description: >
+            The household's notes that overlap the week, by `startDate` then
+            creation. This instance always writes it, but servers before plan
+            notes leave it out, so a client that may reach one reads its
+            absence as no notes.
+          items:
+            $ref: '#/components/schemas/PlanNote'
+    PlanNote:
+      type: object
+      description: A note on one day or a run of days, owned by the household and not tied to a week.
+      required: [id, startDate, endDate, text, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+          description: The last day, included. Equal to `startDate` for a single day.
+        text:
+          type: string
+          minLength: 1
+          maxLength: 200
+        createdAt:
+          type: string
+          format: date-time
+    PlanNoteInput:
+      type: object
+      required: [text, startDate]
+      properties:
+        text:
+          type: string
+          description: Trimmed; 1 to 200 characters.
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+          description: The last day, included; not before `startDate`, at most 366 days after it. Defaults to `startDate`.
+    PlanNotePatch:
+      type: object
+      description: What to change; at least one of `text`, `startDate`, and `endDate`.
+      minProperties: 1
+      properties:
+        text:
+          type: string
+          description: Trimmed; 1 to 200 characters.
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
     PlannedTotals:
       type: object
       description: One person's planned calories and macros for each day of a week.
@@ -3545,7 +3683,7 @@ components:
     AccountExport:
       type: object
       description: >
-        One person's data, in export format version 10 (ADR-0011, ADR-0019, ADR-0022, ADR-0023, ADR-0026, ADR-0027, ADR-0035, ADR-0036).
+        One person's data, in export format version 11 (ADR-0011, ADR-0019, ADR-0022, ADR-0023, ADR-0026, ADR-0027, ADR-0035, ADR-0036, ADR-0038).
         Any change to this schema, or to what a section holds, bumps the
         version and adds an upgrade step from the previous one.
       required: [format, version, exportedAt, ingredients, recipes, mealPlans, shoppingLists, mealLogs, trainingSessions]
@@ -3555,7 +3693,7 @@ components:
           enum: [mimos.export]
         version:
           type: integer
-          description: The format version. This instance exports version 10.
+          description: The format version. This instance exports version 11.
         exportedAt:
           type: string
           format: date-time
@@ -3585,6 +3723,15 @@ components:
             meals. Who else ate a meal is not exported.
           items:
             $ref: '#/components/schemas/ExportedMealPlan'
+        planNotes:
+          type: array
+          description: >
+            The household's plan notes, oldest first. This instance always
+            writes it, but servers before plan notes export version 10 or
+            earlier and leave it out, so a client that may reach one reads its
+            absence as no notes.
+          items:
+            $ref: '#/components/schemas/ExportedPlanNote'
         shoppingLists:
           type: array
           description: The household's shopping lists.
@@ -3803,6 +3950,22 @@ components:
             `ingredients` or a shared catalog entry's.
         servings:
           type: number
+    ExportedPlanNote:
+      type: object
+      description: A plan note, on one day or a run of days.
+      required: [startDate, endDate, text, createdAt]
+      properties:
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        text:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
     ExportedShoppingList:
       type: object
       description: A week's generated shopping list, as it was when exported.
