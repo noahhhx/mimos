@@ -174,6 +174,18 @@ export function planLedger(page: Page) {
     planned: (day: number): Locator => table.getByRole("button", { name: /^Planned for / }).nth(day),
     /** A day's Training cell, present only while fuel targets are on. */
     training: (day: number): Locator => table.getByRole("button", { name: /^Training for / }).nth(day),
+    /** A note's chip in the Notes row, by the start of its text. */
+    note: (text: string): Locator => table.getByRole("button", { name: new RegExp(`^${escaped(text)}`) }),
+    /**
+     * Opens a new note for a day through its + in the Notes row. A day's + sits in the first lane
+     * with room on it, so the + are found by day name, not by position.
+     */
+    async addNote(day: number): Promise<void> {
+      const head = dayHead(day);
+      const name =
+        (await head.getAttribute("aria-label")) ?? (await head.getByRole("button").getAttribute("aria-label"));
+      await table.getByRole("button", { name: `Add note for ${name?.replace(/, today$/, "")}` }).click();
+    },
     /** Plans a recipe or food in a day's slot through the picker. */
     async plan(day: number, slot: string, title: string): Promise<void> {
       await table
