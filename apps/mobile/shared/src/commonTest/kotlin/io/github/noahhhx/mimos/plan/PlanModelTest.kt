@@ -254,8 +254,8 @@ class PlanModelTest {
             model.loaded()
 
             model.openPicker(LocalDate(2026, 11, 17), MealType.DINNER)
-            val recipe = model.picker.first { it.recipes != null }
-            assertEquals(emptyList(), recipe.recipes)
+            val recipe = model.picker.first { it.results != null }
+            assertEquals(emptyList(), recipe.results)
             model.plan(
                 MimosJson.decodeFromString<RecipeSummary>(
                     """{"id":"soup","title":"Soup","description":"","servings":4,
@@ -301,16 +301,16 @@ class PlanModelTest {
         model.openPicker(LocalDate(2026, 11, 16), MealType.LUNCH)
 
         model.search("ban")
-        val banana = model.picker.first { it.query == "ban" && it.recipes != null }
+        val banana = model.picker.first { it.query == "ban" && it.results != null }
         assertTrue(banana.offersNewIngredient, "nothing is called ban")
         model.search("Banana")
         assertTrue(
-            !model.picker.first { it.query == "Banana" && it.recipes != null }.offersNewIngredient,
+            !model.picker.first { it.query == "Banana" && it.results != null }.offersNewIngredient,
             "Banana is in the catalog",
         )
 
         model.search(" Dragon fruit ")
-        model.picker.first { it.query == " Dragon fruit " && it.recipes != null }
+        model.picker.first { it.query == " Dragon fruit " && it.results != null }
         model.startNewIngredient()
         assertEquals("Dragon fruit", model.picker.value.adding?.name)
         assertTrue(!model.picker.value.offersNewIngredient, "the panel replaces the offer")
@@ -349,7 +349,7 @@ class PlanModelTest {
         model.loaded()
         model.openPicker(LocalDate(2026, 11, 16), MealType.LUNCH)
         model.search("Dragon fruit")
-        model.picker.first { it.recipes != null }
+        model.picker.first { it.results != null }
         model.startNewIngredient()
         model.editNewIngredient {
             it.copy(calories = "60", proteinG = "1", carbsG = "13", fatG = "0")

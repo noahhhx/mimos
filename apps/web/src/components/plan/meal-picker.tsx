@@ -15,10 +15,9 @@ import {
 import { NewIngredient } from "@/components/new-ingredient";
 import { ScanBarcode } from "@/components/scan-barcode";
 import { apiClient } from "@/lib/api";
-import { searchCatalog } from "@/lib/catalog-match";
 import { defaultServings } from "@/lib/diners";
 import { type MEAL_TYPES, dayLabel, formatServings, mealLabel } from "@/lib/format";
-import { describeIngredient, productName } from "@/lib/log-entry";
+import { type WhatOption, describeIngredient, productName, searchWhat } from "@/lib/log-entry";
 import { existingIngredient, newFoodEntry, productIngredient } from "@/lib/planned-item";
 
 export type PlanSlot = { date: string; mealType: (typeof MEAL_TYPES)[number] };
@@ -48,29 +47,34 @@ export function MealPicker({
   onClose: () => void;
 }) {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<RecipeSummary[] | null>(null);
+  const [recipes, setRecipes] = useState<RecipeSummary[] | null>(null);
   // A scanned product that lacks a value, until the person fills it in.
   const [unfinished, setUnfinished] = useState<FoodProduct | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const search = query ? { q: query } : {};
       const [mine, library] = await Promise.all([
-        listMyRecipes({ client: apiClient, query: search }),
-        listLibraryRecipes({ client: apiClient, query: search }),
+        listMyRecipes({ client: apiClient }),
+        listLibraryRecipes({ client: apiClient }),
       ]);
       if (cancelled) {
         return;
       }
-      setResults([...(mine.data ?? []), ...(library.data ?? [])]);
+      setRecipes([...(mine.data ?? []), ...(library.data ?? [])]);
     })();
     return () => {
       cancelled = true;
     };
-  }, [query]);
+  }, []);
 
-  const foodResults = searchCatalog(query, ingredients);
+  // As the Log's What: recipes and ingredients ranked together by name. Before anything is typed, every recipe.
+  const results: WhatOption[] | null =
+    recipes === null
+      ? null
+      : query.trim() === ""
+        ? recipes.map((recipe) => ({ kind: "recipe", recipe }))
+        : searchWhat(query, recipes, ingredients, 20);
 
   const planRecipe = (recipeId: string) =>
     onPlan({ recipeId, servings: defaultServings(slot.mealType, householdSize) });
@@ -133,30 +137,31 @@ export function MealPicker({
         />
       ) : results === null ? (
         <p className="muted">Searching…</p>
-      ) : results.length === 0 && foodResults.length === 0 ? (
+      ) : results.length === 0 ? (
         <p className="muted">Nothing matches.</p>
       ) : (
         <ul className="picker-results">
-          {results.map((recipe) => (
-            <li key={recipe.id}>
-              <button type="button" className="button secondary" onClick={() => void planRecipe(recipe.id)}>
-                {recipe.title}
-                <span className="muted">
-                  {" "}
-                  · {formatServings(recipe.servings)}
-                  {recipe.isLibrary ? " · library" : ""}
-                </span>
-              </button>
-            </li>
-          ))}
-          {foodResults.map((food) => (
-            <li key={food.slug}>
-              <button type="button" className="button secondary" onClick={() => void planFood(food)}>
-                {food.name}
-                <span className="muted"> · {describeIngredient(food)}</span>
-              </button>
-            </li>
-          ))}
+          {results.map((option) =>
+            option.kind === "recipe" ? (
+              <li key={`recipe:${option.recipe.id}`}>
+                <button type="button" className="button secondary" onClick={() => void planRecipe(option.recipe.id)}>
+                  {option.recipe.title}
+                  <span className="muted">
+                    {" "}
+                    · {formatServings(option.recipe.servings)}
+                    {option.recipe.isLibrary ? " · library" : ""}
+                  </span>
+                </button>
+              </li>
+            ) : (
+              <li key={`food:${option.entry.slug}`}>
+                <button type="button" className="button secondary" onClick={() => void planFood(option.entry)}>
+                  {option.entry.name}
+                  <span className="muted"> · {describeIngredient(option.entry)}</span>
+                </button>
+              </li>
+            ),
+          )}
         </ul>
       )}
     </div>

@@ -35,6 +35,8 @@ import io.github.noahhhx.mimos.api.models.NutritionSource
 import io.github.noahhhx.mimos.api.models.RecipeSummary
 import io.github.noahhhx.mimos.ingredients.NewIngredientPanel
 import io.github.noahhhx.mimos.ingredients.NutritionFields
+import io.github.noahhhx.mimos.log.LogWhat
+import io.github.noahhhx.mimos.log.searchWhat
 import io.github.noahhhx.mimos.recipes.PerServing
 import io.github.noahhhx.mimos.recipes.pictures.RecipePictures
 import io.github.noahhhx.mimos.ui.Button
@@ -406,13 +408,16 @@ private fun IngredientPicker(
     var focused by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf(false) }
     val typed = name.trim()
-    val matches = searchCatalog(name, catalog)
-    val recipeMatches = searchRecipes(name, recipes)
-    val exact =
-        matches.any { it.name.lowercase() == typed.lowercase() } ||
-            recipeMatches.any { it.title.lowercase() == typed.lowercase() }
+    // Recipes go in first, so on a tie the household's own recipe wins: their pesto before the
+    // shared one.
+    val found = searchWhat(name, recipes, catalog)
+    val exact = found.any {
+        val text =
+            if (it is LogWhat.Recipe) it.recipe.title else (it as LogWhat.Ingredient).entry.name
+        text.lowercase() == typed.lowercase()
+    }
     val adds = typed != "" && !exact
-    val showing = focused && open && (matches.isNotEmpty() || recipeMatches.isNotEmpty() || adds)
+    val showing = focused && open && (found.isNotEmpty() || adds)
     Column {
         TextField(
             name,
@@ -433,27 +438,32 @@ private fun IngredientPicker(
             Column(
                 Modifier.fillMaxWidth().border(MimosTheme.spacing.hairline, MimosTheme.colors.line)
             ) {
-                // The household's own recipe is the likelier meaning: their pesto before the shared
-                // one.
-                for (recipe in recipeMatches) {
-                    ListRow(
-                        recipe.title,
-                        detail = describeRecipe(recipe),
-                        onClick = {
-                            open = false
-                            onPickRecipe(recipe)
-                        },
-                    )
-                }
-                for (entry in matches) {
-                    ListRow(
-                        entry.name,
-                        detail = (if (entry.isShared) "" else "Yours · ") + describeEntry(entry),
-                        onClick = {
-                            open = false
-                            onPick(entry)
-                        },
-                    )
+                for (option in found) {
+                    when (option) {
+                        is LogWhat.Recipe -> {
+                            val recipe = option.recipe
+                            ListRow(
+                                recipe.title,
+                                detail = describeRecipe(recipe),
+                                onClick = {
+                                    open = false
+                                    onPickRecipe(recipe)
+                                },
+                            )
+                        }
+                        is LogWhat.Ingredient -> {
+                            val entry = option.entry
+                            ListRow(
+                                entry.name,
+                                detail =
+                                    (if (entry.isShared) "" else "Yours · ") + describeEntry(entry),
+                                onClick = {
+                                    open = false
+                                    onPick(entry)
+                                },
+                            )
+                        }
+                    }
                 }
                 if (adds) {
                     ListRow(

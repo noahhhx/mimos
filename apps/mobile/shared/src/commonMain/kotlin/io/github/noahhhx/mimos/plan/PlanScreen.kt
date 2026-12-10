@@ -54,6 +54,8 @@ import io.github.noahhhx.mimos.fuel.sessionParts
 import io.github.noahhhx.mimos.fuel.sessionShort
 import io.github.noahhhx.mimos.fuel.sportLabel
 import io.github.noahhhx.mimos.ingredients.NewIngredientPanel
+import io.github.noahhhx.mimos.log.LogWhat
+import io.github.noahhhx.mimos.log.WhatOption
 import io.github.noahhhx.mimos.recipes.form.describeEntry
 import io.github.noahhhx.mimos.recipes.form.numberText
 import io.github.noahhhx.mimos.ui.Button
@@ -700,7 +702,7 @@ private fun Picker(model: PlanModel, slot: PlanRoute.Pick) {
         item(key = "scan") { ScanButton(model.scanner, gutter) }
         error?.let { message -> item(key = "error") { Notice(message, gutter) } }
         val adding = picker.adding
-        val recipes = picker.recipes
+        val results = picker.results
         when {
             adding != null ->
                 item(key = "new-ingredient") {
@@ -714,30 +716,36 @@ private fun Picker(model: PlanModel, slot: PlanRoute.Pick) {
                         modifier = gutter,
                     )
                 }
-            recipes == null ->
+            results == null ->
                 item(key = "searching") {
                     Text("Searching…", gutter, color = MimosTheme.colors.muted)
                 }
-            recipes.isEmpty() && picker.foods.isEmpty() ->
+            results.isEmpty() ->
                 item(key = "none") {
                     Text("Nothing matches.", gutter, color = MimosTheme.colors.muted)
                 }
             else -> {
-                items(recipes, key = { "recipe:${it.id}" }) { recipe ->
-                    val whose = if (recipe.isLibrary) " · library" else ""
-                    ListRow(
-                        recipe.title,
-                        detail = "${formatServings(recipe.servings.toDouble())}$whose",
-                        onClick = { if (!busy) model.plan(recipe) },
-                    )
-                }
-                items(picker.foods, key = { "food:${it.slug}" }) { food ->
-                    val whose = if (food.isShared) "Ingredient" else "Your ingredient"
-                    ListRow(
-                        food.name,
-                        detail = "$whose · ${describeEntry(food)}",
-                        onClick = { if (!busy) model.plan(food) },
-                    )
+                items(results, key = { pickKey(it) }) { option ->
+                    when (option) {
+                        is LogWhat.Recipe -> {
+                            val recipe = option.recipe
+                            val whose = if (recipe.isLibrary) " · library" else ""
+                            ListRow(
+                                recipe.title,
+                                detail = "${formatServings(recipe.servings.toDouble())}$whose",
+                                onClick = { if (!busy) model.plan(recipe) },
+                            )
+                        }
+                        is LogWhat.Ingredient -> {
+                            val food = option.entry
+                            val whose = if (food.isShared) "Ingredient" else "Your ingredient"
+                            ListRow(
+                                food.name,
+                                detail = "$whose · ${describeEntry(food)}",
+                                onClick = { if (!busy) model.plan(food) },
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -754,3 +762,9 @@ private fun Picker(model: PlanModel, slot: PlanRoute.Pick) {
 
 /** Wide enough for "BREAKFAST" in the label style's letter spacing on one line. */
 private val MEAL_LABEL_WIDTH = 104.dp
+
+private fun pickKey(option: WhatOption): String =
+    when (option) {
+        is LogWhat.Recipe -> "recipe:${option.recipe.id}"
+        is LogWhat.Ingredient -> "food:${option.entry.slug}"
+    }
