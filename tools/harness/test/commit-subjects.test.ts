@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { unconventional } from "../src/commit-subjects.ts";
+import { unconventional, unsquashed } from "../src/commit-subjects.ts";
 
 test("conventional subjects pass, with or without a scope or a bang", () => {
   assert.deepEqual(
@@ -16,6 +16,12 @@ test("a subject without a known type fails", () => {
     "feature: x",
     "fix:no space",
   ]);
+});
+
+test("autosquash subjects are unsquashed, not unconventional", () => {
+  const subjects = ["fixup! feat(web): add a button", "squash! fix: x", "amend! docs: y", "feat(web): add a button"];
+  assert.deepEqual(unconventional(subjects), []);
+  assert.deepEqual(unsquashed(subjects), subjects.slice(0, 3));
 });
 
 test("the commit-msg hook agrees with the CI check", async () => {
@@ -33,6 +39,7 @@ test("the commit-msg hook agrees with the CI check", async () => {
     "feature: x",
     "fix:no space",
     "Let items added to the shopping list carry a note",
+    "fixup! feat(web): add a button",
   ];
   for (const subject of subjects) {
     const file = join(dir, "MSG");
