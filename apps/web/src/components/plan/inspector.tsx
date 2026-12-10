@@ -4,13 +4,17 @@ import Link from "next/link";
 import { useState, type Ref } from "react";
 
 import {
+  addPlanNote,
   createMealLog,
   deleteMealPlanEntry,
+  deletePlanNote,
   updateMealPlanEntry,
+  updatePlanNote,
   type CatalogIngredient,
   type FuelDay,
   type MealPlan,
   type Person,
+  type PlanNote,
 } from "@mimos/api-client";
 
 import { DayFuel } from "@/components/day-fuel";
@@ -19,6 +23,7 @@ import { TrainingSlot } from "@/components/training-slot";
 import { apiClient } from "@/lib/api";
 import { eatsIt, toggleDiner } from "@/lib/diners";
 import { dayLabel, formatServings, mealLabel, weekdayName } from "@/lib/format";
+import { NOTE_MAX_LENGTH, noteProblem } from "@/lib/plan-ledger";
 import { amountText, entryName, foodLogBody, plannedWhat } from "@/lib/planned-item";
 
 type Entry = MealPlan["entries"][number];
@@ -286,6 +291,124 @@ export function DayInspector({
       </h2>
       {day?.target && <TrainingSlot date={date} sessions={day.sessions} onChange={onChanged} />}
       <DayFuel date={date} target={day?.target} planned={day?.planned} />
+    </section>
+  );
+}
+
+/**
+ * A note's text and days (ADR-0038): a saved note to change or remove, or a
+ * new one for the day whose + opened it. Mounted once per note (or per new
+ * note's day), so a half-typed note never carries over to another. Saving
+ * closes the inspector, and the Notes row shows the result.
+ */
+export function NoteInspector({
+  note,
+  date,
+  titleRef,
+  onChanged,
+  onError,
+  onClose,
+}: {
+  note: PlanNote | null;
+  date: string;
+  titleRef: Ref<HTMLHeadingElement>;
+  onChanged: () => Promise<void>;
+  onError: (message: string) => void;
+  onClose: () => void;
+}) {
+  const [text, setText] = useState(note?.text ?? "");
+  const [from, setFrom] = useState(note?.startDate ?? date);
+  const [to, setTo] = useState(note?.endDate ?? date);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const save = async () => {
+    const found = noteProblem(text, from, to);
+    setProblem(found);
+    if (found !== null) {
+      return;
+    }
+    setBusy(true);
+    const body = { text: text.trim(), startDate: from, endDate: to };
+    const result = note
+      ? await updatePlanNote({ client: apiClient, path: { noteId: note.id }, body })
+      : await addPlanNote({ client: apiClient, body });
+    setBusy(false);
+    if (result.error) {
+      onError("Could not save that note.");
+      return;
+    }
+    onClose();
+    await onChanged();
+  };
+
+  const remove = async () => {
+    if (!note) {
+      return;
+    }
+    const result = await deletePlanNote({ client: apiClient, path: { noteId: note.id } });
+    if (result.error) {
+      onError("Could not remove that note.");
+      return;
+    }
+    onClose();
+    await onChanged();
+  };
+
+  return (
+    <section className="inspector" aria-labelledby={INSPECTOR_TITLE}>
+      <div className="inspector-head">
+        <p className="eyebrow">{note ? "Note" : "New note"}</p>
+        <button type="button" className="button secondary small" onClick={onClose} aria-label="Close details">
+          ✕
+        </button>
+      </div>
+      <h2 id={INSPECTOR_TITLE} className="inspector-title" ref={titleRef} tabIndex={-1}>
+        {dayLabel(note?.startDate ?? date)}
+      </h2>
+      <form
+        className="inspector-section note-form"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
+      >
+        <label>
+          Note
+          <input
+            type="text"
+            maxLength={NOTE_MAX_LENGTH}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+          />
+        </label>
+        <div className="note-dates">
+          <label>
+            From
+            <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
+          </label>
+          <label>
+            To
+            <input type="date" value={to} min={from} onChange={(event) => setTo(event.target.value)} />
+          </label>
+        </div>
+        {problem !== null && (
+          <p className="error-text" role="alert">
+            {problem}
+          </p>
+        )}
+        <div className="inspector-actions note-actions">
+          <button className="button" type="submit" disabled={busy}>
+            Save
+          </button>
+          {note && (
+            <button type="button" className="button danger" aria-label="Remove note" onClick={() => void remove()}>
+              Remove
+            </button>
+          )}
+        </div>
+      </form>
     </section>
   );
 }
