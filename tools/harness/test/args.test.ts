@@ -151,6 +151,7 @@ test("ui: scenarios are the spec files in tools/harness/scenarios", () => {
     "fuel-targets",
     "hide-recipe-tabs",
     "household",
+    "ingredients",
     "intervals-icu",
     "keycloak-theme",
     "kitchen-home",
