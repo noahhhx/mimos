@@ -8,12 +8,12 @@ added with you.
 ## Exporting
 
 **Download** saves one file with your recipes and their pictures, tabs,
-plans, shopping lists, log, and fuel settings, plus training you added by
+plans and their notes, shopping lists, log, and fuel settings, plus training you added by
 hand. Use it as a backup or to move to another server. Pictures are
 inside, so it can be several megabytes.
 
 In a [household](household.md), the export has the household's recipes,
-tabs, ingredients, and shopping lists, but only the planned meals you eat
+tabs, ingredients, plan notes, and shopping lists, but only the planned meals you eat
 and your own log.
 
 It leaves out which [plugins](plugins.md) are on, since those depend on
@@ -27,7 +27,7 @@ the server. Turn them on again after you import.
 2. Choose **Import**. Mimos reports what it restored, and any warnings.
 
 The account must be empty: no recipes, tabs, ingredients of your own,
-plans, shopping lists, logged meals, fuel settings, or training. Nothing
+plans, plan notes, shopping lists, logged meals, fuel settings, or training. Nothing
 is overwritten. You must also be on your own: leave a shared
 [household](household.md) first. If the account is in use, ask your
 server's admin for a new one.

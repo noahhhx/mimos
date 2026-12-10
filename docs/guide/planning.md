@@ -70,6 +70,20 @@ the servings you planned.
 To swap a meal, use **Remove from plan** and add another. The Kitchen's
 **Swap meal** brings you here.
 
+## Notes
+
+The **Notes** row, under the day names, holds notes for a day ("Dinner
+out") or a run of days ("Holiday in Spain", 12 to 19 December). Point at
+an empty part of a day and choose **+**. On a phone, **+** always shows.
+
+Write the **Note**, set **From** and **To** (the same day for one note),
+and choose **Save**. A note covers its days across the table, and notes
+that overlap stack. One that goes on into another week shows there too,
+with an arrow. Select a note to change it, or choose **Remove**.
+
+A note is for you and your [household](household.md). It does not change
+the plan, the [shopping list](shopping-list.md), or any total.
+
 ## Your planned total
 
 The **Planned** row shows each day's calories if you eat what you
