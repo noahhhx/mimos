@@ -1,8 +1,9 @@
 import type { CatalogIngredient, RecipeSummary } from "@mimos/api-client";
 
 import { Combobox } from "@/components/combobox";
-import { describeEntry, searchCatalog } from "@/lib/catalog-match";
-import { describeRecipe, searchRecipes } from "@/lib/ingredient-links";
+import { describeEntry } from "@/lib/catalog-match";
+import { describeRecipe } from "@/lib/ingredient-links";
+import { searchWhat } from "@/lib/log-entry";
 
 type Option = { kind: "entry"; entry: CatalogIngredient } | { kind: "recipe"; recipe: RecipeSummary } | { kind: "add" };
 
@@ -31,16 +32,15 @@ export function IngredientPicker({
   onPickRecipe: (recipe: RecipeSummary) => void;
   onAdd: (name: string) => void;
 }) {
-  const matches = searchCatalog(name, catalog);
-  const recipeMatches = searchRecipes(name, recipes);
+  // Recipes go in first, so on a tie the user's own recipe is offered before the shared ingredient: "pesto" is their pesto.
+  const found = searchWhat(name, recipes, catalog);
   const typed = name.trim();
-  const exact =
-    matches.some((entry) => entry.name.toLowerCase() === typed.toLowerCase()) ||
-    recipeMatches.some((recipe) => recipe.title.toLowerCase() === typed.toLowerCase());
+  const exact = found.some(
+    (option) =>
+      (option.kind === "recipe" ? option.recipe.title : option.entry.name).toLowerCase() === typed.toLowerCase(),
+  );
   const options: Option[] = [
-    // The user's own recipe is the likelier meaning: "pesto" is their pesto before the shared one.
-    ...recipeMatches.map((recipe) => ({ kind: "recipe" as const, recipe })),
-    ...matches.map((entry) => ({ kind: "entry" as const, entry })),
+    ...found.map((option): Option => (option.kind === "recipe" ? option : { kind: "entry", entry: option.entry })),
     ...(typed !== "" && !exact ? [{ kind: "add" as const }] : []),
   ];
 

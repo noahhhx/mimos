@@ -37,8 +37,10 @@ import io.github.noahhhx.mimos.ingredients.SavedIngredient
 import io.github.noahhhx.mimos.ingredients.checkInput
 import io.github.noahhhx.mimos.ingredients.saveIngredient
 import io.github.noahhhx.mimos.ingredients.withIngredient
+import io.github.noahhhx.mimos.log.LogWhat
+import io.github.noahhhx.mimos.log.WhatOption
+import io.github.noahhhx.mimos.log.searchWhat
 import io.github.noahhhx.mimos.recipes.form.numberText
-import io.github.noahhhx.mimos.recipes.form.searchCatalog
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -118,19 +120,21 @@ data class Sharing(val entryId: String, val text: String)
 data class Logged(val entryId: String, val text: String)
 
 /**
- * The picker's search: recipes (the household's, then the library's) and catalog foods, and the new
- * ingredient being added when the catalog lacks one, or [scanned] lacks a value.
+ * The picker's search: recipes and catalog foods ranked together by name, as the Log's What (every
+ * recipe, the household's then the library's, before anything is typed), [foods] the ingredients
+ * among them, and the new ingredient being added when the catalog lacks one, or [scanned] lacks a
+ * value.
  */
 data class PickerState(
     val query: String = "",
-    val recipes: List<RecipeSummary>? = null,
+    val results: List<WhatOption>? = null,
     val foods: List<CatalogIngredient> = emptyList(),
     val adding: NewIngredientDraft? = null,
     val scanned: FoodProduct? = null,
 ) {
     /** "+ Add" is offered once the search has answered and found no food by that name. */
     val offersNewIngredient: Boolean
-        get() = recipes != null && adding == null && offersNewIngredient(query, foods)
+        get() = results != null && adding == null && offersNewIngredient(query, foods)
 }
 
 /**
@@ -205,6 +209,7 @@ class PlanModel(
     private var ingredientJob: Job? = null
     private var logJob: Job? = null
     private var catalog: List<CatalogIngredient>? = null
+    private var pickerRecipes: List<RecipeSummary>? = null
 
     fun ensureLoaded() {
         if (week.value !is WeekState.Loaded && weekJob?.isActive != true) load()
@@ -275,6 +280,7 @@ class PlanModel(
     fun openPicker(date: LocalDate, mealType: MealType) {
         go(PlanRoute.Pick(date, mealType))
         mutablePicker.value = PickerState()
+        pickerRecipes = null
         startSearch(waitFirst = false)
     }
 
@@ -700,24 +706,46 @@ class PlanModel(
             null
         }
 
-    /** Recipes are searched on the server; foods come from the catalog, loaded once. */
+    /** Recipes and foods are loaded once per picker, then ranked together on the phone. */
     private fun startSearch(waitFirst: Boolean) {
         searchJob?.cancel()
         searchJob = scope.launch {
             if (waitFirst) delay(searchDelayMillis)
             val query = picker.value.query
-            val q = query.trim().ifEmpty { null }
             val found = coroutineScope {
-                val mine = async { optional { recipes().listMyRecipes(q).body() } }
-                val library = async { optional { recipes().listLibraryRecipes(q).body() } }
+                val cached = pickerRecipes
+                val mine = async { cached ?: optional { recipes().listMyRecipes(null).body() } }
+                val library = async {
+                    if (cached != null) null
+                    else optional { recipes().listLibraryRecipes(null).body() }
+                }
                 val ingredients =
                     catalog
                         ?: optional { recipes().listIngredients().body() }?.also { catalog = it }
-                (mine.await().orEmpty() + library.await().orEmpty()) to ingredients.orEmpty()
+                val loaded =
+                    cached
+                        ?: (mine.await().orEmpty() + library.await().orEmpty()).also {
+                            pickerRecipes = it
+                        }
+                loaded to ingredients.orEmpty()
             }
+            val (loaded, ingredients) = found
+            val ranked = searchWhat(query, loaded, ingredients, PICKER_LIMIT)
             mutablePicker.update {
                 if (it.query != query) it
-                else it.copy(recipes = found.first, foods = searchCatalog(query, found.second))
+                else if (query.isBlank())
+                    it.copy(
+                        results = loaded.map { recipe -> LogWhat.Recipe(recipe) },
+                        foods = emptyList(),
+                    )
+                else
+                    it.copy(
+                        results = ranked,
+                        foods =
+                            ranked.filterIsInstance<LogWhat.Ingredient>().map { food ->
+                                food.entry
+                            },
+                    )
             }
         }
     }
@@ -732,6 +760,7 @@ class PlanModel(
         logJob?.cancel()
         panels.reset()
         catalog = null
+        pickerRecipes = null
         mutableMonday.value = mondayOf(today())
         mutableRoute.value = PlanRoute.Week
         mutableWeek.value = WeekState.Loading
@@ -748,6 +777,7 @@ class PlanModel(
 
     companion object {
         const val SEARCH_DELAY_MILLIS = 300L
+        const val PICKER_LIMIT = 20
         const val MIN_SERVINGS = 0.5
         const val MAX_SERVINGS = 100.0
     }
