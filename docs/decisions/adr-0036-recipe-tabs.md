@@ -98,6 +98,21 @@ today.
   `ImportReport.recipeCollections` gives the count. The version 9 step
   adds an empty section, and `export/v10.json` is the frozen fixture.
 
+## Amendment: filter tags
+
+A tab can choose which tags its tag buttons offer. `filterTags` is
+household data like `tags`, in `recipe_collection_filter_tag`, and follows
+the same rules as `tags` (one shared rule in `RecipeCollectionService`).
+Empty means every tag of the tab's recipes, as before. Clients narrow the
+tab's recipe tags to the chosen ones, ignoring case, and hide a chosen tag
+no recipe has, since it would match nothing. `filterTags` is optional in
+the API and in `RecipeCollectionInput`, where absent means empty, so an
+older client that replaces a tab clears it. Web and Android send it back
+on every save. The web form edits it; Android keeps it without editing.
+It is optional in the export. Export version 11 was not yet released, so
+it carries `filterTags` without a new version; an older document reads as
+none chosen.
+
 ## Consequences
 
 - Plugins never see tabs, so the plugin contract is unchanged.
