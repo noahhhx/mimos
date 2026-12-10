@@ -331,6 +331,30 @@ class ExportFixturesTests extends ApiIntegrationTestSupport {
         assertThat(empty.get("recipeCount").asInt()).isZero();
     }
 
+    @Test
+    void version11RestoresPlanNotes() {
+        RestClient api = api();
+        String token = accessToken(createUser());
+
+        importFixture(api, token, 11);
+
+        // The holiday crosses a week boundary, so both weeks show it.
+        JsonNode firstWeek = get(api, token, "/api/v1/plans/2026-09-28").get("notes");
+        assertThat(texts(firstWeek)).containsExactly("Fixture dinner out", "Fixture holiday in Spain");
+        JsonNode secondWeek = get(api, token, "/api/v1/plans/2026-10-05").get("notes");
+        assertThat(texts(secondWeek)).containsExactly("Fixture holiday in Spain");
+        JsonNode holiday = secondWeek.get(0);
+        assertThat(holiday.get("startDate").asText()).isEqualTo("2026-10-02");
+        assertThat(holiday.get("endDate").asText()).isEqualTo("2026-10-09");
+        assertThat(holiday.get("createdAt").asText()).isEqualTo("2026-09-27T16:45:00Z");
+    }
+
+    private static List<String> texts(JsonNode notes) {
+        List<String> texts = new ArrayList<>();
+        notes.forEach(note -> texts.add(note.get("text").asText()));
+        return texts;
+    }
+
     private JsonNode importFixture(RestClient api, String token, int version) {
         JsonNode document;
         try (InputStream in = new ClassPathResource(fixturePath(version)).getInputStream()) {

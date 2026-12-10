@@ -10,6 +10,8 @@ import io.github.noahhhx.mimos.planning.logging.MealLog;
 import io.github.noahhhx.mimos.planning.logging.MealLogService;
 import io.github.noahhhx.mimos.planning.plan.MealPlan;
 import io.github.noahhhx.mimos.planning.plan.MealPlanService;
+import io.github.noahhhx.mimos.planning.plan.PlanNote;
+import io.github.noahhhx.mimos.planning.plan.PlanNoteService;
 import io.github.noahhhx.mimos.planning.plan.PlannedItem;
 import io.github.noahhhx.mimos.planning.plan.PlannedMeal;
 import io.github.noahhhx.mimos.planning.shopping.ShoppingList;
@@ -41,6 +43,7 @@ import org.openapitools.model.ExportedIngredient;
 import org.openapitools.model.ExportedMealLog;
 import org.openapitools.model.ExportedMealPlan;
 import org.openapitools.model.ExportedPlanEntry;
+import org.openapitools.model.ExportedPlanNote;
 import org.openapitools.model.ExportedRecipe;
 import org.openapitools.model.ExportedRecipeCollection;
 import org.openapitools.model.ExportedRecipePicture;
@@ -68,6 +71,7 @@ public class AccountExporter {
     private final RecipeCollectionService collections;
     private final IngredientService ingredients;
     private final MealPlanService mealPlans;
+    private final PlanNoteService planNotes;
     private final ShoppingListService shoppingLists;
     private final MealLogService mealLogs;
     private final FuelService fuel;
@@ -79,6 +83,7 @@ public class AccountExporter {
             RecipeCollectionService collections,
             IngredientService ingredients,
             MealPlanService mealPlans,
+            PlanNoteService planNotes,
             ShoppingListService shoppingLists,
             MealLogService mealLogs,
             FuelService fuel,
@@ -88,6 +93,7 @@ public class AccountExporter {
         this.collections = collections;
         this.ingredients = ingredients;
         this.mealPlans = mealPlans;
+        this.planNotes = planNotes;
         this.shoppingLists = shoppingLists;
         this.mealLogs = mealLogs;
         this.fuel = fuel;
@@ -141,6 +147,9 @@ public class AccountExporter {
                         .toList())
                 .mealPlans(plans.stream()
                         .map(plan -> toExported(plan, ownedIds, librarySlugs))
+                        .toList())
+                .planNotes(planNotes.all(householdId).stream()
+                        .map(AccountExporter::toExported)
                         .toList())
                 .shoppingLists(lists.stream().map(AccountExporter::toExported).toList())
                 .mealLogs(logs.stream()
@@ -255,6 +264,14 @@ public class AccountExporter {
                             return exported;
                         })
                         .toList());
+    }
+
+    private static ExportedPlanNote toExported(PlanNote note) {
+        return new ExportedPlanNote()
+                .startDate(note.startDate())
+                .endDate(note.endDate())
+                .text(note.text())
+                .createdAt(toOffset(note.createdAt()));
     }
 
     private static ExportedShoppingList toExported(ShoppingList list) {

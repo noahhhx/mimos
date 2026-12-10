@@ -30,7 +30,8 @@ public final class ExportUpgrader {
             ExportUpgrader::allowPlannedFoods,
             ExportUpgrader::allowAddedShoppingItems,
             ExportUpgrader::allowRecipeRatings,
-            ExportUpgrader::addRecipeCollections);
+            ExportUpgrader::addRecipeCollections,
+            ExportUpgrader::allowPlanNotes);
 
     /** The version this instance exports. */
     public static final int CURRENT_VERSION = STEPS.size() + 1;
@@ -161,6 +162,15 @@ public final class ExportUpgrader {
 
     private static ObjectNode addRecipeCollections(ObjectNode document) {
         document.putArray("recipeCollections");
+        return document;
+    }
+
+    /**
+     * Version 11 (ADR-0038): the household's {@code planNotes}. Version 10
+     * had none, and a document without the section has no notes, so its data
+     * comes through unchanged.
+     */
+    private static ObjectNode allowPlanNotes(ObjectNode document) {
         return document;
     }
 

@@ -15,6 +15,7 @@ import io.github.noahhhx.mimos.planning.logging.MealLogDraft;
 import io.github.noahhhx.mimos.planning.logging.MealLogService;
 import io.github.noahhhx.mimos.planning.plan.MealPlanService;
 import io.github.noahhhx.mimos.planning.plan.MealType;
+import io.github.noahhhx.mimos.planning.plan.PlanNoteService;
 import io.github.noahhhx.mimos.planning.plan.PlannedItem;
 import io.github.noahhhx.mimos.planning.shopping.ShoppingListItemDraft;
 import io.github.noahhhx.mimos.planning.shopping.ShoppingListService;
@@ -55,6 +56,7 @@ import org.openapitools.model.ExportedIngredient;
 import org.openapitools.model.ExportedMealLog;
 import org.openapitools.model.ExportedMealPlan;
 import org.openapitools.model.ExportedPlanEntry;
+import org.openapitools.model.ExportedPlanNote;
 import org.openapitools.model.ExportedRecipe;
 import org.openapitools.model.ExportedRecipeCollection;
 import org.openapitools.model.ExportedShoppingList;
@@ -90,6 +92,7 @@ public class AccountImporter {
     private final RecipeCollectionService collections;
     private final IngredientService ingredients;
     private final MealPlanService mealPlans;
+    private final PlanNoteService planNotes;
     private final ShoppingListService shoppingLists;
     private final MealLogService mealLogs;
     private final FuelService fuel;
@@ -104,6 +107,7 @@ public class AccountImporter {
             RecipeCollectionService collections,
             IngredientService ingredients,
             MealPlanService mealPlans,
+            PlanNoteService planNotes,
             ShoppingListService shoppingLists,
             MealLogService mealLogs,
             FuelService fuel) {
@@ -115,6 +119,7 @@ public class AccountImporter {
         this.collections = collections;
         this.ingredients = ingredients;
         this.mealPlans = mealPlans;
+        this.planNotes = planNotes;
         this.shoppingLists = shoppingLists;
         this.mealLogs = mealLogs;
         this.fuel = fuel;
@@ -140,11 +145,12 @@ public class AccountImporter {
                 || ingredients.hasOwned(householdId)
                 || collections.hasOwned(householdId)
                 || mealPlans.hasEntries(householdId)
+                || planNotes.hasAny(householdId)
                 || shoppingLists.hasItems(householdId)
                 || mealLogs.hasLogs(importer.id())
                 || fuel.hasData(importer.id())) {
             throw new AccountNotEmptyException("Import needs an empty account. This one has recipes,"
-                    + " tabs, ingredients, planned meals, shopping lists, logged meals, fuel settings, or training."
+                    + " tabs, ingredients, planned meals, plan notes, shopping lists, logged meals, fuel settings, or training."
                     + " Import into a new account.");
         }
 
@@ -153,6 +159,9 @@ public class AccountImporter {
         run.importRecipes(present(document.getRecipes(), "recipes"));
         run.importCollections(present(document.getRecipeCollections(), "recipeCollections"));
         run.importPlans(present(document.getMealPlans(), "mealPlans"));
+        // Version 10 and earlier have no notes, and the upgrade step leaves the section out.
+        List<ExportedPlanNote> notes = document.getPlanNotes();
+        run.importPlanNotes(notes == null ? List.of() : notes);
         run.importShoppingLists(present(document.getShoppingLists(), "shoppingLists"));
         run.importLogs(present(document.getMealLogs(), "mealLogs"));
         run.importFuel(document.getFuelProfile(), present(document.getTrainingSessions(), "trainingSessions"));
@@ -353,6 +362,17 @@ public class AccountImporter {
                             present(entry.getServings(), "servings").doubleValue());
                     plannedMeals++;
                 });
+            });
+        }
+
+        void importPlanNotes(List<ExportedPlanNote> exported) {
+            eachAt("planNotes", exported, note -> {
+                planNotes.restore(
+                        household,
+                        present(note.getText(), "text"),
+                        present(note.getStartDate(), "startDate"),
+                        present(note.getEndDate(), "endDate"),
+                        present(note.getCreatedAt(), "createdAt").toInstant());
             });
         }
 
