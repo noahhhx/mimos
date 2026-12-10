@@ -95,6 +95,7 @@ public final class RecipeApiMapper {
                 .id(collection.id())
                 .name(collection.name())
                 .tags(collection.tags())
+                .filterTags(collection.filterTags())
                 .recipeIds(collection.recipeIds())
                 .pictureId(collection.pictureId())
                 .isDefault(collection.isDefault())
@@ -103,7 +104,11 @@ public final class RecipeApiMapper {
     }
 
     public static RecipeCollectionDraft toCollectionDraft(RecipeCollectionInput input) {
-        return new RecipeCollectionDraft(input.getName(), input.getTags(), input.getRecipeIds());
+        return new RecipeCollectionDraft(
+                input.getName(),
+                input.getTags(),
+                input.getFilterTags() == null ? List.of() : input.getFilterTags(),
+                input.getRecipeIds());
     }
 
     public static org.openapitools.model.CatalogIngredient toApiCatalogIngredient(CatalogIngredient entry) {

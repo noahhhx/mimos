@@ -68,17 +68,17 @@ public class RecipeCollectionService {
         RecipeCollectionDraft draft = validated(ownerId, submitted);
         UUID id = ids.generateId();
         repository.insert(id, ownerId, draft.name(), createdAt);
-        repository.replaceContents(id, draft.tags(), draft.recipeIds());
+        repository.replaceContents(id, draft.tags(), draft.filterTags(), draft.recipeIds());
         return get(ownerId, personId, id);
     }
 
-    /** Replaces the name, tags, and picks; the cover and everyone's defaults stay. */
+    /** Replaces the name, tags, filter tags, and picks; the cover and everyone's defaults stay. */
     public RecipeCollection replace(UUID ownerId, UUID personId, UUID collectionId, RecipeCollectionDraft submitted) {
         repository.lock(collectionId);
         requireOwned(ownerId, collectionId);
         RecipeCollectionDraft draft = validated(ownerId, submitted);
         repository.rename(collectionId, draft.name());
-        repository.replaceContents(collectionId, draft.tags(), draft.recipeIds());
+        repository.replaceContents(collectionId, draft.tags(), draft.filterTags(), draft.recipeIds());
         return get(ownerId, personId, collectionId);
     }
 
@@ -149,6 +149,7 @@ public class RecipeCollectionService {
         List<UUID> collectionIds =
                 rows.stream().map(RecipeCollectionRepository.Row::id).toList();
         Map<UUID, List<String>> tags = repository.tags(collectionIds);
+        Map<UUID, List<String>> filterTags = repository.filterTags(collectionIds);
         Map<UUID, List<UUID>> picks = repository.picks(collectionIds);
         Optional<UUID> chosen = repository.defaultOf(ownerId, personId);
         return rows.stream()
@@ -157,6 +158,7 @@ public class RecipeCollectionService {
                         row.ownerId(),
                         row.name(),
                         tags.getOrDefault(row.id(), List.of()),
+                        filterTags.getOrDefault(row.id(), List.of()),
                         picks.getOrDefault(row.id(), List.of()),
                         row.pictureId(),
                         row.createdAt(),
@@ -173,21 +175,9 @@ public class RecipeCollectionService {
         if (name.length() > MAX_NAME_LENGTH) {
             throw new IllegalArgumentException("name must be at most " + MAX_NAME_LENGTH + " characters");
         }
-        List<String> tags = draft.tags().stream()
-                .map(tag -> tag.strip().toLowerCase(Locale.ROOT))
-                .distinct()
-                .toList();
-        if (tags.size() > MAX_TAGS) {
-            throw new IllegalArgumentException("a tab can gather at most " + MAX_TAGS + " tags");
-        }
-        for (String tag : tags) {
-            if (tag.isEmpty()) {
-                throw new IllegalArgumentException("tag is required");
-            }
-            if (tag.length() > MAX_TAG_LENGTH) {
-                throw new IllegalArgumentException("tag must be at most " + MAX_TAG_LENGTH + " characters");
-            }
-        }
+        List<String> tags = normalisedTags(draft.tags(), "a tab can gather at most " + MAX_TAGS + " tags");
+        List<String> filterTags =
+                normalisedTags(draft.filterTags(), "a tab can filter by at most " + MAX_TAGS + " tags");
         List<UUID> picks = draft.recipeIds().stream().distinct().toList();
         if (picks.size() > MAX_PICKS) {
             throw new IllegalArgumentException("a tab can have at most " + MAX_PICKS + " picked recipes");
@@ -199,6 +189,25 @@ public class RecipeCollectionService {
                 throw new IllegalArgumentException("you have no recipe with id " + id);
             }
         }
-        return new RecipeCollectionDraft(name, tags, picks);
+        return new RecipeCollectionDraft(name, tags, filterTags, picks);
+    }
+
+    private static List<String> normalisedTags(List<String> submitted, String tooMany) {
+        List<String> tags = submitted.stream()
+                .map(tag -> tag.strip().toLowerCase(Locale.ROOT))
+                .distinct()
+                .toList();
+        if (tags.size() > MAX_TAGS) {
+            throw new IllegalArgumentException(tooMany);
+        }
+        for (String tag : tags) {
+            if (tag.isEmpty()) {
+                throw new IllegalArgumentException("tag is required");
+            }
+            if (tag.length() > MAX_TAG_LENGTH) {
+                throw new IllegalArgumentException("tag must be at most " + MAX_TAG_LENGTH + " characters");
+            }
+        }
+        return tags;
     }
 }

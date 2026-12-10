@@ -681,6 +681,11 @@ export type RecipeCollection = {
      */
     tags: Array<string>;
     /**
+     * Lowercase tags the tab offers as filters. Empty means every tag of its recipes. Older servers leave it out; read that as empty.
+     *
+     */
+    filterTags?: Array<string>;
+    /**
      * The recipes picked into the tab, personal or library, as a set.
      */
     recipeIds: Array<string>;
@@ -706,6 +711,10 @@ export type RecipeCollection = {
 export type RecipeCollectionInput = {
     name: string;
     tags: Array<string>;
+    /**
+     * Tags to offer as filters, with the rules of tags. Absent means none, so every tag. Older clients leave it out.
+     */
+    filterTags?: Array<string>;
     recipeIds: Array<string>;
 };
 
@@ -1308,6 +1317,10 @@ export type ExportedRecipePicture = {
 export type ExportedRecipeCollection = {
     name: string;
     tags: Array<string>;
+    /**
+     * The tags the tab offers as filters; absent or empty means every tag. Exports from older versions leave it out.
+     */
+    filterTags?: Array<string>;
     recipeIds: Array<string>;
     librarySlugs: Array<string>;
     /**

@@ -90,12 +90,16 @@ class RecipeCollectionRepository {
         }
     }
 
-    void replaceContents(UUID id, List<String> tags, List<UUID> recipeIds) {
+    void replaceContents(UUID id, List<String> tags, List<String> filterTags, List<UUID> recipeIds) {
         jdbc.update("delete from recipe_collection_tag where collection_id = ?", id);
+        jdbc.update("delete from recipe_collection_filter_tag where collection_id = ?", id);
         jdbc.update("delete from recipe_collection_recipe where collection_id = ?", id);
         jdbc.batchUpdate(
                 "insert into recipe_collection_tag (collection_id, tag) values (?, ?)",
                 tags.stream().map(tag -> new Object[] {id, tag}).toList());
+        jdbc.batchUpdate(
+                "insert into recipe_collection_filter_tag (collection_id, tag) values (?, ?)",
+                filterTags.stream().map(tag -> new Object[] {id, tag}).toList());
         jdbc.batchUpdate(
                 "insert into recipe_collection_recipe (collection_id, recipe_id) values (?, ?)",
                 recipeIds.stream().map(recipeId -> new Object[] {id, recipeId}).toList());
@@ -112,6 +116,13 @@ class RecipeCollectionRepository {
     Map<UUID, List<String>> tags(List<UUID> ids) {
         return children(
                 "select collection_id, tag from recipe_collection_tag where collection_id in (%s) order by tag",
+                ids, String.class);
+    }
+
+    Map<UUID, List<String>> filterTags(List<UUID> ids) {
+        return children(
+                "select collection_id, tag from recipe_collection_filter_tag where collection_id in (%s)"
+                        + " order by tag",
                 ids, String.class);
     }
 

@@ -119,6 +119,41 @@ class RecipeCollectionsEndpointTests extends ApiIntegrationTestSupport {
     }
 
     @Test
+    void aTabKeepsItsFilterTagsNormalisedAndAnAbsentListClearsThem() {
+        TestUser cook = user();
+        Map<String, Object> filtered = new java.util.HashMap<>(input("Breakfast", List.of("breakfast")));
+        filtered.put("filterTags", List.of(" Eggs ", "milk", "EGGS"));
+
+        JsonNode tab = cook.ok(HttpMethod.POST, COLLECTIONS, filtered);
+
+        assertThat(strings(tab.get("filterTags"))).containsExactly("eggs", "milk");
+        assertThat(strings(cook.ok(HttpMethod.GET, uri(tab), null).get("filterTags")))
+                .containsExactly("eggs", "milk");
+        JsonNode cleared = cook.ok(HttpMethod.PUT, uri(tab), input("Breakfast", List.of("breakfast")));
+        assertThat(cleared.get("filterTags")).isEmpty();
+        assertThat(cook.ok(HttpMethod.POST, COLLECTIONS, input("Plain", List.of()))
+                        .get("filterTags"))
+                .isEmpty();
+    }
+
+    @Test
+    void invalidFilterTagsAreRefused() {
+        TestUser cook = user();
+        assertThat(cook.status(HttpMethod.POST, COLLECTIONS, withFilterTags(List.of(" "))))
+                .isEqualTo(400);
+        assertThat(cook.status(HttpMethod.POST, COLLECTIONS, withFilterTags(List.of("x".repeat(31)))))
+                .isEqualTo(400);
+        assertThat(cook.status(
+                        HttpMethod.POST,
+                        COLLECTIONS,
+                        withFilterTags(java.util.stream.IntStream.range(0, 13)
+                                .mapToObj(i -> "tag" + i)
+                                .toList())))
+                .isEqualTo(400);
+        assertThat(cook.ok(HttpMethod.GET, COLLECTIONS, null)).isEmpty();
+    }
+
+    @Test
     void tabsAreListedOldestFirstAndNamesAreUniqueIgnoringCase() {
         TestUser cook = user();
         cook.ok(HttpMethod.POST, COLLECTIONS, input("Breakfasts", List.of("breakfast")));
@@ -313,6 +348,12 @@ class RecipeCollectionsEndpointTests extends ApiIntegrationTestSupport {
         Arrays.stream(tags).forEach(tagArray::add);
         cook.ok(HttpMethod.PUT, "/api/v1/recipes/" + id, detail);
         return id;
+    }
+
+    private static Map<String, Object> withFilterTags(List<String> filterTags) {
+        Map<String, Object> body = new java.util.HashMap<>(input("Filtered", List.of()));
+        body.put("filterTags", filterTags);
+        return body;
     }
 
     private static Map<String, Object> input(String name, List<String> tags, UUID... recipeIds) {

@@ -218,6 +218,7 @@ public class AccountExporter {
         return new ExportedRecipeCollection()
                 .name(tab.name())
                 .tags(tab.tags())
+                .filterTags(tab.filterTags())
                 .recipeIds(tab.recipeIds().stream().filter(ownedIds::contains).toList())
                 .librarySlugs(tab.recipeIds().stream()
                         .map(librarySlugs::get)

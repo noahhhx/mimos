@@ -1200,7 +1200,9 @@ paths:
         characters after trimming, and unique in the household ignoring case
         (a taken name is a 409). tags (at most 12, each at most 30
         characters) are trimmed and lowercased, and match recipe tags
-        ignoring case. recipeIds picks recipes by id, from listMyRecipes or
+        ignoring case. filterTags, optional and with the same rules, are the
+        tags the tab offers as filters; none means every tag of its recipes.
+        recipeIds picks recipes by id, from listMyRecipes or
         listLibraryRecipes; an id that is not one of the household's recipes
         or a library recipe is a 400. Either list may be empty, so a tab can
         be made empty and filled later. A new tab has no picture and is
@@ -1252,9 +1254,9 @@ paths:
       operationId: replaceRecipeCollection
       summary: Replace a recipe tab's name, tags, and picks
       description: >
-        Replaces name, tags, and recipeIds with the rules of
-        createRecipeCollection, so send all three (read the tab first with
-        getRecipeCollection). The picture and everyone's default stay.
+        Replaces name, tags, filterTags, and recipeIds with the rules of
+        createRecipeCollection, so send all four (read the tab first with
+        getRecipeCollection); an absent filterTags clears it. The picture and everyone's default stay.
       requestBody:
         required: true
         content:
@@ -3064,6 +3066,13 @@ components:
           description: Lowercase; a recipe with any of them is in the tab.
           items:
             type: string
+        filterTags:
+          type: array
+          description: >
+            Lowercase tags the tab offers as filters. Empty means every tag of
+            its recipes. Older servers leave it out; read that as empty.
+          items:
+            type: string
         recipeIds:
           type: array
           description: The recipes picked into the tab, personal or library, as a set.
@@ -3094,6 +3103,11 @@ components:
           type: string
         tags:
           type: array
+          items:
+            type: string
+        filterTags:
+          type: array
+          description: Tags to offer as filters, with the rules of tags. Absent means none, so every tag. Older clients leave it out.
           items:
             type: string
         recipeIds:
@@ -3884,6 +3898,11 @@ components:
           type: string
         tags:
           type: array
+          items:
+            type: string
+        filterTags:
+          type: array
+          description: The tags the tab offers as filters; absent or empty means every tag. Exports from older versions leave it out.
           items:
             type: string
         recipeIds:
