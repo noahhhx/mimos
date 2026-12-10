@@ -111,6 +111,19 @@ class RecipeOrderTest {
     }
 
     @Test
+    fun `a tab offers only its filter tags that its recipes have`() {
+        val all = listOf("Breakfast", "eggs", "milk", "sausage")
+        assertEquals(all, filterTagsFor(all, null))
+        assertEquals(all, filterTagsFor(all, emptyList()))
+        assertEquals(
+            listOf("eggs", "sausage"),
+            filterTagsFor(all, listOf("sausage", "eggs", "bacon")),
+        )
+        assertEquals(listOf("Breakfast"), filterTagsFor(all, listOf("breakfast")))
+        assertEquals(emptyList(), filterTagsFor(all, listOf("bacon")))
+    }
+
+    @Test
     fun `a selected tag the tab no longer offers is not applied`() {
         assertEquals(setOf("quick"), activeTags(listOf("quick", "soup"), setOf("quick", "baking")))
         assertEquals(emptySet(), activeTags(emptyList(), setOf("quick")))
