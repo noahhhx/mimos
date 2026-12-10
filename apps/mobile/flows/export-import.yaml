@@ -83,5 +83,7 @@ tags:
 - tapOn:
     text: Import
     below: Export file
-- assertVisible: Import needs an empty account. This one has recipes.*
+# The API writes this message, and android-skew runs this flow against the last release's API,
+# so match only the words every release has.
+- assertVisible: Import needs an empty account.*
 - takeScreenshot: not-empty
