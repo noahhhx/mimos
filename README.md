@@ -1,0 +1,1 @@
+Screenshots and videos shown in pull request descriptions, uploaded by .agents/skills/verify-mimos/scripts/pr-media. Not code; never merged.
