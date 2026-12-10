@@ -11,6 +11,9 @@ export const WEB_ONLY_BY_DESIGN: Readonly<Record<string, string>> = {
   getSharedRecipePicture: "a share link is a web URL, which the app does not open (ADR-0037)",
   importSharedRecipe:
     "a share link is a web URL, so the person imports through it and the copy then appears in the app (ADR-0037)",
+  addPlanNote: "the app does not show plan notes yet (ADR-0038)",
+  updatePlanNote: "the app does not show plan notes yet (ADR-0038)",
+  deletePlanNote: "the app does not show plan notes yet (ADR-0038)",
 };
 
 const HTTP_METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"];

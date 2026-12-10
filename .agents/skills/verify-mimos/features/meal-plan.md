@@ -11,6 +11,7 @@ suggests a cuisine for the week.
 - `plan-recipe`: `Add <Slot> for <day>` opens the dialog `Pick a meal`, and a pick fills the cell.
 - `plan-food`: plan a catalog food (banana) or a barcode product without a recipe.
 - `plan-totals`: each day's `Planned for <day>: <kcal> of <target> kcal` updates live.
+- `plan-notes`: the Notes row: `Add note for <day>` opens the inspector's `Note`, `From`, and `To`; a run of days is one chip that carries into the next week.
 - `plan-week-nav`: `Week of <date>`, with previous and next weeks.
 - `plan-shared-week`: household members see and plan the same week (the `Whose meals` tabs).
 - `plan-country-week`: opt in on Plugins, spin the wheel, choose or change a country.
@@ -47,6 +48,11 @@ Preconditions:
   Log's `What` offers `Egg` before `Fresh egg pasta`, and never the
   chicken. Screenshots of each picker, the plan one also at 390 px, land in
   the run.
+- **Notes.** `$S/harness ui plan-notes`. In a fresh account it adds a
+  note on Wednesday and a holiday from Friday to next Tuesday, stacks a
+  third note under the holiday, steps to next week to see the holiday
+  clipped, then edits and removes. `apiAs(page)("GET",
+  "/api/v1/plans/<monday>")` lists them under `notes`.
 - **Totals.** `$S/harness ui planned-totals --run latest`.
 - **Shared week.** `$S/harness ui shared-week --run latest` and
   `$S/harness ui household --run latest`.
