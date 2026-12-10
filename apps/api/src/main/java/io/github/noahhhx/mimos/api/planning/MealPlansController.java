@@ -8,10 +8,14 @@ import io.github.noahhhx.mimos.api.identity.UserProfileRecord;
 import io.github.noahhhx.mimos.planning.plan.MealPlan;
 import io.github.noahhhx.mimos.planning.plan.MealPlanService;
 import io.github.noahhhx.mimos.planning.plan.MealType;
+import io.github.noahhhx.mimos.planning.plan.PlanNote;
+import io.github.noahhhx.mimos.planning.plan.PlanNoteService;
 import io.github.noahhhx.mimos.planning.plan.PlannedItem;
 import io.github.noahhhx.mimos.planning.plan.PlannedMeal;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import org.openapitools.api.PlanningApi;
@@ -19,6 +23,8 @@ import org.openapitools.model.MealPlanEntry;
 import org.openapitools.model.MealPlanEntryInput;
 import org.openapitools.model.MealPlanEntryPatch;
 import org.openapitools.model.Person;
+import org.openapitools.model.PlanNoteInput;
+import org.openapitools.model.PlanNotePatch;
 import org.openapitools.model.PlannedFood;
 import org.openapitools.model.PlannedFoodInput;
 import org.openapitools.model.PlannedTotals;
@@ -36,12 +42,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class MealPlansController implements PlanningApi {
 
     private final MealPlanService mealPlanService;
+    private final PlanNoteService planNotes;
     private final CurrentUserService currentUser;
     private final HouseholdService households;
 
     public MealPlansController(
-            MealPlanService mealPlanService, CurrentUserService currentUser, HouseholdService households) {
+            MealPlanService mealPlanService,
+            PlanNoteService planNotes,
+            CurrentUserService currentUser,
+            HouseholdService households) {
         this.mealPlanService = mealPlanService;
+        this.planNotes = planNotes;
         this.currentUser = currentUser;
         this.households = households;
     }
@@ -54,9 +65,56 @@ public class MealPlansController implements PlanningApi {
         List<MealPlanEntry> entries = plan.entries().stream()
                 .map(entry -> toApiEntry(entry, members, caller.id()))
                 .toList();
+        List<org.openapitools.model.PlanNote> notes =
+                planNotes
+                        .overlapping(
+                                caller.householdId(),
+                                plan.startDate(),
+                                plan.startDate().plusDays(6))
+                        .stream()
+                        .map(MealPlansController::toApiNote)
+                        .toList();
         return ResponseEntity.ok(new org.openapitools.model.MealPlan()
                 .startDate(plan.startDate())
-                .entries(entries));
+                .entries(entries)
+                .notes(notes));
+    }
+
+    @Override
+    public ResponseEntity<org.openapitools.model.PlanNote> addPlanNote(PlanNoteInput input) {
+        // The generated model does not enforce `required`, so a missing field is checked here.
+        if (input.getText() == null || input.getStartDate() == null) {
+            throw new IllegalArgumentException("A note needs text and a startDate.");
+        }
+        UUID householdId = currentUser.requireProfile().householdId();
+        PlanNote note = planNotes.add(householdId, input.getText(), input.getStartDate(), input.getEndDate());
+        return ResponseEntity.status(201).body(toApiNote(note));
+    }
+
+    @Override
+    public ResponseEntity<org.openapitools.model.PlanNote> updatePlanNote(UUID noteId, PlanNotePatch patch) {
+        if (patch.getText() == null && patch.getStartDate() == null && patch.getEndDate() == null) {
+            throw new IllegalArgumentException("Send text, startDate, endDate, or any of them.");
+        }
+        UUID householdId = currentUser.requireProfile().householdId();
+        PlanNote note =
+                planNotes.update(householdId, noteId, patch.getText(), patch.getStartDate(), patch.getEndDate());
+        return ResponseEntity.ok(toApiNote(note));
+    }
+
+    @Override
+    public ResponseEntity<Void> deletePlanNote(UUID noteId) {
+        planNotes.remove(currentUser.requireProfile().householdId(), noteId);
+        return ResponseEntity.noContent().build();
+    }
+
+    private static org.openapitools.model.PlanNote toApiNote(PlanNote note) {
+        return new org.openapitools.model.PlanNote()
+                .id(note.id())
+                .startDate(note.startDate())
+                .endDate(note.endDate())
+                .text(note.text())
+                .createdAt(OffsetDateTime.ofInstant(note.createdAt(), ZoneOffset.UTC));
     }
 
     @Override
