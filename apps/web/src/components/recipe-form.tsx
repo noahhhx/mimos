@@ -10,6 +10,7 @@ import {
   estimateRecipeNutrition,
   getRecipe,
   listIngredients,
+  listLibraryRecipes,
   listMyRecipes,
   replaceRecipe,
   type CatalogIngredient,
@@ -20,6 +21,7 @@ import {
   type RecipeSummary,
 } from "@mimos/api-client";
 
+import { Combobox } from "@/components/combobox";
 import { IngredientPicker } from "@/components/ingredient-picker";
 import { NewIngredient } from "@/components/new-ingredient";
 import { PerServing } from "@/components/per-serving";
@@ -40,9 +42,11 @@ import {
 import {
   EMPTY_INGREDIENT,
   formValuesOf,
+  tagSuggestions,
   toEstimateInput,
   toRecipeInput,
   unitChoices,
+  withTag,
   type IngredientRow,
   type RecipeFormValues,
 } from "@/lib/recipe-input";
@@ -97,6 +101,7 @@ export function RecipeForm({
   const [saving, setSaving] = useState(false);
   const [catalog, setCatalog] = useState<CatalogIngredient[]>([]);
   const [recipes, setRecipes] = useState<RecipeSummary[]>([]);
+  const [knownTags, setKnownTags] = useState<string[]>([]);
   const [estimate, setEstimate] = useState<Estimate>();
   const [adding, setAdding] = useState<{ index: number; name: string; basis: NutritionBasis }>();
   const calculated = values.nutritionSource === "INGREDIENTS";
@@ -108,8 +113,12 @@ export function RecipeForm({
   useEffect(() => {
     void listIngredients({ client: apiClient }).then((result) => setCatalog(result.data ?? []));
     // A recipe never offers itself as something it can use.
-    void listMyRecipes({ client: apiClient }).then((result) =>
-      setRecipes((result.data ?? []).filter((recipe) => recipe.id !== initial?.id)),
+    void Promise.all([listMyRecipes({ client: apiClient }), listLibraryRecipes({ client: apiClient })]).then(
+      ([mine, library]) => {
+        setRecipes((mine.data ?? []).filter((recipe) => recipe.id !== initial?.id));
+        const all = [...(mine.data ?? []), ...(library.data ?? [])].flatMap((recipe) => recipe.tags);
+        setKnownTags([...new Set(all.map((tag) => tag.trim().toLowerCase()).filter(Boolean))].sort());
+      },
     );
   }, [initial?.id]);
 
@@ -223,10 +232,17 @@ export function RecipeForm({
           <input type="number" min={0} max={1440} step={1} {...field("cookMinutes")} />
         </label>
       </div>
-      <label>
-        Tags (comma-separated)
-        <input {...field("tags")} placeholder="dinner, vegetarian" />
-      </label>
+      <Combobox
+        label="Tags (comma-separated)"
+        ariaLabel="Tags (comma-separated)"
+        value={values.tags}
+        placeholder="dinner, vegetarian"
+        options={tagSuggestions(values.tags, knownTags)}
+        keyOf={(tag) => tag}
+        renderOption={(tag) => <span>{tag}</span>}
+        onType={(tags) => set({ tags })}
+        onChoose={(tag) => set({ tags: withTag(values.tags, tag) })}
+      />
 
       <PicturesField
         recipeId={savedId}

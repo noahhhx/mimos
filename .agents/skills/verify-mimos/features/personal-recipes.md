@@ -9,6 +9,7 @@ into tabs, and shares them by link.
 ## Sub-features
 
 - `recipe-create`: the `New recipe` form saves and lands on `/app/recipes/<uuid>`.
+- `recipe-tag-suggestions`: `Tags (comma-separated)` suggests existing tags; choosing one fills it in.
 - `recipe-form-errors`: per-row errors, browser-blocked input, and Enter submits.
 - `recipe-edit`: edit or cancel, with repeated tags, partial nutrition, and unmeasured lines.
 - `recipe-nutrition`: lines link to catalog ingredients, and totals update as you type.
@@ -52,6 +53,7 @@ Preconditions:
   where r.title like 'Harness soup %' order by r.created_at desc limit 1"
   --run latest`. Expect 1 row with servings 2, prep 10, cook 20, and
   ingredients 1.
+- **Tag suggestions.** `$S/harness ui recipe-tag-suggestions --run latest`.
 - **Form errors.** `$S/harness ui recipe-form-errors --run latest`.
 - **Edit.** `$S/harness ui edit-recipe --run latest`.
 - **Nutrition.** `$S/harness ui calculated-nutrition --run latest` and
