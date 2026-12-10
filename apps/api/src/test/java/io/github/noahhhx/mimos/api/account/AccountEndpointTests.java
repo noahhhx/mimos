@@ -105,6 +105,22 @@ class AccountEndpointTests extends ApiIntegrationTestSupport {
         plan(api, source, MONDAY, "DINNER", soupId, 2);
         plan(api, source, MONDAY.plusDays(1), "BREAKFAST", shakshukaId, 1);
         plan(api, source, MONDAY.plusDays(2), "LUNCH", toastId, 1.5);
+        send(
+                api,
+                source,
+                "POST",
+                "/api/v1/plan-notes",
+                objectMapper
+                        .createObjectNode()
+                        .put("text", "Holiday in Spain")
+                        .put("startDate", MONDAY.plusDays(5).toString())
+                        .put("endDate", MONDAY.plusDays(12).toString()));
+        send(
+                api,
+                source,
+                "POST",
+                "/api/v1/plan-notes",
+                objectMapper.createObjectNode().put("text", "Restaurant").put("startDate", MONDAY.toString()));
         JsonNode list = send(api, source, "POST", "/api/v1/plans/" + MONDAY + "/shopping-list", null);
         String firstItem = list.get("items").get(0).get("id").asText();
         send(
@@ -136,6 +152,11 @@ class AccountEndpointTests extends ApiIntegrationTestSupport {
                         .asBoolean())
                 .isTrue();
         assertThat(exported.get("mealLogs")).hasSize(3);
+        JsonNode exportedNotes = exported.get("planNotes");
+        assertThat(exportedNotes).hasSize(2);
+        assertThat(exportedNotes.get(0).get("text").asText()).isEqualTo("Restaurant");
+        assertThat(exportedNotes.get(1).get("endDate").asText())
+                .isEqualTo(MONDAY.plusDays(12).toString());
         assertThat(pictureData(recipeTitled(exported, "Export Soup")))
                 .containsExactly(base64(TestPictures.PNG), base64(jpeg));
         assertThat(pictureData(recipeTitled(exported, "Export Toast"))).isEmpty();
@@ -166,6 +187,8 @@ class AccountEndpointTests extends ApiIntegrationTestSupport {
 
         JsonNode reexported = exportFrom(api, target);
         assertThat(comparable(reexported)).isEqualTo(comparable(exported));
+        assertThat(get(api, target, "/api/v1/plans/" + MONDAY.plusDays(7)).get("notes"))
+                .hasSize(1);
         List<String> importedIds = new ArrayList<>();
         reexported
                 .get("recipes")
@@ -439,6 +462,17 @@ class AccountEndpointTests extends ApiIntegrationTestSupport {
         assertThat(withTab.status(HttpMethod.POST, "/api/v1/account/import", fixture()))
                 .isEqualTo(409);
         assertThat(withTab.ok(HttpMethod.GET, "/api/v1/recipes", null)).isEmpty();
+    }
+
+    @Test
+    void aPlanNoteAloneMakesAnAccountNotEmpty() {
+        TestUser withNote = new TestUser(port, objectMapper, jdbc);
+        withNote.ok(HttpMethod.POST, "/api/v1/plan-notes", Map.of("text", "Only a note", "startDate", "2026-10-05"));
+
+        assertThat(withNote.status(HttpMethod.POST, "/api/v1/account/import", fixture()))
+                .isEqualTo(409);
+        assertThat(withNote.ok(HttpMethod.GET, "/api/v1/plans/2026-10-05", null).get("notes"))
+                .hasSize(1);
     }
 
     @Test
