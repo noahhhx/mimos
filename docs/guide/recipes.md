@@ -86,6 +86,14 @@ recipes** and **Library**.
 
 ![The app's Recipes tab, showing the gallery of two tabs with covers](../assets/screenshots/android-recipe-tabs.png)
 
+### Hiding a tab
+
+Open a tab and press **Hide tab** to drop it from the tab bar, even
+**Library**. The bar then ends with **Show hidden**, which lists hidden tabs
+again, dimmed; **Hide again** puts them away. To bring a tab back, open
+it and press **Hide tab** again. Hiding is per browser, and **Tabs** can't
+be hidden. If **My recipes** is hidden, Recipes opens on **Library**.
+
 ## Cooking from a recipe
 
 Open a recipe to cook from it: ingredients on the left, method on the
