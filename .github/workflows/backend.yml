@@ -15,10 +15,29 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: maven
+
+      # The Maven repository, keyed on the poms. setup-java's cache: maven gave
+      # this job and dependency-graph.yml one key, and dependency-graph, done
+      # first, saved only the poms it resolves. This job then downloaded every
+      # plugin and jar from Maven Central, which answers 429 under load. It saves
+      # the entry on main; dependency-graph.yml restores it.
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
 
       - name: Check formatting
         run: ./mvnw -B spotless:check
 
       - name: Build and test
         run: ./mvnw -B verify
+
+      - uses: actions/cache/save@v6
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
