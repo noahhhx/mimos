@@ -15,7 +15,8 @@ the current tab, so "beef" also finds a chili made with beef mince.
 Tag buttons show every tag in the current tab. Press one to show only
 recipes with that tag; press more to narrow further, since a recipe must
 have every chosen tag. Press a tag again, or **Clear tags**, to widen the
-list. Tab counts stay totals.
+list. Tab counts stay totals. A tab can offer only some of its tags; see
+[Making a tab](#making-a-tab).
 
 ![The recipe book, showing the Library tab](../assets/screenshots/recipes.png)
 
@@ -38,10 +39,13 @@ A recipe can be in several tabs. Tabs belong to your
    cover. Mimos shrinks it like [recipe pictures](#pictures).
 4. Under **Tags**, press the tags the tab gathers by. To use a tag no
    recipe has yet, type it in **New tag** and choose **Add tag**.
-5. Under **Recipes**, tick recipes to keep in the tab whatever their tags.
+5. Optional: under **Filters**, press the tags this tab offers as tag
+   buttons. Choose none to show every tag. A chosen tag that no recipe in
+   the tab has isn't shown.
+6. Under **Recipes**, tick recipes to keep in the tab whatever their tags.
    Search to find one.
-6. Optional: tick **Open Recipes on this tab**.
-7. Choose **Create tab**.
+7. Optional: tick **Open Recipes on this tab**.
+8. Choose **Create tab**.
 
 ![The tab form, with a cover, a tag, and two picked recipes](../assets/screenshots/recipe-tabs-form.png)
 
