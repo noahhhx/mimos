@@ -29,7 +29,15 @@ import {
   recipeTags,
   type RecipeSort,
 } from "@/lib/recipe-order";
-import { parseHiddenTabs, sameTab, tabFromParam, tabParam, toggleHiddenTab, type RecipeTab } from "@/lib/recipe-tabs";
+import {
+  filterTagsFor,
+  parseHiddenTabs,
+  sameTab,
+  tabFromParam,
+  tabParam,
+  toggleHiddenTab,
+  type RecipeTab,
+} from "@/lib/recipe-tabs";
 
 /**
  * The recipe book: your own recipes and the curated library side by side,
@@ -215,7 +223,10 @@ function RecipeBook() {
         : members !== null && members.key === membersKey
           ? members.recipes
           : null;
-  const availableTags = recipeTags(tabRecipes ?? []);
+  const availableTags = filterTagsFor(
+    recipeTags(tabRecipes ?? []),
+    tab?.kind === "collection" ? opened?.filterTags : undefined,
+  );
   const activeTags = new Set([...selectedTags].filter((tag) => availableTags.includes(tag)));
   const displayedRecipes = tabRecipes === null ? null : orderRecipes(tabRecipes, sort, activeTags);
 

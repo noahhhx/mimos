@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import type { RecipeCollection, RecipeCollectionInput } from "@mimos/api-client";
 
 import {
+  filterTagsFor,
   landingTab,
   normalizeTag,
   parseHiddenTabs,
@@ -14,6 +15,7 @@ import {
   tabParam,
   tagChoices,
   toCollectionInput,
+  toggleFilterTag,
   toggleHiddenTab,
   toggleTag,
   togglePick,
@@ -118,10 +120,34 @@ describe("draft edits", () => {
     ]);
   });
 
+  it("toggles filter tags apart from tags", () => {
+    const filtered = toggleFilterTag(toggleFilterTag(draft, "eggs"), "milk");
+    assert.deepEqual(filtered.filterTags, ["eggs", "milk"]);
+    assert.deepEqual(filtered.tags, []);
+    assert.deepEqual(toggleFilterTag(filtered, "eggs").filterTags, ["milk"]);
+  });
+
+  it("carries a tab's filter tags into its draft and input", () => {
+    const saved = { ...collection(), filterTags: ["eggs"] };
+    const edited = tabDraftOf(saved);
+    assert.deepEqual(edited.filterTags, ["eggs"]);
+    assert.deepEqual(toCollectionInput(edited), {
+      input: { name: "Soups", tags: [], filterTags: ["eggs"], recipeIds: [] },
+    });
+    assert.deepEqual(tabDraftOf(collection()).filterTags, []);
+  });
+
+  it("refuses more than 12 filters", () => {
+    const many = Array.from({ length: 13 }, (_, i) => `t${i}`);
+    assert.deepEqual(toCollectionInput({ ...draft, name: "Soups", filterTags: many }), {
+      errors: ["A tab can have at most 12 filters."],
+    });
+  });
+
   it("requires a name and trims it", () => {
     assert.deepEqual(toCollectionInput({ ...draft, name: "  " }), { errors: ["Give the tab a name."] });
     assert.deepEqual(toCollectionInput({ ...draft, name: " Soups " }), {
-      input: { name: "Soups", tags: [], recipeIds: [] },
+      input: { name: "Soups", tags: [], filterTags: [], recipeIds: [] },
     });
   });
 });
@@ -259,5 +285,23 @@ describe("hidden tabs", () => {
     assert.deepEqual(landingTab([tab("a", true)], hidden), { kind: "collection", id: "a" });
     assert.deepEqual(landingTab([tab("a")], hidden), { kind: "gallery" });
     assert.deepEqual(tabFromParam("mine", [], hidden), { kind: "mine" });
+  });
+});
+
+describe("filterTagsFor", () => {
+  const all = ["Breakfast", "eggs", "milk", "sausage", "toast"];
+
+  it("offers every tag when none are chosen", () => {
+    assert.deepEqual(filterTagsFor(all, []), all);
+    assert.deepEqual(filterTagsFor(all, undefined), all);
+  });
+
+  it("keeps only the chosen tags, in order, ignoring case", () => {
+    assert.deepEqual(filterTagsFor(all, ["sausage", "breakfast", "eggs"]), ["Breakfast", "eggs", "sausage"]);
+  });
+
+  it("hides a chosen tag no recipe has", () => {
+    assert.deepEqual(filterTagsFor(all, ["eggs", "bacon"]), ["eggs"]);
+    assert.deepEqual(filterTagsFor(all, ["bacon"]), []);
   });
 });

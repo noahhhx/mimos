@@ -29,6 +29,7 @@ import {
   saveTab,
   tabDraftOf,
   tagChoices,
+  toggleFilterTag,
   togglePick,
   toggleTag,
   type SaveProgress,
@@ -85,6 +86,7 @@ export function RecipeTabForm({ initial }: { initial?: RecipeCollection }) {
   }, [initial?.recipeIds]);
 
   const tags = tagChoices(recipes ?? [], draft.tags);
+  const filterChoices = tagChoices(recipes ?? [], draft.filterTags);
   const needle = pickQuery.trim().toLowerCase();
   const pickable = (recipes ?? []).filter((recipe) => needle === "" || recipe.title.toLowerCase().includes(needle));
 
@@ -251,6 +253,28 @@ export function RecipeTabForm({ initial }: { initial?: RecipeCollection }) {
           Add tag
         </button>
       </div>
+
+      <h2>Filters</h2>
+      <p className="muted">Tags to filter this tab by. Choose none to show them all.</p>
+      {filterChoices.length > 0 && (
+        // biome-ignore lint/a11y/useSemanticElements: a <fieldset> has the same group role but brings its own border, padding, and form semantics.
+        <div className="button-row" role="group" aria-label="Filters">
+          {filterChoices.map((tag) => {
+            const active = draft.filterTags.includes(tag);
+            return (
+              <button
+                key={tag}
+                type="button"
+                className={active ? "button small tag-filter" : "button secondary small tag-filter"}
+                aria-pressed={active}
+                onClick={() => setDraft(toggleFilterTag(draft, tag))}
+              >
+                {tag}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <h2>Recipes</h2>
       <p className="muted">Pick recipes to keep in the tab whatever their tags. {draft.recipeIds.length} picked.</p>
