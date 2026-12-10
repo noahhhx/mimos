@@ -108,7 +108,8 @@ Tag the commit on main and push the tag: `git tag v0.1.0 && git push
 origin v0.1.0` (or `v0.1.0-rc.1` for a candidate). The tagged commit's
 `pom.xml` may still say `0.1.0-SNAPSHOT`; the tag decides. Then raise
 every `pom.xml`'s version on main above the tag's, to the next patch's
-snapshot (`0.1.1-SNAPSHOT` after `v0.1.0`). Main's debug app takes that
+snapshot (`0.1.1-SNAPSHOT` after `v0.1.0`), in a pull request: main's
+ruleset takes no direct pushes. Main's debug app takes that
 version, and an app below its server tells people a newer app is out, so
 `android-skew` fails on a main left behind its last release. CI's
 `release-apk` runs once every other job passes: it uploads

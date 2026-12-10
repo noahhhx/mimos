@@ -29,4 +29,6 @@ nothing else), so their commits land on main as they are:
   description: screenshots or a video from the running app, via the
   `verify-mimos` skill. Otherwise say `No visible change: <why>`. CI's
   "Screenshots for visible changes" fails otherwise.
-- Merge only when every check passes.
+- Main's ruleset takes changes only through a pull request whose "CI
+  passed" and "Screenshots for visible changes" checks pass, and nobody
+  bypasses it.
