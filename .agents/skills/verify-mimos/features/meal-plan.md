@@ -41,6 +41,12 @@ Preconditions:
   "banana"` and no `recipeId`. From outside, run `$S/harness sql "select
   count(*) from meal_plan_entry where created_at > now() - interval '10
   minutes'" --run latest`.
+- **Food search.** `$S/harness ui food-search`. In a fresh account with
+  `Fresh egg pasta` and `Salt and pepper chicken` (an egg line), typing
+  `egg` in `Pick a meal`, the recipe form's `Ingredient 1 name`, and the
+  Log's `What` offers `Egg` before `Fresh egg pasta`, and never the
+  chicken. Screenshots of each picker, the plan one also at 390 px, land in
+  the run.
 - **Totals.** `$S/harness ui planned-totals --run latest`.
 - **Shared week.** `$S/harness ui shared-week --run latest` and
   `$S/harness ui household --run latest`.

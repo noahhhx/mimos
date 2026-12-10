@@ -146,6 +146,7 @@ test("ui: scenarios are the spec files in tools/harness/scenarios", () => {
     "country-wheel",
     "create-recipe",
     "edit-recipe",
+    "food-search",
     "fuel-profile",
     "fuel-targets",
     "household",
