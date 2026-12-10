@@ -28,6 +28,7 @@ directory. Below, `S=.agents/skills/verify-mimos/scripts`, run from the repo roo
 | `$S/doctor [--ports]` | Read-only readiness check. Exit 0 ready, 1 not ready (`FAIL` lines), 2 someone else's stack. |
 | `$S/harness <cmd> …` | `devenv shell -- harness <cmd>` with `COMPOSE_PROJECT_NAME=mimos-verify`. Use it for **every** harness command in a verification. |
 | `$S/cleanup [--keep-data]` | `harness reset` (or `down`) for mimos-verify only; evidence stays. |
+| `$S/pr-media <pr> <file>...` | Uploads screenshots or videos to the `pr-media` branch and prints Markdown for the PR description. |
 
 ## Launch
 
@@ -146,6 +147,15 @@ Proof standards:
   the API, Keycloak, or Postgres.
 - A failing run is evidence too: report it with its `summary.md` path.
 - Report the run folder path(s) and the scenario name(s) with your result.
+- A pull request with a visible change (web, Android, Keycloak theme) shows
+  it in its description, and CI checks that (`AGENTS.md`). Take the
+  screenshots from the run, adding `page.screenshot` at phone (390 px) and
+  desktop width where layout changed. For a video of a passing run, add
+  `test.use({ video: "on" })` to the scenario while you record, since
+  videos are kept only on failure by default. Then run
+  `$S/pr-media <pr> <file>...` and paste its output under "Screenshots or
+  video". Upload after `gh pr create`, which gives you the number, then
+  `gh pr edit <pr> --body-file <file>`.
 - `harness prune` keeps the newest 50 runs and any from the last 7 days. To
   keep a proof longer, copy its run folder out of `.harness/runs/`.
 

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Upload screenshots or videos for a pull request's description, and print
+# the Markdown to paste into it.
+#   .agents/skills/verify-mimos/scripts/pr-media <pr-number> <file>...
+# gh cannot attach files to a PR body, so the files go to the repo's
+# `pr-media` branch (an orphan branch holding only media, created on first
+# use) at pr-<number>/<file name>, through the GitHub API; the local
+# checkout is untouched. Re-uploading a name replaces it. Images render
+# inline; GitHub shows a video as a link.
+set -euo pipefail
+(($# >= 2)) || { echo "usage: $0 <pr-number> <file>..." >&2; exit 64; }
+pr="$1"; shift
+[[ "$pr" =~ ^[0-9]+$ ]] || { echo "not a PR number: $pr" >&2; exit 64; }
+for file in "$@"; do [[ -f "$file" ]] || { echo "no such file: $file" >&2; exit 66; }; done
+command -v jq >/dev/null || { echo "jq not on PATH; run inside devenv shell" >&2; exit 1; }
+repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)
+gh pr view "$pr" --repo "$repo" --json number >/dev/null
+branch="pr-media"
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+
+if ! gh api "repos/$repo/git/ref/heads/$branch" >/dev/null 2>&1; then
+  readme="Screenshots and videos shown in pull request descriptions, uploaded by .agents/skills/verify-mimos/scripts/pr-media. Not code; never merged."
+  tree=$(jq -n --arg c "$readme" '{tree: [{path: "README.md", mode: "100644", type: "blob", content: $c}]}' |
+    gh api -X POST "repos/$repo/git/trees" --input - -q .sha)
+  commit=$(jq -n --arg t "$tree" '{message: "chore: start the pr-media branch", tree: $t, parents: []}' |
+    gh api -X POST "repos/$repo/git/commits" --input - -q .sha)
+  jq -n --arg s "$commit" --arg r "refs/heads/$branch" '{ref: $r, sha: $s}' |
+    gh api -X POST "repos/$repo/git/refs" --input - >/dev/null
+  echo "created branch $branch" >&2
+fi
+
+for file in "$@"; do
+  name=$(basename "$file" | tr ' ' '-')
+  path="pr-$pr/$name"
+  base64 -w0 "$file" >"$tmp/content"
+  sha=$(gh api "repos/$repo/contents/$path?ref=$branch" -q .sha 2>/dev/null || true)
+  jq -n --rawfile c "$tmp/content" --arg m "chore: media for #$pr: $name" --arg b "$branch" --arg s "$sha" \
+    '{message: $m, content: $c, branch: $b} + (if $s == "" then {} else {sha: $s} end)' >"$tmp/body.json"
+  gh api -X PUT "repos/$repo/contents/$path" --input "$tmp/body.json" >/dev/null
+  url="https://raw.githubusercontent.com/$repo/$branch/$path"
+  case "${name,,}" in
+    *.png | *.jpg | *.jpeg | *.gif | *.webp) echo "![${name%.*}]($url)" ;;
+    *) echo "[${name} (video)]($url)" ;;
+  esac
+done
