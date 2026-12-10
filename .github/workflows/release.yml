@@ -26,10 +26,17 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      # Basic is the open-source (MIT) cache; the default provider is proprietary.
+      # The Gradle home android.yml saves; see there.
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/mobile/**/*.gradle*', 'apps/mobile/gradle/libs.versions.toml', 'apps/mobile/gradle/wrapper/gradle-wrapper.properties') }}
+
       - uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
+          cache-provider: external
 
       - name: Install the catalog's Android platform and build tools
         run: |
