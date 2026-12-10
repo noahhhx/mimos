@@ -19,10 +19,21 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      # Basic is the open-source (MIT) cache; the default provider is proprietary.
+      # The Gradle home, keyed on the app's own build files. setup-gradle's basic
+      # provider hashes gradle/*.versions.toml at the repository root, so a
+      # catalog bump kept the old entry and every run downloaded the new versions
+      # from Maven Central, which answers 429 under load. dependency-graph.yml
+      # and release.yml restore the entry this job saves.
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/mobile/**/*.gradle*', 'apps/mobile/gradle/libs.versions.toml', 'apps/mobile/gradle/wrapper/gradle-wrapper.properties') }}
+
       - uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
+          cache-provider: external
 
       - name: Install the catalog's Android platform and build tools
         run: |
@@ -54,6 +65,19 @@ jobs:
           MIMOS_DEBUG_KEY_ALIAS: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.MIMOS_DEBUG_KEY_ALIAS || '' }}
           MIMOS_DEBUG_KEY_PASSWORD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.MIMOS_DEBUG_KEY_PASSWORD || '' }}
         run: ./gradlew check assembleDebug assembleMinified
+
+      # Main writes the entry, so a branch cannot fill the cache with its own.
+      - name: Stop Gradle before saving its home
+        if: github.ref == 'refs/heads/main'
+        run: ./gradlew --stop
+
+      - uses: actions/cache/save@v6
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/mobile/**/*.gradle*', 'apps/mobile/gradle/libs.versions.toml', 'apps/mobile/gradle/wrapper/gradle-wrapper.properties') }}
 
       - name: Upload the debug APK
         uses: actions/upload-artifact@v7

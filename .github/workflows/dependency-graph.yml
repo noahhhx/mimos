@@ -34,8 +34,15 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-$(version compileSdk)" "build-tools;$(version buildTools)"
 
-      # Basic is the open-source (MIT) cache; the default provider is proprietary.
+      # The Gradle home android.yml saves; see there.
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/mobile/**/*.gradle*', 'apps/mobile/gradle/libs.versions.toml', 'apps/mobile/gradle/wrapper/gradle-wrapper.properties') }}
+
       - uses: gradle/actions/dependency-submission@v6
         with:
           build-root-directory: apps/mobile
-          cache-provider: basic
+          cache-provider: external
