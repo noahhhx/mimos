@@ -141,7 +141,7 @@ class CollectionFormModelTest {
                 h.server.writes,
             )
             assertEquals(
-                """{"name":"Soups","tags":["soup"],"recipeIds":["m1"]}""",
+                """{"name":"Soups","tags":["soup"],"recipeIds":["m1"],"filterTags":[]}""",
                 h.server.bodies.first().filterNot { it.isWhitespace() },
             )
             assertEquals("p-new", saved.pictureId)

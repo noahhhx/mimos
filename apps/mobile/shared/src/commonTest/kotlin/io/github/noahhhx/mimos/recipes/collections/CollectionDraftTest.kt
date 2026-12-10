@@ -1,8 +1,10 @@
 package io.github.noahhhx.mimos.recipes.collections
 
+import io.github.noahhhx.mimos.api.models.RecipeCollection
 import io.github.noahhhx.mimos.api.models.RecipeCollectionInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 class CollectionDraftTest {
     @Test
@@ -33,9 +35,45 @@ class CollectionDraftTest {
             CollectionDraft(name = " ").check(),
         )
         assertEquals(
-            CheckedCollection.Valid(RecipeCollectionInput("Soups", listOf("soup"), listOf("a"))),
-            CollectionDraft(name = " Soups ", tags = listOf("soup"), recipeIds = listOf("a"))
+            CheckedCollection.Valid(
+                RecipeCollectionInput("Soups", listOf("soup"), listOf("a"), listOf("quick"))
+            ),
+            CollectionDraft(
+                    name = " Soups ",
+                    tags = listOf("soup"),
+                    filterTags = listOf("quick"),
+                    recipeIds = listOf("a"),
+                )
                 .check(),
         )
+    }
+
+    @Test
+    fun `editing a tab keeps its filter tags, and a server without them gives none`() {
+        val saved =
+            RecipeCollection(
+                id = "c1",
+                name = "Breakfast",
+                tags = listOf("breakfast"),
+                recipeIds = emptyList(),
+                isDefault = false,
+                recipeCount = 0,
+                createdAt = Instant.parse("2026-11-01T10:00:00Z"),
+                filterTags = listOf("eggs", "milk"),
+            )
+        val draft = CollectionDraft.of(saved)
+        assertEquals(listOf("eggs", "milk"), draft.filterTags)
+        assertEquals(
+            CheckedCollection.Valid(
+                RecipeCollectionInput(
+                    "Breakfast",
+                    listOf("breakfast"),
+                    emptyList(),
+                    listOf("eggs", "milk"),
+                )
+            ),
+            draft.check(),
+        )
+        assertEquals(emptyList(), CollectionDraft.of(saved.copy(filterTags = null)).filterTags)
     }
 }

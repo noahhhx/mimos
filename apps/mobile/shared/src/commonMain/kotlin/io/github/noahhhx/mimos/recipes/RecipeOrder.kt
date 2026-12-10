@@ -63,6 +63,16 @@ fun recipeTags(recipes: List<RecipeSummary>): List<String> =
         .sortedWith { a, b -> compareKeys(a.second, b.second) }
         .map { it.first }
 
+/**
+ * The tags a tab offers as filters: [available], narrowed to the tab's [chosen] filter tags when it
+ * has any. A chosen tag no recipe has is left out, since it would match nothing.
+ */
+fun filterTagsFor(available: List<String>, chosen: List<String>?): List<String> {
+    if (chosen.isNullOrEmpty()) return available
+    val wanted = chosen.toSet()
+    return available.filter { it.lowercase() in wanted }
+}
+
 /** The selected tags that [available] still offers: a tag from the other tab is not applied. */
 fun activeTags(available: List<String>, selected: Set<String>): Set<String> =
     selected.filterTo(LinkedHashSet()) { it in available }

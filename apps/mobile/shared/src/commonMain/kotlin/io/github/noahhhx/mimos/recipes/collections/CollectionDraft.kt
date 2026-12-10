@@ -20,6 +20,7 @@ sealed interface Cover {
 data class CollectionDraft(
     val name: String = "",
     val tags: List<String> = emptyList(),
+    val filterTags: List<String> = emptyList(),
     val recipeIds: List<String> = emptyList(),
     val cover: Cover = Cover.None,
     val openByDefault: Boolean = false,
@@ -50,7 +51,8 @@ data class CollectionDraft(
             trimmed.isEmpty() -> CheckedCollection.Invalid("Give the tab a name.")
             trimmed.length > MAX_NAME_LENGTH ->
                 CheckedCollection.Invalid("A tab's name is at most $MAX_NAME_LENGTH characters.")
-            else -> CheckedCollection.Valid(RecipeCollectionInput(trimmed, tags, recipeIds))
+            else ->
+                CheckedCollection.Valid(RecipeCollectionInput(trimmed, tags, recipeIds, filterTags))
         }
     }
 
@@ -61,6 +63,7 @@ data class CollectionDraft(
                 CollectionDraft(
                     name = saved.name,
                     tags = saved.tags,
+                    filterTags = saved.filterTags.orEmpty(),
                     recipeIds = saved.recipeIds,
                     cover = saved.pictureId?.let(Cover::Saved) ?: Cover.None,
                     openByDefault = saved.isDefault,
