@@ -29,6 +29,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -74,7 +75,12 @@ private class FakeShrinker : PictureShrinker {
 }
 
 private class Server {
-    val seen = mutableListOf<Seen>()
+    // The engine answers on Ktor's dispatcher while a test reads, so each read
+    // takes a snapshot rather than iterating a list another thread appends to.
+    private val requests = MutableStateFlow(emptyList<Seen>())
+    val seen: List<Seen>
+        get() = requests.value
+
     var recipeStatus = HttpStatusCode.OK
     var problem: String? = null
     var estimateFails = false
@@ -86,7 +92,9 @@ private class Server {
             (request.body as? TextContent)?.text?.let { Json.parseToJsonElement(it).jsonObject }
         val path = request.url.encodedPath
         val raw = if (body == null) request.body.toByteArray().decodeToString() else null
-        seen += Seen(request.method, path, body, request.body.contentType?.toString(), raw)
+        requests.update {
+            it + Seen(request.method, path, body, request.body.contentType?.toString(), raw)
+        }
         val json = headersOf(HttpHeaders.ContentType, "application/json")
         when {
             path.endsWith("/pictures") && pictureFails ->
