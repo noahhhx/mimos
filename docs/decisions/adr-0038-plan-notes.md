@@ -86,7 +86,7 @@ others.
 - The shopping list and planned totals ignore notes. A note does not
   remove the meals planned under it.
 - Notes ride along in the account export but not in the plugin contract.
-- The Android app does not show notes yet. Its three operations are listed
-  as web only by design until it does.
+- The Android app shows a note on each day it covers and adds, edits and
+  removes them (#52).
 - Deleting a household deletes its notes with it, so a person who joins
   another household leaves their own notes behind, as they do their plans.
