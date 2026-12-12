@@ -31,7 +31,9 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -51,10 +53,16 @@ private fun recipeEntry(id: String, mealType: String, servings: Double, vararg d
     """{"id":"$id","date":"$MONDAY","mealType":"$mealType","recipeId":"r-$id",
         "recipeTitle":"Stew $id","servings":$servings,"diners":[${diners.joinToString(",")}]}"""
 
+private fun noteJson(id: String, text: String, start: String, end: String) =
+    """{"id":"$id","text":"$text","startDate":"$start","endDate":"$end",
+        "createdAt":"2026-11-01T10:00:00Z"}"""
+
 /** A plan server that answers from what it holds and records every write it is sent. */
 private class Server {
     var members = listOf(ME)
     var entries = mutableListOf<String>()
+    /** The notes the week answers with, whole, or null for a server before notes. */
+    var notes: List<String>? = emptyList()
     var failHousehold = false
     var failTotals = false
     var failMinutes = false
@@ -122,11 +130,15 @@ private class Server {
             request.method == HttpMethod.Get && path.startsWith("/api/v1/plans/") -> {
                 val start = path.removePrefix("/api/v1/plans/")
                 plansRead.trySend(start)
+                val withNotes = notes?.let { ",\"notes\":[${it.joinToString(",")}]" } ?: ""
                 respond(
-                    """{"startDate":"$start","entries":[${entries.joinToString(",")}]}""",
+                    """{"startDate":"$start","entries":[${entries.joinToString(",")}]$withNotes}""",
                     headers = json,
                 )
             }
+            path.startsWith("/api/v1/plan-notes") ->
+                if (request.method == HttpMethod.Delete) respond("", HttpStatusCode.NoContent)
+                else respond(noteJson("n-new", "x", MONDAY, MONDAY), headers = json)
             request.method == HttpMethod.Delete -> {
                 entries.removeAll { it.contains("\"id\":\"${path.substringAfterLast('/')}\"") }
                 respond("", HttpStatusCode.NoContent)
@@ -776,6 +788,93 @@ class PlanModelTest {
         model.settled()
 
         assertEquals("Could not add that suggestion.", model.notice.value)
+    }
+
+    @Test
+    fun `the week carries its notes, none from a server that has none`() = runTest {
+        val server =
+            Server().apply { notes = listOf(noteJson("n1", "Holiday", "2026-11-09", "2026-11-17")) }
+        val model = model(server)
+        model.ensureLoaded()
+
+        assertEquals(listOf("n1"), model.loaded().notes.map { it.id })
+
+        val old = Server().apply { notes = null }
+        val oldModel = model(old)
+        oldModel.ensureLoaded()
+        assertEquals(emptyList(), oldModel.loaded().notes)
+    }
+
+    @Test
+    fun `a new note starts on the tapped day, is saved trimmed, and the week reloads`() = runTest {
+        val server = Server()
+        val model = model(server)
+        model.ensureLoaded()
+        model.loaded()
+        val tuesday = LocalDate(2026, 11, 17)
+
+        model.addNote(tuesday)
+        assertEquals(PlanRoute.Note(null), model.route.value)
+        assertEquals(NoteDraft(null, "", tuesday, tuesday), model.note.value)
+        model.editNote { it.copy(text = "  Dinner out  ", to = it.to.plus(DatePeriod(days = 1))) }
+        model.saveNote()
+
+        val (write, body) = server.nextWrite()
+        assertEquals("POST /api/v1/plan-notes", write)
+        assertEquals("Dinner out", body!!["text"]!!.jsonPrimitive.content)
+        assertEquals("2026-11-17", body["startDate"]!!.jsonPrimitive.content)
+        assertEquals("2026-11-18", body["endDate"]!!.jsonPrimitive.content)
+        model.settled()
+        assertEquals(PlanRoute.Week, model.route.value)
+        assertNull(model.note.value)
+    }
+
+    @Test
+    fun `a note with a problem is not saved, and back drops the draft`() = runTest {
+        val server = Server()
+        val model = model(server)
+        model.ensureLoaded()
+        model.loaded()
+
+        model.addNote(LocalDate(2026, 11, 17))
+        model.saveNote()
+        assertNull(server.writes.tryReceive().getOrNull())
+
+        model.back()
+        assertNull(model.note.value)
+        assertEquals(PlanRoute.Week, model.route.value)
+    }
+
+    @Test
+    fun `an existing note is changed or removed, and a refusal keeps the form open`() = runTest {
+        val server =
+            Server().apply { notes = listOf(noteJson("n1", "Holiday", "2026-11-16", "2026-11-17")) }
+        val model = model(server)
+        model.ensureLoaded()
+        val note = model.loaded().notes.single()
+
+        model.openNote(note)
+        assertEquals(NoteDraft("n1", "Holiday", note.startDate, note.endDate), model.note.value)
+        model.editNote { it.copy(text = "Trip") }
+        model.saveNote()
+        val (write, body) = server.nextWrite()
+        assertEquals("PATCH /api/v1/plan-notes/n1", write)
+        assertEquals("Trip", body!!["text"]!!.jsonPrimitive.content)
+        model.settled()
+        assertEquals(PlanRoute.Week, model.route.value)
+
+        model.openNote(note)
+        model.removeNote()
+        assertEquals("DELETE /api/v1/plan-notes/n1", server.nextWrite().first)
+        model.settled()
+        assertEquals(PlanRoute.Week, model.route.value)
+
+        server.failWrites = true
+        model.openNote(note)
+        model.removeNote()
+        model.settled()
+        assertEquals(PlanRoute.Note("n1"), model.route.value)
+        assertEquals("Could not remove that note.", model.error.value)
     }
 }
 

@@ -17,6 +17,9 @@ import io.github.noahhhx.mimos.api.models.MealPlanEntryPatch
 import io.github.noahhhx.mimos.api.models.MealType
 import io.github.noahhhx.mimos.api.models.NutritionBasis
 import io.github.noahhhx.mimos.api.models.Person
+import io.github.noahhhx.mimos.api.models.PlanNote
+import io.github.noahhhx.mimos.api.models.PlanNoteInput
+import io.github.noahhhx.mimos.api.models.PlanNotePatch
 import io.github.noahhhx.mimos.api.models.PlanSuggestion
 import io.github.noahhhx.mimos.api.models.PlannedDayTotal
 import io.github.noahhhx.mimos.api.models.RecipeSummary
@@ -73,7 +76,13 @@ sealed interface PlanRoute {
     data class Day(val date: LocalDate) : PlanRoute
 
     data class Pick(val date: LocalDate, val mealType: MealType) : PlanRoute
+
+    /** A note's form: a new note for a day (`id` null), or the note with that id. */
+    data class Note(val id: String?) : PlanRoute
 }
+
+/** The note form as typed: [id] is null for a new note. */
+data class NoteDraft(val id: String?, val text: String, val from: LocalDate, val to: LocalDate)
 
 /**
  * A loaded week: its meals, the household's members (none when they failed to load, so the week
@@ -87,6 +96,7 @@ data class PlanWeek(
     val members: List<Person>,
     val fuel: List<FuelDay>?,
     val suggestions: List<PlanSuggestion> = emptyList(),
+    val notes: List<PlanNote> = emptyList(),
 ) {
     val shared: Boolean
         get() = members.size > 1
@@ -204,6 +214,10 @@ class PlanModel(
     private val mutableTraining = MutableStateFlow<TrainingDraft?>(null)
     val training: StateFlow<TrainingDraft?> = mutableTraining.asStateFlow()
 
+    /** The note being added or edited, as typed. */
+    private val mutableNote = MutableStateFlow<NoteDraft?>(null)
+    val note: StateFlow<NoteDraft?> = mutableNote.asStateFlow()
+
     private var weekJob: Job? = null
     private var searchJob: Job? = null
     private var ingredientJob: Job? = null
@@ -277,6 +291,48 @@ class PlanModel(
 
     fun openDay(date: LocalDate) = go(PlanRoute.Day(date))
 
+    /** A new note starting and ending on [date]. */
+    fun addNote(date: LocalDate) {
+        go(PlanRoute.Note(null))
+        mutableNote.value = NoteDraft(null, "", date, date)
+    }
+
+    fun openNote(note: PlanNote) {
+        go(PlanRoute.Note(note.id))
+        mutableNote.value = NoteDraft(note.id, note.text, note.startDate, note.endDate)
+    }
+
+    fun editNote(change: (NoteDraft) -> NoteDraft) = mutableNote.update { it?.let(change) }
+
+    /** Saves the typed note, then back to the week, reloaded; one with a problem saves nothing. */
+    fun saveNote() {
+        val draft = note.value ?: return
+        if (noteProblem(draft.text, draft.from, draft.to) != null) return
+        val text = draft.text.trim()
+        change("Could not save that note.") {
+            val id = draft.id
+            if (id == null) {
+                planning().addPlanNote(PlanNoteInput(text, draft.from, draft.to)).body()
+            } else {
+                planning().updatePlanNote(id, PlanNotePatch(text, draft.from, draft.to)).body()
+            }
+            leaveNote()
+        }
+    }
+
+    fun removeNote() {
+        val id = note.value?.id ?: return
+        change("Could not remove that note.") {
+            planning().deletePlanNote(id)
+            leaveNote()
+        }
+    }
+
+    private fun leaveNote() {
+        if (route.value is PlanRoute.Note) mutableRoute.value = PlanRoute.Week
+        mutableNote.value = null
+    }
+
     fun openPicker(date: LocalDate, mealType: MealType) {
         go(PlanRoute.Pick(date, mealType))
         mutablePicker.value = PickerState()
@@ -297,6 +353,7 @@ class PlanModel(
         mutableSharing.value = null
         mutableLogged.value = null
         mutableTraining.value = null
+        if (to !is PlanRoute.Note) mutableNote.value = null
         if (to !is PlanRoute.Pick) {
             searchJob?.cancel()
             scanner.close()
@@ -694,6 +751,7 @@ class PlanModel(
             members.await() ?: emptyList(),
             days.await(),
             suggestions.await(),
+            plan.await().notes.orEmpty(),
         )
     }
 
@@ -772,6 +830,7 @@ class PlanModel(
         mutableLogged.value = null
         mutableLogging.value = false
         mutableTraining.value = null
+        mutableNote.value = null
         mutablePicker.value = PickerState()
     }
 

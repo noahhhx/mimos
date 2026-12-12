@@ -73,7 +73,9 @@ import io.github.noahhhx.mimos.ui.Tabs
 import io.github.noahhhx.mimos.ui.Text
 import io.github.noahhhx.mimos.ui.TextField
 import kotlin.math.roundToLong
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 
 /**
  * The Plan tab: the week as a list of days, each with its four meals, and, as full screens, a
@@ -96,6 +98,7 @@ fun PlanScreen(model: PlanModel, onOpenRecipe: (String) -> Unit) {
         }
         is PlanRoute.Day -> if (loaded != null) DayInspector(model, loaded, current.date)
         is PlanRoute.Pick -> Picker(model, current)
+        is PlanRoute.Note -> NoteInspector(model)
     }
 }
 
@@ -223,6 +226,7 @@ private fun DaySection(
             }
         }
         Rule(gutter)
+        NotesRow(model, week, date)
         for (mealType in MEAL_TYPES) {
             MealSlot(
                 model,
@@ -231,6 +235,111 @@ private fun DaySection(
                 mealType,
                 entries.filter { it.mealType == mealType },
                 chipLabels,
+            )
+        }
+    }
+}
+
+/** The day's notes, laid out as a meal slot: its label, the notes covering it, and a "+". */
+@Composable
+private fun NotesRow(model: PlanModel, week: PlanWeek, date: LocalDate) {
+    val colors = MimosTheme.colors
+    Row(
+        Modifier.fillMaxWidth()
+            .padding(start = MimosTheme.spacing.page, end = MimosTheme.spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Label("Notes", Modifier.width(MEAL_LABEL_WIDTH))
+        Column(Modifier.weight(1f).padding(vertical = MimosTheme.spacing.xs)) {
+            for (note in notesOn(week.notes, date)) {
+                Column(
+                    Modifier.fillMaxWidth()
+                        .clickable(role = Role.Button) { model.openNote(note) }
+                        .padding(vertical = MimosTheme.spacing.xs)
+                ) {
+                    Text(noteChipText(note, week.monday))
+                    noteRange(note)?.let {
+                        Text(it, style = MimosTheme.typography.small, color = colors.muted)
+                    }
+                }
+            }
+        }
+        Text(
+            "+",
+            Modifier.clickable(role = Role.Button) { model.addNote(date) }
+                .semantics { contentDescription = "Add note for ${dayLabel(date)}" }
+                .padding(horizontal = MimosTheme.spacing.m, vertical = MimosTheme.spacing.s),
+            style = MimosTheme.typography.heading,
+            color = colors.muted,
+        )
+    }
+}
+
+@Composable
+private fun NoteInspector(model: PlanModel) {
+    val gutter = Modifier.padding(horizontal = MimosTheme.spacing.page)
+    val draft by model.note.collectAsState()
+    val error by model.error.collectAsState()
+    val busy by model.busy.collectAsState()
+    val typed = draft ?: return
+    val problem = noteProblem(typed.text, typed.from, typed.to)
+    Inspector("← Plan", { model.back() }) {
+        PageHeader(
+            title = if (typed.id == null) "Add a note" else "Edit note",
+            eyebrow = dayLabel(typed.from),
+            modifier = gutter,
+        )
+        TextField(
+            value = typed.text,
+            onValueChange = { text -> model.editNote { it.copy(text = text) } },
+            label = "Note",
+            modifier = gutter,
+            minLines = 2,
+        )
+        NoteDay("From", typed.from, gutter) { days ->
+            model.editNote { it.copy(from = it.from.plus(DatePeriod(days = days))) }
+        }
+        NoteDay("To", typed.to, gutter) { days ->
+            model.editNote { it.copy(to = it.to.plus(DatePeriod(days = days))) }
+        }
+        problem?.let { Text(it, gutter, color = MimosTheme.colors.muted) }
+        error?.let { Notice(it, gutter) }
+        Button("Save", model::saveNote, gutter, enabled = problem == null && !busy)
+        if (typed.id != null) {
+            Button(
+                "Remove note",
+                model::removeNote,
+                gutter,
+                kind = ButtonKind.Danger,
+                enabled = !busy,
+            )
+        }
+    }
+}
+
+/** A day of a note's range with two buttons that step it a day earlier or later. */
+@Composable
+private fun NoteDay(label: String, date: LocalDate, modifier: Modifier, step: (Int) -> Unit) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(MimosTheme.spacing.s)) {
+        Label(label)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(MimosTheme.spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(dayLabel(date), Modifier.weight(1f))
+            Button(
+                "−",
+                { step(-1) },
+                kind = ButtonKind.Secondary,
+                small = true,
+                description = "Earlier $label",
+            )
+            Button(
+                "+",
+                { step(1) },
+                kind = ButtonKind.Secondary,
+                small = true,
+                description = "Later $label",
             )
         }
     }
