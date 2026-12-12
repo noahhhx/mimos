@@ -5,6 +5,7 @@ import io.github.noahhhx.mimos.api.models.MealLogInput
 import io.github.noahhhx.mimos.api.models.MealPlanEntry
 import io.github.noahhhx.mimos.api.models.MealType
 import io.github.noahhhx.mimos.api.models.NutritionBasis
+import io.github.noahhhx.mimos.api.models.PlanNote
 import io.github.noahhhx.mimos.api.models.PlannedDayTotal
 import io.github.noahhhx.mimos.api.models.PlannedFood
 import io.github.noahhhx.mimos.api.models.PlannedFoodInput
@@ -16,6 +17,7 @@ import io.github.noahhhx.mimos.recipes.form.numberText
 import kotlin.math.roundToLong
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
@@ -253,3 +255,41 @@ fun parseShare(text: String, what: PlannedWhat): Double? {
         }
     return amount?.takeIf { it >= MIN_SHARE }
 }
+
+/** The most characters a note holds, and the most days it may run past its first. */
+const val NOTE_MAX_LENGTH = 200
+const val NOTE_MAX_SPAN_DAYS = 366
+
+/** Why a note cannot be saved yet, in the web's words (`noteProblem`), or null when it can. */
+fun noteProblem(text: String, from: LocalDate, to: LocalDate): String? {
+    val trimmed = text.trim()
+    return when {
+        trimmed.isEmpty() -> "Write a note."
+        trimmed.length > NOTE_MAX_LENGTH -> "Keep it to $NOTE_MAX_LENGTH characters."
+        to < from -> "To is before From."
+        from.daysUntil(to) > NOTE_MAX_SPAN_DAYS -> "A note can cover at most a year."
+        else -> null
+    }
+}
+
+/** The notes that cover [date], both ends included. */
+fun notesOn(notes: List<PlanNote>, date: LocalDate): List<PlanNote> = notes.filter {
+    it.startDate <= date && date <= it.endDate
+}
+
+/** Whether the note starts before the week of [monday]: its chip shows it continues. */
+fun PlanNote.startsBefore(monday: LocalDate): Boolean = startDate < monday
+
+/** Whether the note ends after the week of [monday]'s Sunday. */
+fun PlanNote.endsAfter(monday: LocalDate): Boolean = endDate > monday.plus(DatePeriod(days = 6))
+
+/** A note's text with an arrow at each end that runs past the week, as the web's chips. */
+fun noteChipText(note: PlanNote, monday: LocalDate): String =
+    (if (note.startsBefore(monday)) "← " else "") +
+        note.text +
+        (if (note.endsAfter(monday)) " →" else "")
+
+/** "Mon 17 Nov – Wed 19 Nov" for a note over more than a day; null for one day. */
+fun noteRange(note: PlanNote): String? =
+    if (note.startDate == note.endDate) null
+    else "${dayLabel(note.startDate)} – ${dayLabel(note.endDate)}"

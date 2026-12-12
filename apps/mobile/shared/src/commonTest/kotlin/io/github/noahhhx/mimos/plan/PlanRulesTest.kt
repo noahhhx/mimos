@@ -4,6 +4,7 @@ import io.github.noahhhx.mimos.api.models.CatalogIngredient
 import io.github.noahhhx.mimos.api.models.MealLogInput
 import io.github.noahhhx.mimos.api.models.MealType
 import io.github.noahhhx.mimos.api.models.NutritionBasis
+import io.github.noahhhx.mimos.api.models.PlanNote
 import io.github.noahhhx.mimos.api.models.PlannedFood
 import io.github.noahhhx.mimos.api.models.PlannedFoodInput
 import io.github.noahhhx.mimos.client.MimosJson
@@ -11,7 +12,10 @@ import io.github.noahhhx.mimos.testcases.TestCases
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import kotlinx.serialization.Serializable
 
 @Serializable private class SizedCase(val mealType: MealType, val members: Int, val expected: Int)
@@ -172,5 +176,47 @@ class PlanRulesTest {
         assertEquals(7, weekDays(monday).size)
         assertEquals("Mon 16 Nov", dayLabel(monday))
         assertEquals("Sunday", weekdayName(weekDays(monday).last()))
+    }
+
+    @Test
+    fun `a note's problems read as the web's, in its order`() {
+        val day = LocalDate(2026, 11, 17)
+        assertEquals("Write a note.", noteProblem("   ", day, day))
+        assertEquals("Write a note.", noteProblem("", day.plus(DatePeriod(days = 1)), day))
+        assertEquals("Keep it to 200 characters.", noteProblem("a".repeat(201), day, day))
+        assertEquals(null, noteProblem(" " + "a".repeat(200) + " ", day, day))
+        assertEquals(
+            "To is before From.",
+            noteProblem("Trip", day, day.minus(DatePeriod(days = 1))),
+        )
+        assertEquals(null, noteProblem("Trip", day, day.plus(DatePeriod(days = 366))))
+        assertEquals(
+            "A note can cover at most a year.",
+            noteProblem("Trip", day, day.plus(DatePeriod(days = 367))),
+        )
+    }
+
+    @Test
+    fun `a note covers its days and shows where it runs past the week`() {
+        val monday = LocalDate(2026, 11, 16)
+        val sunday = LocalDate(2026, 11, 22)
+        fun note(start: LocalDate, end: LocalDate) =
+            MimosJson.decodeFromString<PlanNote>(
+                """{"id":"n","text":"Trip","startDate":"$start","endDate":"$end",
+                    "createdAt":"2026-11-01T10:00:00Z"}"""
+            )
+        val long = note(monday.minus(DatePeriod(days = 2)), monday.plus(DatePeriod(days = 1)))
+        val single = note(sunday, sunday)
+
+        assertEquals(listOf(long), notesOn(listOf(long, single), monday))
+        assertEquals(listOf(single), notesOn(listOf(long, single), sunday))
+        assertEquals("← Trip", noteChipText(long, monday))
+        assertEquals("Trip", noteChipText(single, monday))
+        assertEquals(
+            "Trip →",
+            noteChipText(note(sunday, sunday.plus(DatePeriod(days = 1))), monday),
+        )
+        assertEquals("Sat 14 Nov – Tue 17 Nov", noteRange(long))
+        assertEquals(null, noteRange(single))
     }
 }
