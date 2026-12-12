@@ -1,0 +1,33 @@
+appId: io.github.noahhhx.mimos.debug
+---
+- runFlow: subflows/signed-in.yaml
+- tapOn: Plan
+- assertVisible: Week of .*
+- tapOn:
+    text: Add note for .*
+    index: 0
+- assertVisible: Add a note
+- assertVisible: Write a note.
+- tapOn: Note
+- inputText: Going to a restaurant
+- hideKeyboard
+- tapOn: Save
+- assertVisible: Week of .*
+- assertVisible: Going to a restaurant
+- takeScreenshot: plan-notes-week
+- tapOn: Going to a restaurant
+- assertVisible: Edit note
+- tapOn: Note
+- inputText: " tonight"
+- hideKeyboard
+- tapOn: Later To
+- tapOn: Later To
+- takeScreenshot: plan-note-edit
+- tapOn: Save
+- assertVisible: Going to a restaurant tonight
+- assertVisible: .* – .*
+- takeScreenshot: plan-notes-range
+- tapOn: Going to a restaurant tonight
+- tapOn: Remove note
+- assertVisible: Week of .*
+- assertNotVisible: Going to a restaurant.*
