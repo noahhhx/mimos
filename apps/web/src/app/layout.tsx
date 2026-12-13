@@ -44,16 +44,29 @@ export const metadata: Metadata = {
 /**
  * Applies the saved theme before first paint (no flash) and handles the
  * header's theme toggle through a delegated click listener. Light is the
- * default; dark applies only once chosen.
+ * default; dark applies only once chosen. It also keeps the browser bar's
+ * theme-color at the page's --bg, so the bar follows the chosen theme
+ * (a tag in the markup would need a literal color, which only globals.css
+ * may hold).
  */
 const THEME_SCRIPT = `(function () {
   var root = document.documentElement;
+  function paintBar() {
+    var bg = getComputedStyle(root).getPropertyValue("--bg").trim();
+    if (!bg) return false;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) { meta = document.createElement("meta"); meta.name = "theme-color"; document.head.appendChild(meta); }
+    meta.content = bg;
+    return true;
+  }
   try { var saved = localStorage.getItem("theme"); if (saved) root.dataset.theme = saved; } catch (e) {}
+  if (!paintBar()) document.addEventListener("DOMContentLoaded", paintBar);
   document.addEventListener("click", function (e) {
     if (!(e.target instanceof Element) || !e.target.closest("[data-theme-toggle]")) return;
     var next = root.dataset.theme === "dark" ? "light" : "dark";
     root.dataset.theme = next;
     try { localStorage.setItem("theme", next); } catch (e) {}
+    paintBar();
   });
 })();`;
 
