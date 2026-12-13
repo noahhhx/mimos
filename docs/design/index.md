@@ -24,13 +24,19 @@ the app wins.
   (4.5:1 for normal text).
 - **Errors use `--danger`**, never `--accent`, so an error never looks like
   a highlight.
-- **Straight edges and little motion.** No `border-radius`, no soft shadows.
-  Hover changes color only. Motion is exactly three things, each off under
-  `prefers-reduced-motion` (ADR-0039): a week panel's wheel, which spins to
-  where it lands (ADR-0017); a button's press, `scale(0.97)` over 140ms; and
-  popover panels (the profile menu, the ingredient option list, the meal
-  picker), which fade in from 96% scale over 150ms, from the corner nearest
-  their trigger. `npm run check` fails on any other transition or animation.
+- **Straight edges.** No `border-radius` anywhere.
+- **Shadows only for what floats** (ADR-0040). Menus, the option list, the
+  meal picker, the phone sheet and the barcode dialog use `--shadow-raised`
+  instead of a border; plugin suggestion cards use `--shadow-card`. Rules,
+  tables, inputs and flat panels keep `--line`.
+- **Motion with a job, and nothing else** (ADR-0040). The wheel's spin, a
+  button's press, the profile menu and meal picker entering and leaving,
+  the plan inspector as a phone sheet, ticking things off, plugin panels
+  opening, the theme crossfade, and a loading picture's fade. Nothing
+  opened or closed from the keyboard animates. Every case is a transition,
+  is off or reduced to a fade under `prefers-reduced-motion`, and uses
+  `--ease-out` or `--ease-drawer`. `npm run check` fails on any other
+  transition or animation. Hover changes color only.
 - **Hover is for a mouse.** Every `:hover` rule sits in
   `@media (hover: hover) and (pointer: fine)`, so a tap never leaves a
   hover state on. A press shows at once through `:active`.
@@ -71,12 +77,16 @@ Contrast is measured against `--bg`.
 - `--sans` is **Public Sans** (400–600): body text, UI and labels. Body
   text is 17px with `line-height: 1.6`.
 - Section labels (`h2`, `.eyebrow`, `dt`, form labels) are 13px Public
-  Sans, weight 600, uppercase, `letter-spacing: 0.12em`, in `--muted`.
+  Sans, weight 600, uppercase, `letter-spacing: 0.08em`, in `--muted`.
 - `--mono` is only for `pre` and `code`.
 - Method steps are serif at about 23px, readable from the counter, on a line of
   at most 34em.
-- Large headings are tracked tighter (`h1` is `-0.02em`). Paragraphs and list
-  text use `text-wrap: pretty`, and titles `balance`, so no word is left
+- Tracking follows size: serif at 40px and up is `-0.02em`, 24 to 39px
+  `-0.01em`, body text 0, uppercase labels `0.08em`.
+- Quantities use fractions where a cook would (½, ¼, ¾, ⅓, ⅔); metric
+  units, servings and whole recipes keep decimals (`formatQuantity`, shared with
+  Android).
+- Paragraphs and list text use `text-wrap: pretty`, and titles `balance`, so no word is left
   alone on a last line. Nothing is smaller than 11px.
 
 ## Words
@@ -120,8 +130,13 @@ wins.
 - **`RecipeList`** (`recipe-list.tsx`): recipes as rows (serif title,
   muted description, small tags, minutes and kcal on the right), the
   whole row being the link.
-- **Buttons**: `.button` is filled amber, `.button.secondary` is
-  transparent with a `--line` border, `.button.danger` uses `--danger`.
+- **Buttons**: `.button` is filled amber, `.button.secondary` is a soft
+  fill of `--fg` (`--fill-soft`, deeper on hover and press), `.button.danger`
+  is outlined in `--danger`. A label that changes while the button works
+  ("Add", "Adding…") goes through `BusyLabel`, so the button keeps its
+  width.
+- **Header**: sticky, `--bg` at 72% with a blur; its rule shows once the
+  page scrolls. Solid under `prefers-reduced-transparency`.
 - **Notices**: `.card.error` (with `role="alert"`) and `.card.ok` (with
   `role="status"`) have a 3px left border in `--danger` or `--accent`.
 - Pages must work at 390px with no horizontal scroll, in both themes.
