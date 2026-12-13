@@ -69,10 +69,34 @@ function isWholeRecipeUnit(unit: string | null | undefined): boolean {
   return normalized === "recipe" || normalized === "recipes";
 }
 
+/** Remainders a cook writes as a fraction (ADR-0040), within a hundredth after rounding. */
+const FRACTIONS: [number, string][] = [
+  [1 / 4, "¼"],
+  [1 / 3, "⅓"],
+  [1 / 2, "½"],
+  [2 / 3, "⅔"],
+  [3 / 4, "¾"],
+];
+
+/** Units that keep decimals: metric amounts are weighed or measured, and servings are counted. */
+const DECIMAL_UNITS = new Set(["g", "kg", "mg", "ml", "l", "cl", "dl", "servings"]);
+
+/** "1½" for 1.5 and "⅓" for 0.33 when fractions apply; any other number as its decimal, "1.2". */
+function quantityNumber(rounded: number, fractions: boolean): string {
+  const whole = Math.floor(rounded);
+  const fraction = fractions ? FRACTIONS.find(([value]) => Math.abs(rounded - whole - value) <= 0.01) : undefined;
+  if (fraction) {
+    return `${whole === 0 ? "" : whole}${fraction[1]}`;
+  }
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/0$/, "");
+}
+
 /**
- * "2 cups flour" style quantity formatting (best effort, no smarts). An
- * unmeasured ingredient ("salt, to taste") has no quantity: it formats as
- * its unit alone, or as nothing.
+ * "2 cups flour" style quantity formatting. A quarter, a third, a half, two
+ * thirds or three quarters reads as a fraction, as cooks write it ("1½
+ * cups"), except in metric units and servings. An unmeasured ingredient
+ * ("salt, to taste") has no quantity: it formats as its unit alone, or as
+ * nothing.
  */
 export function formatQuantity(quantity: number | null | undefined, unit: string | null | undefined): string {
   const wholeRecipe = isWholeRecipeUnit(unit);
@@ -80,7 +104,7 @@ export function formatQuantity(quantity: number | null | undefined, unit: string
     return wholeRecipe ? "" : (unit ?? "");
   }
   const rounded = roundQuantity(quantity);
-  const number = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/0$/, "");
+  const number = quantityNumber(rounded, !wholeRecipe && !DECIMAL_UNITS.has(unit?.trim().toLowerCase() ?? ""));
   if (wholeRecipe) {
     return `${number}x`;
   }

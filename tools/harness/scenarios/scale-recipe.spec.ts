@@ -40,7 +40,7 @@ test("scales the ingredients to other servings", async ({ loggedInPage: page }) 
 
   await reset.click();
   await more.click();
-  await expect(lines.nth(0)).toHaveText(/^\s*2.5 Eggs$/);
+  await expect(lines.nth(0)).toHaveText(/^\s*2½ Eggs$/);
   await expect(lines.nth(1)).toHaveText(/^\s*500 g All-purpose flour$/);
   await page
     .locator("section", { has: page.getByRole("heading", { name: "Ingredients" }) })
