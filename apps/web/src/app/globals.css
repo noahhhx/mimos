@@ -46,6 +46,25 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A quick double tap on a control presses it twice; it does not zoom. */
+button,
+a,
+[role="button"],
+label {
+  touch-action: manipulation;
+}
+
+/* Controls and navigation are not text to select by long press; content stays selectable. */
+.button,
+.site-nav a,
+.app-nav a,
+.tabs button {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 body {
@@ -63,10 +82,6 @@ a {
   text-decoration: underline;
   text-decoration-color: var(--line);
   text-underline-offset: 4px;
-}
-
-a:hover {
-  text-decoration-color: var(--accent);
 }
 
 h1 {
@@ -163,10 +178,6 @@ main.wrap {
   text-decoration: none;
 }
 
-.back a:hover {
-  color: var(--fg);
-}
-
 .trail ol {
   display: flex;
   flex-wrap: wrap;
@@ -247,7 +258,6 @@ main.wrap {
   text-decoration: none;
 }
 
-.site-nav a:hover,
 .site-nav a[aria-current="page"] {
   color: var(--fg);
 }
@@ -263,10 +273,6 @@ main.wrap {
   background: transparent;
   color: var(--fg);
   cursor: pointer;
-}
-
-.theme-toggle:hover {
-  border-color: var(--accent);
 }
 
 .theme-toggle span {
@@ -295,7 +301,6 @@ main.wrap {
   cursor: pointer;
 }
 
-.profile-toggle:hover,
 .profile-toggle[aria-expanded="true"] {
   border-color: var(--accent);
 }
@@ -348,11 +353,6 @@ main.wrap {
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-}
-
-.profile-panel a:hover,
-.profile-panel button:hover {
-  background: var(--hover);
 }
 
 /* ---------- Page headers ---------- */
@@ -512,21 +512,10 @@ main.wrap {
   cursor: pointer;
 }
 
-/* Hover deepens the amber toward the text color (darker in light, lighter in dark). */
-.button:hover {
-  border-color: color-mix(in srgb, var(--accent) 82%, var(--fg));
-  background: color-mix(in srgb, var(--accent) 82%, var(--fg));
-}
-
 .button.secondary {
   border-color: var(--line);
   background: transparent;
   color: var(--fg);
-}
-
-.button.secondary:hover {
-  border-color: var(--accent);
-  background: transparent;
 }
 
 .button.danger {
@@ -535,16 +524,24 @@ main.wrap {
   color: var(--danger);
 }
 
-.button.danger:hover {
-  background: var(--danger);
-  color: var(--on-accent);
-}
-
 .button.small {
   min-height: 30px;
   min-width: 30px;
   padding: 0 8px;
   font-size: 14px;
+}
+
+/* A touch screen has no hover; a small button's hit area grows to 44px without growing the button. */
+@media (pointer: coarse) {
+  .button.small {
+    position: relative;
+  }
+
+  .button.small::before {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
 }
 
 .button:disabled {
@@ -886,11 +883,6 @@ main.wrap {
   cursor: pointer;
 }
 
-.app-nav a:hover,
-.tabs button:hover {
-  color: var(--fg);
-}
-
 .tabs button.hidden-tab {
   opacity: 0.55;
 }
@@ -929,12 +921,6 @@ select {
   font-weight: 400;
   letter-spacing: normal;
   text-transform: none;
-}
-
-input:hover,
-textarea:hover,
-select:hover {
-  border-color: var(--muted);
 }
 
 input:focus,
@@ -1213,10 +1199,6 @@ input[type="search"]:focus {
   inset: 0;
 }
 
-.recipe-list li:hover h2 {
-  color: var(--accent);
-}
-
 .recipe-list p {
   margin: 0;
 }
@@ -1422,7 +1404,6 @@ label.file-button {
   outline-offset: 3px;
 }
 
-.tab-tile:hover .tab-tile-cover,
 .tab-tile:focus-visible .tab-tile-cover {
   outline-color: var(--accent);
 }
@@ -1900,12 +1881,6 @@ button.ledger-day,
   color: var(--muted);
 }
 
-button.ledger-day:hover,
-.ledger-meta:hover,
-.ledger-entry:hover {
-  background: var(--hover);
-}
-
 .ledger [aria-pressed="true"] {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
@@ -1924,23 +1899,9 @@ button.ledger-day:hover,
   min-height: 62px;
 }
 
-.ledger-add:hover,
 .ledger-add:focus-visible {
   border-color: var(--line);
   color: var(--fg);
-}
-
-/* With a mouse, Add waits for the cell to be hovered; on touch it always shows. */
-@media (hover: hover) {
-  .ledger-add {
-    color: transparent;
-  }
-
-  .ledger-cell:hover .ledger-add,
-  .ledger-add:focus-visible {
-    border-color: var(--line);
-    color: var(--muted);
-  }
 }
 
 /* The Notes row: a chip over the days a note covers, in as many lanes as overlapping notes need. */
@@ -2099,10 +2060,6 @@ button.ledger-day:hover,
 
 .inspector-title a {
   text-decoration: none;
-}
-
-.inspector-title a:hover {
-  text-decoration: underline;
 }
 
 .inspector-kind,
@@ -2342,10 +2299,6 @@ button.ledger-day:hover,
   text-align: left;
 }
 
-.picker-results .button:hover {
-  background: var(--hover);
-}
-
 /* ---------- Plugins (app/app/plugins/page.tsx) ---------- */
 
 .plugins {
@@ -2528,10 +2481,6 @@ button.ledger-day:hover,
   cursor: pointer;
 }
 
-.totals tbody tr:hover {
-  background: var(--hover);
-}
-
 .totals tbody tr.selected {
   background: var(--hover);
   box-shadow: inset 3px 0 0 var(--accent);
@@ -2546,11 +2495,6 @@ button.ledger-day:hover,
 .totals tr.with-fuel td {
   border-bottom: none;
   padding-bottom: 2px;
-}
-
-.totals tbody tr.with-fuel:hover + tr.fuel-row,
-.totals tbody tr.with-fuel:has(+ tr.fuel-row:hover) {
-  background: var(--hover);
 }
 
 .totals tr.fuel-row td {
@@ -2630,7 +2574,6 @@ button.ledger-day:hover,
   color: var(--muted);
 }
 
-.week-panel-toggle:hover .week-panel-name,
 .week-panel-toggle[aria-expanded="true"] .week-panel-name {
   color: var(--fg);
 }
@@ -2648,10 +2591,6 @@ button.ledger-day:hover,
   font-size: 19px;
   line-height: 1;
   color: var(--muted);
-}
-
-.week-panel-toggle:hover .week-panel-sign {
-  color: var(--accent);
 }
 
 .week-panel-body {
@@ -2862,4 +2801,136 @@ select:focus-visible {
 
 .rating-row {
   margin: 0 0 12px;
+}
+
+/* ---------- Hover ---------- */
+
+/* Hover only styles a mouse. A touch screen applies :hover on tap and keeps it
+   until the next tap elsewhere, so a tapped button would look stuck. */
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  .back a:hover {
+    color: var(--fg);
+  }
+
+  .site-nav a:hover {
+    color: var(--fg);
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--accent);
+  }
+
+  .profile-toggle:hover {
+    border-color: var(--accent);
+  }
+
+  .profile-panel a:hover,
+  .profile-panel button:hover {
+    background: var(--hover);
+  }
+
+  /* Hover deepens the amber toward the text color (darker in light, lighter in dark). */
+  .button:hover {
+    border-color: color-mix(in srgb, var(--accent) 82%, var(--fg));
+    background: color-mix(in srgb, var(--accent) 82%, var(--fg));
+  }
+
+  .button.secondary:hover {
+    border-color: var(--accent);
+    background: transparent;
+  }
+
+  .button.danger:hover {
+    background: var(--danger);
+    color: var(--on-accent);
+  }
+
+  .app-nav a:hover,
+  .tabs button:hover {
+    color: var(--fg);
+  }
+
+  input:hover,
+  textarea:hover,
+  select:hover {
+    border-color: var(--muted);
+  }
+
+  .recipe-list li:hover h2 {
+    color: var(--accent);
+  }
+
+  .tab-tile:hover .tab-tile-cover {
+    outline-color: var(--accent);
+  }
+
+  button.ledger-day:hover,
+  .ledger-meta:hover,
+  .ledger-entry:hover {
+    background: var(--hover);
+  }
+
+  .ledger-add:hover {
+    border-color: var(--line);
+    color: var(--fg);
+  }
+
+  .inspector-title a:hover {
+    text-decoration: underline;
+  }
+
+  .picker-results .button:hover {
+    background: var(--hover);
+  }
+
+  .totals tbody tr:hover {
+    background: var(--hover);
+  }
+
+  .totals tbody tr.with-fuel:hover + tr.fuel-row,
+  .totals tbody tr.with-fuel:has(+ tr.fuel-row:hover) {
+    background: var(--hover);
+  }
+
+  .week-panel-toggle:hover .week-panel-name {
+    color: var(--fg);
+  }
+
+  .week-panel-toggle:hover .week-panel-sign {
+    color: var(--accent);
+  }
+
+  /* Add waits for the cell to be hovered; on touch it always shows. */
+  .ledger-add {
+    color: transparent;
+  }
+
+  .ledger-cell:hover .ledger-add,
+  .ledger-add:focus-visible {
+    border-color: var(--line);
+    color: var(--muted);
+  }
+}
+
+/* ---------- Press ---------- */
+
+/* Pressed fills answer a touch at once; after the hover rules so a press wins over hover. */
+.button:active:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--fg));
+  background: color-mix(in srgb, var(--accent) 70%, var(--fg));
+}
+
+.button.secondary:active:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--hover);
+}
+
+.button.danger:active:not(:disabled) {
+  border-color: color-mix(in srgb, var(--danger) 80%, var(--fg));
+  background: color-mix(in srgb, var(--danger) 80%, var(--fg));
+  color: var(--on-accent);
 }
