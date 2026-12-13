@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { apiAs, browserWeek, expect, planLedger, register, test } from "./fixtures.ts";
+import { apiAs, browserWeek, expect, grouped, planLedger, register, test } from "./fixtures.ts";
 
 /** The fake intervals.icu (tools/harness/fakes/intervals-icu), published on loopback by compose.fakes.yml. */
 const FAKE = `http://127.0.0.1:${process.env.INTERVALS_ICU_FAKE_PORT ?? "8090"}`;
@@ -78,7 +78,7 @@ test("a person connects intervals.icu and their planned workouts reach the plan"
     const plan = planLedger(page);
     const index = await dayIndex(page, synced.date);
     await expect(plan.training(index)).toContainText("Ride 90 min");
-    await expect(plan.planned(index)).toHaveAccessibleName(new RegExp(`of ${synced.target!.calories} kcal$`));
+    await expect(plan.planned(index)).toHaveAccessibleName(new RegExp(`of ${grouped(synced.target!.calories)} kcal$`));
     const day = await plan.openDay(index);
     const training = day.getByRole("group", { name: /^Training for / });
     await expect(training.locator(".training-parts")).toHaveText("Ride · 90 min · Hard · Planned · intervals.icu");
@@ -91,7 +91,7 @@ test("a person connects intervals.icu and their planned workouts reach the plan"
         .getByRole("row", { name: /^Fuel for the day/ })
         .getByRole("cell")
         .first(),
-    ).toHaveText(`${synced.target!.calories}`);
+    ).toHaveText(grouped(synced.target!.calories));
   });
 
   await test.step("disconnecting removes the synced training", async () => {

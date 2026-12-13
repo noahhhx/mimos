@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 
 import type { FuelTarget, PlanNote, PlannedDayTotal, TrainingSession } from "@mimos/api-client";
 
+import { formatNumber } from "../src/lib/format.ts";
 import {
   dayHead,
   laneNotes,
@@ -195,10 +196,21 @@ describe("sessionShort", () => {
   }
 });
 
+// The shared fixtures hold plain digits; the web app groups thousands for the locale.
+const ungrouped = (text: string) => text.replace(/(\d)[,.\s\u00a0\u202f](?=\d{3}(?!\d))/g, "$1");
+
 describe("ledgerFuel", () => {
   for (const each of fuelCases.ledgerFuelCases) {
     it(each.about, () => {
-      assert.deepEqual(ledgerFuel(each.target, each.planned), each.expected);
+      const actual = ledgerFuel(each.target, each.planned);
+      assert.deepEqual(
+        {
+          value: ungrouped(actual.value),
+          detail: actual.detail && ungrouped(actual.detail),
+          said: ungrouped(actual.said),
+        },
+        each.expected,
+      );
     });
   }
 });
@@ -207,11 +219,11 @@ describe("ledgerFuelLabel", () => {
   it("names the day and the figures", () => {
     assert.match(
       ledgerFuelLabel("2026-11-09", ledgerFuel({ calories: 3120 }, { meals: 1, total: { calories: 1697 } })),
-      /^Planned for .+: 1697 of 3120 kcal$/,
+      new RegExp(`^Planned for .+: ${formatNumber(1697)} of ${formatNumber(3120)} kcal$`),
     );
     assert.match(
       ledgerFuelLabel("2026-11-09", ledgerFuel({ calories: 3120 }, undefined)),
-      /: nothing yet of 3120 kcal$/,
+      new RegExp(`: nothing yet of ${formatNumber(3120)} kcal$`),
     );
     assert.match(ledgerFuelLabel("2026-11-09", ledgerFuel(undefined, undefined)), /: nothing yet$/);
   });

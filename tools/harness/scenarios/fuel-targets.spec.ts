@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { endpoints } from "../src/config.ts";
-import { apiAs, browserWeek, expect, planLedger, register, test } from "./fixtures.ts";
+import { apiAs, browserWeek, expect, grouped, planLedger, register, test } from "./fixtures.ts";
 
 const golden = {
   enabled: true,
@@ -42,15 +42,15 @@ test("the plan shows each day's fuel once targets are on", async ({ page }) => {
     await expect(page.getByRole("form", { name: "Fuel profile" }).getByRole("status")).toHaveText("Saved.");
   });
 
-  await test.step("Monday reads Fuel for the day: 2678 kcal and 350 g carbs", async () => {
+  await test.step("Monday reads Fuel for the day: 2,678 kcal and 350 g carbs", async () => {
     await nav.getByRole("link", { name: "Plan" }).click();
     await expect(page.getByRole("tablist", { name: "Whose meals" }), "a household of one has no toggle").toHaveCount(0);
     await expect(plan.table.getByRole("button", { name: /^Training for / })).toHaveCount(7);
-    await expect(plan.planned(0)).toHaveAccessibleName(/: nothing yet of 2678 kcal$/);
+    await expect(plan.planned(0)).toHaveAccessibleName(/: nothing yet of 2,678 kcal$/);
     const monday = await plan.openDay(0);
     const fuel = fuelRow(monday);
     await expect(fuel.getByRole("rowheader")).toHaveText("Fuel for the day");
-    await expect(fuel.getByRole("cell").nth(0)).toHaveText("2678");
+    await expect(fuel.getByRole("cell").nth(0)).toHaveText("2,678");
     await expect(fuel.getByRole("cell").nth(2)).toHaveText("350 g");
   });
 
@@ -133,15 +133,15 @@ test("the plan shows each day's fuel once targets are on", async ({ page }) => {
       const { calories, proteinG, carbsG, fatG } = day.target!;
       await expect(rows.nth(2 * index + 1).getByRole("cell")).toHaveText([
         "Fuel for the day",
-        `${calories} kcal`,
-        `${proteinG} g`,
-        `${carbsG} g`,
-        `${fatG} g`,
+        `${grouped(calories)} kcal`,
+        `${grouped(proteinG)} g`,
+        `${grouped(carbsG)} g`,
+        `${grouped(fatG)} g`,
       ]);
     }
     await expect(rows.nth(0).getByRole("cell"), "Monday's two meals").toHaveText([
       /\S/,
-      "1050 kcal",
+      "1,050 kcal",
       "55 g",
       "130 g",
       "35 g",
@@ -208,7 +208,7 @@ type Day = { date: string; target?: Target; sessions: unknown[] };
 
 /** A target as the day's fuel table shows it: calories, then each macro in grams. */
 function targetText({ calories, proteinG, carbsG, fatG }: Target): string[] {
-  return [`${calories}`, `${proteinG} g`, `${carbsG} g`, `${fatG} g`];
+  return [grouped(calories), `${grouped(proteinG)} g`, `${grouped(carbsG)} g`, `${grouped(fatG)} g`];
 }
 
 /** The Fuel for the day row of a day's inspector. */
@@ -242,7 +242,7 @@ async function expectLinesMatchApi(page: Page, api: Awaited<ReturnType<typeof ap
   const plan = planLedger(page);
   const days = await weekDays(page, api);
   for (const [index, day] of days.entries()) {
-    await expect(plan.planned(index)).toHaveAccessibleName(new RegExp(`of ${day.target!.calories} kcal$`));
+    await expect(plan.planned(index)).toHaveAccessibleName(new RegExp(`of ${grouped(day.target!.calories)} kcal$`));
     const inspector = await plan.openDay(index);
     await expect(fuelRow(inspector).getByRole("cell")).toHaveText(targetText(day.target!));
   }

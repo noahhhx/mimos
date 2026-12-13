@@ -21,7 +21,7 @@ import { SignInPrompt } from "@/components/sign-in-prompt";
 import { Quantity } from "@/components/quantity";
 import { SplitPage } from "@/components/split-page";
 import { apiClient } from "@/lib/api";
-import { countedName, mondayOf, shortDayLabel, todayIso, weekdayName } from "@/lib/format";
+import { countedName, formatNumber, mondayOf, shortDayLabel, todayIso, weekdayName } from "@/lib/format";
 import { greeting, pickThought, pickTonight, stillToBuy, totalMinutes, weekDinners } from "@/lib/kitchen";
 import { entryLabel, plannedWhat } from "@/lib/planned-item";
 import { applySuggestionEntries } from "@/lib/suggestions";
@@ -285,7 +285,7 @@ function TonightFacts({ recipe, servings }: { recipe: RecipeDetail; servings: nu
       {kcal != null && (
         <div>
           <dt>kcal each</dt>
-          <dd>{Math.round(kcal)}</dd>
+          <dd>{formatNumber(kcal)}</dd>
         </div>
       )}
     </dl>

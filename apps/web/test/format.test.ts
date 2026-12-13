@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 
 import {
   countedName,
+  formatNumber,
   formatQuantity,
   formatServings,
   hasNutrition,
@@ -94,7 +95,7 @@ describe("formatServings", () => {
 describe("nutritionCells", () => {
   it("formats calories and each macro in the Log table's column order", () => {
     assert.deepEqual(nutritionCells({ calories: 2678.4, proteinG: 112, carbsG: 349.6, fatG: 83 }), [
-      "2678 kcal",
+      `${formatNumber(2678)} kcal`,
       "112 g",
       "350 g",
       "83 g",
@@ -107,5 +108,15 @@ describe("nutritionCells", () => {
 
   it("shows four dashes for a day with nothing logged", () => {
     assert.deepEqual(nutritionCells(undefined), ["–", "–", "–", "–"]);
+  });
+});
+
+describe("formatNumber", () => {
+  it("rounds to a whole number and groups thousands for the locale", () => {
+    const grouped = new Intl.NumberFormat(undefined).format(2209);
+    assert.equal(formatNumber(2208.6), grouped);
+    assert.equal(formatNumber(2209).replace(/\D/g, ""), "2209");
+    assert.equal(formatNumber(633.2), "633");
+    assert.equal(formatNumber(0), "0");
   });
 });

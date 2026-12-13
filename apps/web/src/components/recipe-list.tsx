@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { RecipeSummary } from "@mimos/api-client";
 
 import { StarRating } from "@/components/star-rating";
-import { formatServings } from "@/lib/format";
+import { formatNumber, formatServings } from "@/lib/format";
 
 /**
  * Recipes as rows: title, description and tags, then servings and calories
@@ -38,7 +38,7 @@ export function RecipeList({
           <div className="recipe-list-meta">
             <p>
               {formatServings(recipe.servings)}
-              {recipe.nutrition?.calories != null ? ` · ${Math.round(recipe.nutrition.calories)} kcal` : ""}
+              {recipe.nutrition?.calories != null ? ` · ${formatNumber(recipe.nutrition.calories)} kcal` : ""}
             </p>
             <StarRating rating={recipe.rating} />
           </div>

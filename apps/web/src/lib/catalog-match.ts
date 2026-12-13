@@ -1,5 +1,7 @@
 import type { CatalogIngredient, NutritionBasis } from "@mimos/api-client";
 
+import { formatNumber } from "./format.ts";
+
 /**
  * Helpers for linking recipe lines to the ingredient catalog (ADR-0015,
  * ADR-0016): searching it as the author types, keeping a link while the
@@ -85,7 +87,7 @@ export function lineNameOf(entry: CatalogIngredient): string {
 
 /** An entry's calories in words, like "813 kcal per 100 ml" or "4 kcal each". */
 export function describeEntry(entry: CatalogIngredient): string {
-  return `${Math.round(entry.nutrition.calories ?? 0)} kcal ${PER_BASIS[entry.basis]}`;
+  return `${formatNumber(entry.nutrition.calories ?? 0)} kcal ${PER_BASIS[entry.basis]}`;
 }
 
 /** The basis a new ingredient most likely has, from the unit its line is measured in. */
