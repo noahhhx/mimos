@@ -250,8 +250,7 @@ export default function ShoppingListPage() {
                 </label>
                 {item.added && (
                   <>
-                    {" "}
-                    <span className="muted">Added</span>{" "}
+                    <span className="tag">Added</span>
                     <button
                       type="button"
                       className="button secondary small"
