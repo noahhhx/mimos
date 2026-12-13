@@ -10,6 +10,7 @@ import {
   hasNutrition,
   nutritionCells,
   todayIso,
+  whenText,
 } from "../src/lib/format.ts";
 
 // The app's commonTest reads the same file (libraries/test-cases/README.md).
@@ -118,5 +119,30 @@ describe("formatNumber", () => {
     assert.equal(formatNumber(2209).replace(/\D/g, ""), "2209");
     assert.equal(formatNumber(633.2), "633");
     assert.equal(formatNumber(0), "0");
+  });
+});
+
+describe("whenText", () => {
+  const now = new Date(2026, 10, 25, 18, 30); // Wed 25 Nov 2026, local
+  const at = (month: number, day: number, hour: number, minute: number) =>
+    new Date(2026, month, day, hour, minute).toISOString();
+  const time = (hour: number, minute: number) =>
+    new Date(2026, 0, 1, hour, minute).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+
+  it("says today and yesterday with the time", () => {
+    assert.equal(whenText(at(10, 25, 15, 14), now), `today at ${time(15, 14)}`);
+    assert.equal(whenText(at(10, 24, 0, 5), now), `yesterday at ${time(0, 5)}`);
+  });
+
+  it("names the weekday within the last 7 days", () => {
+    const monday = new Date(2026, 10, 23).toLocaleDateString(undefined, { weekday: "long" });
+    assert.equal(whenText(at(10, 23, 9, 0), now), `${monday} at ${time(9, 0)}`);
+    assert.match(whenText(at(10, 19, 9, 0), now), / at /);
+  });
+
+  it("gives a medium date from 7 days on", () => {
+    const expected = new Date(2026, 10, 18).toLocaleDateString(undefined, { dateStyle: "medium" });
+    assert.equal(whenText(at(10, 18, 9, 0), now), expected);
+    assert.doesNotMatch(whenText(at(9, 1, 9, 0), now), / at /);
   });
 });
