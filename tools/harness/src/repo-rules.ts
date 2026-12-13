@@ -26,6 +26,9 @@ const USER_FACING_COPY = [
 
 const USER_DOCS = /^docs\/((index|self-hosting)\.md|(guide|plugins)\/.*\.md)$/;
 
+/** The selectors whose blocks may transition or animate (ADR-0017, ADR-0039). */
+const MOTION_ALLOWED = /^(\.wheel|(\.button|\.profile-panel|\.picker-options|\.picker)(?![\w-]))/;
+
 const isCopy = (path: string) => USER_FACING_COPY.some((pattern) => pattern.test(path));
 const isCopyOrDocs = (path: string) => isCopy(path) || USER_DOCS.test(path);
 
@@ -74,11 +77,12 @@ export const RULES: Rule[] = [
   },
   {
     name: "no motion or rounded corners in the web app",
-    fix: "Evening Kitchen has straight edges and no motion; the plugin wheel's spin (.wheel*) is the one exception (ADR-0008, ADR-0017)",
+    fix: "Evening Kitchen has straight edges and no motion; the only transitions and animations are the wheel's spin, a button's press, and the profile menu, option list and meal picker entering (ADR-0008, ADR-0017, ADR-0039). A new case needs an ADR and an entry in MOTION_ALLOWED",
     applies: (path) => /^apps\/web\/src\/.*\.(tsx?|css)$/.test(path),
     matches: (line, block) =>
       (/\b(transition|animation)(-[a-z-]+)?\s*:|@keyframes|\btransition(Property|Duration)?\s*:/.test(line) &&
-        !block.trimStart().startsWith(".wheel")) ||
+        !/:\s*none\s*[;}]?\s*$/.test(line) &&
+        !MOTION_ALLOWED.test(block.trimStart())) ||
       /\bborder(-[a-z-]+)?-radius\s*:(?!\s*0(px)?\s*([;!}]|$))/.test(line) ||
       /\bborderRadius\s*:(?!\s*0\b)/.test(line),
   },

@@ -99,6 +99,16 @@ test("motion or a rounded corner in the web app fails, except the plugin wheel's
   assert.equal(rulesBroken("apps/web/src/app/globals.css", "@keyframes pulse {").length, 1);
 });
 
+test("the press and popover motion of ADR-0039 passes; the same transition elsewhere fails", () => {
+  const allowed =
+    ".button {\n  transition: transform 140ms;\n}\n.profile-panel {\n  transition: opacity 150ms;\n}\n.picker-options {\n  transition: opacity 150ms;\n}\n.picker {\n  transition: opacity 150ms;\n}\n@media (prefers-reduced-motion: reduce) {\n  .button {\n    transition: none;\n  }\n}";
+  assert.deepEqual(rulesBroken("apps/web/src/app/globals.css", allowed), []);
+  assert.deepEqual(rulesBroken("apps/web/src/app/globals.css", ".button-row {\n  transition: transform 1s;\n}"), [
+    "no motion or rounded corners in the web app at 2",
+  ]);
+  assert.equal(rulesBroken("apps/web/src/app/globals.css", ".picker-results {\n  transition: all 1s;\n}").length, 1);
+});
+
 test("a cloud-provider SDK in a build manifest fails; an S3 client does not", () => {
   assert.equal(rulesBroken("apps/web/package.json", '"@google-cloud/storage": "1.0.0"').length, 1);
   assert.equal(rulesBroken("apps/api/pom.xml", "<groupId>com.azure</groupId>").length, 1);
