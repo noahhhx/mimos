@@ -167,14 +167,23 @@ export default function KitchenPage() {
         </>
       }
     >
-      <section className="tonight" aria-labelledby="tonight-heading">
+      <section
+        className="tonight"
+        aria-labelledby="tonight-heading"
+        aria-busy={plan.state === "loading" ? true : undefined}
+      >
         <h2 id="tonight-heading">{tonight?.label ?? "Tonight"}</h2>
         {plan.state === "error" ? (
           <p className="card error" role="alert">
             Could not load tonight&apos;s meal.
           </p>
         ) : plan.state === "loading" ? (
-          <p className="muted">Loading…</p>
+          <>
+            <span className="visually-hidden">Loading…</span>
+            <span className="placeholder title" aria-hidden="true" />
+            <span className="placeholder line" aria-hidden="true" />
+            <span className="placeholder line short" aria-hidden="true" />
+          </>
         ) : tonight === null ? (
           <>
             <h3>Nothing planned</h3>
