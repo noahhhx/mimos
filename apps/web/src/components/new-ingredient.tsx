@@ -8,6 +8,7 @@ import {
   type NutritionBasis,
 } from "@mimos/api-client";
 
+import { BusyLabel } from "@/components/busy-label";
 import { apiClient } from "@/lib/api";
 
 const BASES: { value: NutritionBasis; label: string }[] = [
@@ -141,7 +142,7 @@ export function NewIngredient({
       </div>
       <p className="actions">
         <button type="button" className="button" onClick={() => void save()} disabled={saving}>
-          {saving ? "Saving…" : existing ? "Save changes" : "Save ingredient"}
+          <BusyLabel busy={saving} working="Saving…" idle={existing ? "Save changes" : "Save ingredient"} />
         </button>
         <button type="button" className="button secondary" onClick={onCancel} disabled={saving}>
           Cancel

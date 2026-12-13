@@ -7,6 +7,7 @@ import type { RecipeDetail } from "@mimos/api-client";
 
 import { PerServing } from "@/components/per-serving";
 import { Quantity } from "@/components/quantity";
+import { Tick } from "@/components/tick";
 import { type PictureLoader, RecipePictures } from "@/components/recipe-pictures";
 import { SplitPage } from "@/components/split-page";
 import { readCookState, recipeHref, writeCookState } from "@/lib/cook-trail";
@@ -151,12 +152,7 @@ export function RecipeView({
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: a saved recipe's lines never move while it is shown, and the cook ticks are kept by position.
               <li key={index}>
-                <label className={doneIngredients.has(index) ? "done" : undefined}>
-                  <input
-                    type="checkbox"
-                    checked={doneIngredients.has(index)}
-                    onChange={() => toggleIngredient(index)}
-                  />{" "}
+                <Tick checked={doneIngredients.has(index)} onChange={() => toggleIngredient(index)}>
                   <Quantity quantity={quantity} unit={ingredient.unit} />{" "}
                   {linked ? (
                     <Link href={linked}>{ingredient.name}</Link>
@@ -164,7 +160,7 @@ export function RecipeView({
                     countedName(ingredient.name, quantity, ingredient.unit)
                   )}
                   {ingredient.note ? `, ${ingredient.note}` : ""}
-                </label>
+                </Tick>
               </li>
             );
           })}
@@ -199,7 +195,7 @@ export function RecipeView({
                     checked={doneSteps.has(index)}
                     onChange={() => toggleStep(index)}
                   />
-                  {step.instruction}
+                  <span className="tick-text">{step.instruction}</span>
                 </label>
               </li>
             ))}

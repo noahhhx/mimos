@@ -9,6 +9,7 @@ import {
   type IntervalsIcuConnection,
 } from "@mimos/api-client";
 
+import { BusyLabel } from "@/components/busy-label";
 import { apiClient } from "@/lib/api";
 import { INTERVALS_ICU_FAILURES, connectionSummary, syncNote } from "@/lib/intervals-icu";
 
@@ -156,7 +157,7 @@ export function IntervalsIcuSection({
           </p>
           <p className="actions">
             <button type="submit" className="button" disabled={busy || !athleteId.trim() || !apiKey.trim()}>
-              {busy ? "Connecting…" : "Connect"}
+              <BusyLabel busy={busy} working="Connecting…" idle="Connect" />
             </button>
             {broken && disconnectControls}
           </p>
@@ -166,7 +167,7 @@ export function IntervalsIcuSection({
       {connected && (
         <p className="actions">
           <button type="button" className="button" onClick={() => void sync()} disabled={busy}>
-            {busy ? "Syncing…" : "Refresh"}
+            <BusyLabel busy={busy} working="Syncing…" idle="Refresh" />
           </button>
           {disconnectControls}
         </p>

@@ -17,6 +17,7 @@ import {
   type RecipeSummary,
 } from "@mimos/api-client";
 
+import { BusyLabel } from "@/components/busy-label";
 import { BlobImage } from "@/components/recipe-pictures";
 import { TabCoverImage } from "@/components/tab-cover";
 import { apiClient } from "@/lib/api";
@@ -179,7 +180,11 @@ export function RecipeTabForm({ initial }: { initial?: RecipeCollection }) {
       )}
       <p className="button-row">
         <label className={`button secondary file-button${busy ? " disabled" : ""}`}>
-          {preparing ? "Shrinking…" : draft.cover.kind === "none" ? "Choose picture" : "Replace picture"}
+          <BusyLabel
+            busy={preparing}
+            working="Shrinking…"
+            idle={draft.cover.kind === "none" ? "Choose picture" : "Replace picture"}
+          />
           <input
             type="file"
             accept="image/*"
@@ -323,7 +328,7 @@ export function RecipeTabForm({ initial }: { initial?: RecipeCollection }) {
 
       <p className="actions">
         <button type="submit" className="button" disabled={busy}>
-          {saving ? "Saving…" : saved ? "Save" : "Create tab"}
+          <BusyLabel busy={saving} working="Saving…" idle={saved ? "Save" : "Create tab"} />
         </button>
         <button
           type="button"

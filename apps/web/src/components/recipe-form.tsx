@@ -21,6 +21,7 @@ import {
   type RecipeSummary,
 } from "@mimos/api-client";
 
+import { BusyLabel } from "@/components/busy-label";
 import { Combobox } from "@/components/combobox";
 import { IngredientPicker } from "@/components/ingredient-picker";
 import { NewIngredient } from "@/components/new-ingredient";
@@ -421,7 +422,7 @@ export function RecipeForm({
 
       <p className="actions">
         <button type="submit" className="button" disabled={saving}>
-          {saving ? "Saving…" : savedId ? "Save" : "Create recipe"}
+          <BusyLabel busy={saving} working="Saving…" idle={savedId ? "Save" : "Create recipe"} />
         </button>
         {onCancel && (
           <button type="button" className="button secondary" onClick={onCancel} disabled={saving}>

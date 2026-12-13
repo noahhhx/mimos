@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 
+import { BusyLabel } from "@/components/busy-label";
 import { BlobImage, RecipePictureImage } from "@/components/recipe-pictures";
 import { preparePicture } from "@/lib/prepare-picture";
 import { addPicks, MAX_PICTURES, removeSlot, type PictureDraft, type PreparedPicture } from "@/lib/recipe-pictures";
@@ -96,7 +97,7 @@ export function PicturesField({
       )}
       <p>
         <label className={`button secondary file-button${busy || full ? " disabled" : ""}`}>
-          {preparing ? "Shrinking…" : "Add pictures"}
+          <BusyLabel busy={preparing} working="Shrinking…" idle="Add pictures" />
           <input
             type="file"
             accept="image/*"

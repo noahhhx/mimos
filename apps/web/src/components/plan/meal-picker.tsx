@@ -37,6 +37,7 @@ export function MealPicker({
   onPlan,
   onError,
   onClose,
+  leaving = false,
 }: {
   slot: PlanSlot;
   householdSize: number;
@@ -45,6 +46,8 @@ export function MealPicker({
   onPlan: (item: PlanItem) => Promise<void>;
   onError: (message: string) => void;
   onClose: () => void;
+  /** Closed, and fading out (ADR-0040). */
+  leaving?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [recipes, setRecipes] = useState<RecipeSummary[] | null>(null);
@@ -103,7 +106,13 @@ export function MealPicker({
   };
 
   return (
-    <div className="picker card" role="dialog" aria-label="Pick a meal">
+    <div
+      className="picker card"
+      role="dialog"
+      aria-label="Pick a meal"
+      data-leaving={leaving || undefined}
+      inert={leaving}
+    >
       <div className="toolbar">
         <h2>
           {mealLabel(slot.mealType)} · {dayLabel(slot.date)}

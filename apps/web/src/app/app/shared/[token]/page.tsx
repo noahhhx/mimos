@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { getSharedRecipe, importSharedRecipe, type SharedRecipe } from "@mimos/api-client";
 
+import { BusyLabel } from "@/components/busy-label";
 import { useAuth } from "@/components/auth-provider";
 import { PageHeader } from "@/components/page-header";
 import { SignInPrompt } from "@/components/sign-in-prompt";
@@ -122,7 +123,7 @@ export default function ImportSharedRecipePage() {
       )}
       <div className="button-row">
         <button type="button" className="button" onClick={() => void add()} disabled={importing}>
-          {importing ? "Adding…" : "Add"}
+          <BusyLabel busy={importing} working="Adding…" idle="Add" />
         </button>
         <Link className="button secondary" href="/app/recipes">
           Not now

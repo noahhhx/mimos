@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { getRecipeShare, shareRecipe, unshareRecipe, type RecipeShare } from "@mimos/api-client";
 
+import { BusyLabel } from "@/components/busy-label";
 import { apiClient } from "@/lib/api";
 import { appBaseUrl } from "@/lib/config";
 import { shareLink } from "@/lib/share";
@@ -90,7 +91,7 @@ export function ShareRecipe({ recipeId }: { recipeId: string }) {
           <p>Anyone with the link can read this recipe and the recipes it uses, and add a copy. No account needed.</p>
           <div className="button-row">
             <button type="button" className="button secondary" onClick={() => void start()} disabled={busy}>
-              {busy ? "Sharing…" : "Share by link"}
+              <BusyLabel busy={busy} working="Sharing…" idle="Share by link" />
             </button>
           </div>
         </>
@@ -106,7 +107,7 @@ export function ShareRecipe({ recipeId }: { recipeId: string }) {
               Copy link
             </button>
             <button type="button" className="button secondary" onClick={() => void stop()} disabled={busy}>
-              {busy ? "Stopping…" : "Stop sharing"}
+              <BusyLabel busy={busy} working="Stopping…" idle="Stop sharing" />
             </button>
           </div>
           <p className="muted" role="status">

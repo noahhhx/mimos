@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import type { PlanSuggestion } from "@mimos/api-client";
 
+import { BusyLabel } from "@/components/busy-label";
 import { dayLabel, formatServings, mealLabel } from "@/lib/format";
 import { applySuggestionEntries } from "@/lib/suggestions";
 
@@ -73,7 +74,7 @@ export function Suggestions({
             </ul>
             <div className="suggestion-actions">
               <button type="button" className="button" disabled={applying} onClick={() => void apply(suggestion)}>
-                {applying ? "Adding…" : "Add to plan"}
+                <BusyLabel busy={applying} working="Adding…" idle="Add to plan" />
               </button>
               <span className="muted">via {suggestion.pluginName}</span>
             </div>

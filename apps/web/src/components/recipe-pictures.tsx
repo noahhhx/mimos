@@ -75,15 +75,25 @@ export function RecipePictureImage({
 
 /**
  * An <img> for a Blob. The one place that makes image object URLs: each
- * lives exactly as long as this component shows its Blob.
+ * lives exactly as long as this component shows its Blob. Once decoded it
+ * fades in from a light blur, instead of popping into its frame (ADR-0040).
  */
 export function BlobImage({ blob, alt }: { blob: Blob; alt: string }) {
   const [url, setUrl] = useState<string>();
+  const [loaded, setLoaded] = useState<string>();
   useEffect(() => {
     const next = URL.createObjectURL(blob);
     setUrl(next);
     return () => URL.revokeObjectURL(next);
   }, [blob]);
   // biome-ignore lint/performance/noImgElement: the source is a blob: object URL, which next/image cannot load or optimize.
-  return url ? <img src={url} alt={alt} /> : null;
+  return url ? (
+    <img
+      className="fade-in"
+      src={url}
+      alt={alt}
+      data-loading={loaded === url ? undefined : ""}
+      onLoad={() => setLoaded(url)}
+    />
+  ) : null;
 }

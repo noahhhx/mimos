@@ -7,6 +7,7 @@ import { getMe, type UserProfile } from "@mimos/api-client";
 
 import { useAuth } from "@/components/auth-provider";
 import { apiClient } from "@/lib/api";
+import { useLeaving } from "@/lib/use-leaving";
 
 type Load<T> = { state: "loading" } | { state: "error" } | { state: "ok"; data: T };
 
@@ -15,7 +16,8 @@ type Load<T> = { state: "loading" } | { state: "error" } | { state: "ok"; data: 
  * icon that opens their name, member-since date, "Household" (ADR-0019),
  * "Plugins" (ADR-0013), "Fuel" (ADR-0022), "Your data" and "Sign out".
  * Renders nothing when signed out. A disclosure, not an ARIA menu: Escape
- * or a click outside closes it.
+ * or a click outside closes it. The panel fades out over 110ms, inert while
+ * it does (ADR-0040).
  */
 export function ProfileMenu() {
   const { user, signOut } = useAuth();
@@ -24,6 +26,7 @@ export function ProfileMenu() {
   const container = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  const panel = useLeaving(open ? true : null, 110);
 
   const subject = user?.profile.sub ?? null;
   useEffect(() => {
@@ -84,8 +87,8 @@ export function ProfileMenu() {
           <path d="M2 15c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" />
         </svg>
       </button>
-      {open && (
-        <div id={panelId} className="profile-panel">
+      {panel.shown && (
+        <div id={panelId} className="profile-panel" data-leaving={panel.leaving || undefined} inert={panel.leaving}>
           <div className="profile-who">
             {profile.state === "error" ? (
               <p className="error" role="alert">
