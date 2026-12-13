@@ -2429,6 +2429,13 @@ button.ledger-day:hover,
 
 .shopping-items li {
   font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shopping-items li .button {
+  margin-left: auto;
 }
 
 .generate {
