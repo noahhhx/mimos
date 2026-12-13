@@ -47,7 +47,11 @@ export const metadata: Metadata = {
  * default; dark applies only once chosen. It also keeps the browser bar's
  * theme-color at the page's --bg, so the bar follows the chosen theme
  * (a tag in the markup would need a literal color, which only globals.css
- * may hold).
+ * may hold). The toggle crossfades the page where the browser can
+ * (ADR-0040).
+ *
+ * It also marks the last input on the root, data-input="keyboard" or
+ * "pointer", so nothing opened from the keyboard animates (ADR-0040).
  */
 const THEME_SCRIPT = `(function () {
   var root = document.documentElement;
@@ -61,12 +65,19 @@ const THEME_SCRIPT = `(function () {
   }
   try { var saved = localStorage.getItem("theme"); if (saved) root.dataset.theme = saved; } catch (e) {}
   if (!paintBar()) document.addEventListener("DOMContentLoaded", paintBar);
+  document.addEventListener("keydown", function () { root.dataset.input = "keyboard"; }, true);
+  document.addEventListener("pointerdown", function () { root.dataset.input = "pointer"; }, true);
   document.addEventListener("click", function (e) {
     if (!(e.target instanceof Element) || !e.target.closest("[data-theme-toggle]")) return;
-    var next = root.dataset.theme === "dark" ? "light" : "dark";
-    root.dataset.theme = next;
-    try { localStorage.setItem("theme", next); } catch (e) {}
-    paintBar();
+    function flip() {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      paintBar();
+    }
+    var still = root.dataset.input === "keyboard" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (document.startViewTransition && !still) document.startViewTransition(flip);
+    else flip();
   });
 })();`;
 

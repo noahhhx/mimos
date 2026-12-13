@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { joinHousehold, previewHouseholdInvite, type HouseholdInvitePreview } from "@mimos/api-client";
 
+import { BusyLabel } from "@/components/busy-label";
 import { useAuth } from "@/components/auth-provider";
 import { PageHeader } from "@/components/page-header";
 import { SignInPrompt } from "@/components/sign-in-prompt";
@@ -155,7 +156,7 @@ export default function JoinPage() {
       )}
       <div className="button-row">
         <button type="button" className="button" onClick={() => void join()} disabled={joining}>
-          {joining ? "Joining…" : "Join household"}
+          <BusyLabel busy={joining} working="Joining…" idle="Join household" />
         </button>
         <Link className="button secondary" href="/app">
           Not now

@@ -12,9 +12,17 @@
   --accent: #94560f;
   --on-accent: #fbf7f1;
   --danger: #a84a25;
+  /* What floats over the page (ADR-0040): a faint ring and a soft drop, instead of a border. */
+  --shadow-raised: 0 0 0 1px rgb(43 34 28 / 0.06), 0 1px 2px rgb(43 34 28 / 0.06), 0 10px 28px -6px rgb(43 34 28 / 0.16);
+  --shadow-card: 0 0 0 1px rgb(43 34 28 / 0.06), 0 1px 3px rgb(43 34 28 / 0.05);
+  /* Secondary buttons: a fill of the text color, deeper on hover and press. */
+  --fill-soft: color-mix(in srgb, var(--fg) 6%, transparent);
+  --fill-soft-hover: color-mix(in srgb, var(--fg) 10%, transparent);
+  --fill-soft-press: color-mix(in srgb, var(--fg) 14%, transparent);
 
-  /* The one easing curve for the motion ADR-0039 allows. */
+  /* The easing curves for the motion ADR-0040 allows. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* --font-flags / --font-serif / --font-sans come from next/font/local
      (app/layout.tsx). The flag font covers only the regional indicators, so
@@ -36,6 +44,8 @@
   --accent: #e9aa50;
   --on-accent: #191512;
   --danger: #d97a4f;
+  --shadow-raised: 0 0 0 1px rgb(255 240 220 / 0.09), 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -6px rgb(0 0 0 / 0.6);
+  --shadow-card: 0 0 0 1px rgb(255 240 220 / 0.07), 0 1px 3px rgb(0 0 0 / 0.3);
   color-scheme: dark;
 }
 
@@ -110,7 +120,7 @@ h2 {
   text-wrap: balance;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -159,7 +169,7 @@ main.wrap {
   margin: 0 0 8px;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -172,7 +182,7 @@ main.wrap {
   margin: 0 0 24px;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -203,11 +213,26 @@ main.wrap {
 /* ---------- Header ---------- */
 
 .site-header {
-  border-bottom: 1px solid var(--line);
-  background: var(--bg);
+  /* A material the page scrolls under; its rule shows once there is something under it (ADR-0040). */
+  border-bottom: 1px solid transparent;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
   position: sticky;
   top: 0;
   z-index: 20;
+}
+
+.site-header[data-scrolled] {
+  border-bottom-color: var(--line);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .site-header-inner {
@@ -225,6 +250,7 @@ main.wrap {
   font-family: var(--serif);
   font-size: 26px;
   font-weight: 500;
+  letter-spacing: -0.01em;
   text-decoration: none;
 }
 
@@ -316,10 +342,10 @@ main.wrap {
   width: max-content;
   min-width: 220px;
   max-width: calc(100vw - 32px);
-  border: 1px solid var(--line);
   background: var(--surface);
+  box-shadow: var(--shadow-raised);
   font-size: 15px;
-  /* Opens from the toggle's corner (ADR-0039). */
+  /* Opens from the toggle's corner (ADR-0040). */
   transform-origin: top right;
   transition:
     opacity 150ms var(--ease-out),
@@ -518,13 +544,13 @@ main.wrap {
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  /* A press (ADR-0039): the only motion on a button. */
+  /* A press (ADR-0040): the only motion on a button. */
   transition: transform 140ms var(--ease-out);
 }
 
 .button.secondary {
-  border-color: var(--line);
-  background: transparent;
+  border-color: transparent;
+  background: var(--fill-soft);
   color: var(--fg);
 }
 
@@ -552,6 +578,20 @@ main.wrap {
     position: absolute;
     inset: -7px;
   }
+}
+
+/* A label that changes while its button works keeps the width of the longer (components/busy-label.tsx). */
+.busy-label {
+  display: inline-grid;
+}
+
+.busy-label > span {
+  grid-area: 1 / 1;
+  text-align: center;
+}
+
+.busy-label > [aria-hidden] {
+  visibility: hidden;
 }
 
 .button:disabled {
@@ -712,6 +752,7 @@ main.wrap {
   font-size: clamp(34px, 5vw, 48px);
   font-weight: 400;
   line-height: 1.05;
+  letter-spacing: -0.02em;
   overflow-wrap: break-word;
 }
 
@@ -743,6 +784,7 @@ main.wrap {
   margin: 0;
   font-family: var(--serif);
   font-size: 28px;
+  letter-spacing: -0.01em;
   line-height: 1.1;
 }
 
@@ -910,7 +952,7 @@ label {
   margin: 12px 0;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -995,13 +1037,8 @@ input[type="radio"] {
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--muted);
   background: var(--surface);
-  /* Opens from the field it hangs under (ADR-0039). */
-  transform-origin: top;
-  transition:
-    opacity 150ms var(--ease-out),
-    transform 150ms var(--ease-out);
+  box-shadow: var(--shadow-raised);
 }
 
 .picker-options li {
@@ -1209,7 +1246,7 @@ input[type="search"]:focus {
   font-size: 24px;
   font-weight: 500;
   line-height: 1.2;
-  letter-spacing: normal;
+  letter-spacing: -0.01em;
   text-transform: none;
   text-wrap: balance;
   color: var(--fg);
@@ -1456,6 +1493,7 @@ label.file-button {
   font-family: var(--serif);
   font-size: 28px;
   line-height: 1.1;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 
@@ -1473,6 +1511,7 @@ label.file-button {
 .tab-tile-name {
   font-family: var(--serif);
   font-size: 24px;
+  letter-spacing: -0.01em;
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
@@ -1575,6 +1614,7 @@ label.file-button {
   margin: 0;
   font-family: var(--serif);
   font-size: 30px;
+  letter-spacing: -0.01em;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
@@ -1663,11 +1703,89 @@ label.file-button {
   cursor: pointer;
 }
 
-.cook .done,
-.shopping-items .done,
 .log-entries .done {
   text-decoration: line-through;
   opacity: 0.5;
+}
+
+/* Ticking off (components/tick.tsx, ADR-0040): the browser's checkbox lies
+   invisible over a square box that fills amber and draws its tick, then a
+   rule draws through the text as it turns muted. Method steps have no box;
+   their text takes the rule. */
+label.tick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.tick input {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  z-index: 1;
+  margin: -10px 0 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tick-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--muted);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.tick-box svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--on-accent);
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-dasharray: 14;
+  stroke-dashoffset: 14;
+  transition: stroke-dashoffset 100ms ease-out;
+}
+
+.tick:active .tick-box {
+  transform: scale(0.9);
+}
+
+.tick input:checked + .tick-box {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.tick input:checked + .tick-box svg {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 200ms var(--ease-out) 40ms;
+}
+
+.tick input:focus-visible + .tick-box {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tick-text {
+  background: linear-gradient(currentColor, currentColor) 0 58% / 0 1.5px no-repeat;
+  transition:
+    background-size 240ms var(--ease-out),
+    color 200ms ease;
+}
+
+input:checked ~ .tick-text {
+  background-size: 100% 1.5px;
+  color: var(--muted);
 }
 
 .log-what {
@@ -1699,9 +1817,9 @@ label.file-button {
 .scan-dialog {
   width: min(32rem, calc(100vw - 32px));
   padding: 20px 24px;
-  border: 1px solid var(--line);
-  border-top: 2px solid var(--accent);
+  border: 0;
   background: var(--surface);
+  box-shadow: var(--shadow-raised);
   color: var(--fg);
 }
 
@@ -1781,7 +1899,7 @@ label.file-button {
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -1826,7 +1944,7 @@ button.ledger-day,
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -1838,6 +1956,7 @@ button.ledger-day,
   display: block;
   font-family: var(--serif);
   font-size: 28px;
+  letter-spacing: -0.01em;
   line-height: 1.1;
 }
 
@@ -2042,9 +2161,23 @@ button.ledger-day,
   background: var(--surface);
 }
 
-/* On narrow screens the inspector is a sheet over the bottom of the page. */
+/* The grabber shows only on the phone sheet. */
+.sheet-grab {
+  display: none;
+}
+
+/* A closed inspector fading out matters only on the phone sheet; the rail shows the week at once. */
+@media (min-width: 1100px) {
+  .inspector-sheet[data-leaving] {
+    display: none;
+  }
+}
+
+/* On narrow screens the inspector is a sheet over the bottom of the page
+   (components/plan/inspector-sheet.tsx, ADR-0040): it rises from the edge,
+   follows a drag down from its top, and slides back out when closed. */
 @media (max-width: 1099px) {
-  .inspector {
+  .inspector-sheet {
     position: fixed;
     right: 0;
     bottom: 0;
@@ -2054,8 +2187,48 @@ button.ledger-day,
     max-height: 75dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border-width: 2px 0 0;
-    border-top-color: var(--accent);
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+    touch-action: pan-y;
+    transition: transform 420ms var(--ease-drawer);
+  }
+
+  .inspector-sheet[data-leaving] {
+    transform: translateY(calc(100% + 24px));
+    transition: transform 250ms var(--ease-out);
+  }
+
+  .inspector-sheet[data-dragging] {
+    transition: none;
+  }
+
+  .inspector-sheet .inspector {
+    padding-top: 22px;
+    border: 0;
+  }
+
+  .sheet-grab {
+    display: block;
+    position: relative;
+    height: 22px;
+    margin-bottom: -22px;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .sheet-grab::after {
+    content: "";
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    background: var(--line);
+  }
+
+  .inspector-sheet .inspector-head {
+    touch-action: none;
   }
 
   .inspector-hint {
@@ -2081,7 +2254,7 @@ button.ledger-day,
   font-size: 26px;
   font-weight: 500;
   line-height: 1.2;
-  letter-spacing: normal;
+  letter-spacing: -0.01em;
   text-transform: none;
 }
 
@@ -2116,7 +2289,7 @@ button.ledger-day,
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -2165,6 +2338,7 @@ button.ledger-day,
   margin: 0;
   font-family: var(--serif);
   font-size: 28px;
+  letter-spacing: -0.01em;
   line-height: 1.1;
 }
 
@@ -2188,7 +2362,7 @@ button.ledger-day,
   color: var(--muted);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -2304,9 +2478,9 @@ button.ledger-day,
   position: sticky;
   bottom: 16px;
   z-index: 10;
-  border-color: var(--line);
-  border-top: 2px solid var(--accent);
-  /* Opens from the bottom edge it sticks to (ADR-0039). */
+  border: 0;
+  box-shadow: var(--shadow-raised);
+  /* Opens from the bottom edge it sticks to (ADR-0040). */
   transform-origin: bottom;
   transition:
     opacity 150ms var(--ease-out),
@@ -2331,6 +2505,7 @@ button.ledger-day,
   width: 100%;
   min-height: 44px;
   border: 0;
+  background: transparent;
   white-space: normal;
   text-align: left;
 }
@@ -2503,7 +2678,7 @@ button.ledger-day,
 .totals th {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -2554,7 +2729,7 @@ button.ledger-day,
   min-width: 96px;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -2605,7 +2780,7 @@ button.ledger-day,
 .week-panel-name {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -2626,19 +2801,50 @@ button.ledger-day,
   grid-column: 3;
   font-size: 19px;
   line-height: 1;
+  display: inline-block;
   color: var(--muted);
+  transition: transform 200ms var(--ease-out);
 }
 
+/* Open, the plus turns into a cross. */
+.week-panel-toggle[aria-expanded="true"] .week-panel-sign {
+  transform: rotate(45deg);
+  color: var(--accent);
+}
+
+/* The body grows to its height and back (ADR-0040): a grid row from 0fr to 1fr, its content clipped and fading. */
 .week-panel-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms var(--ease-out);
+}
+
+.week-panel-body > div {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.week-panel-body[data-open] {
+  grid-template-rows: 1fr;
+}
+
+.week-panel-body[data-open] > div {
+  opacity: 1;
+  transition-duration: 240ms;
+}
+
+.week-panel-inner {
   padding: 4px 0 20px;
 }
 
-.week-panel-body > p {
+.week-panel-inner > p {
   max-width: 60ch;
   margin: 0 0 12px;
 }
 
-.week-panel-body > .card.error {
+.week-panel-inner > .card.error {
   margin: 16px 0 0;
 }
 
@@ -2657,6 +2863,7 @@ button.ledger-day,
 .panel-highlight h3 {
   margin: 0;
   font-size: 30px;
+  letter-spacing: -0.01em;
   font-weight: 400;
 }
 
@@ -2748,8 +2955,8 @@ button.ledger-day,
 
 .suggestion-card {
   padding: 16px;
-  border: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .suggestion-head {
@@ -2876,8 +3083,8 @@ select:focus-visible {
   }
 
   .button.secondary:hover {
-    border-color: var(--accent);
-    background: transparent;
+    border-color: transparent;
+    background: var(--fill-soft-hover);
   }
 
   .button.danger:hover {
@@ -2965,8 +3172,8 @@ select:focus-visible {
 }
 
 .button.secondary:active:not(:disabled) {
-  border-color: var(--accent);
-  background: var(--hover);
+  border-color: transparent;
+  background: var(--fill-soft-press);
 }
 
 .button.danger:active:not(:disabled) {
@@ -2979,24 +3186,88 @@ select:focus-visible {
   transform: scale(0.97);
 }
 
-/* ---------- Popovers ---------- */
+/* ---------- Pictures arriving ---------- */
 
-/* Each enters from a little smaller and transparent (ADR-0039); never from scale(0). */
+/* A picture fades in from a light blur once decoded (components/recipe-pictures.tsx); its frame clips the scale. */
+.fade-in {
+  transition:
+    opacity 320ms var(--ease-out),
+    filter 320ms var(--ease-out),
+    transform 320ms var(--ease-out);
+}
+
+.fade-in[data-loading] {
+  opacity: 0;
+  filter: blur(10px);
+  transform: scale(1.03);
+  transition: none;
+}
+
+/* ---------- Popovers and sheets ---------- */
+
+/* Each enters from a little smaller and transparent (ADR-0040); never from scale(0). */
 @starting-style {
   .profile-panel,
-  .picker-options,
   .picker {
     opacity: 0;
     transform: scale(0.96);
   }
 }
 
+/* And leaves faster than it came, taking no clicks while it does. */
+.profile-panel[data-leaving],
+.picker[data-leaving] {
+  opacity: 0;
+  transform: scale(0.97);
+  transition-duration: 110ms;
+}
+
+/* The phone sheet rises from the bottom edge when it opens from nothing. */
+@media (max-width: 1099px) {
+  @starting-style {
+    .inspector-sheet {
+      transform: translateY(100%);
+    }
+  }
+}
+
+/* Nothing opened or closed from the keyboard animates: keys are the fast path. */
+:root[data-input="keyboard"] :is(.profile-panel, .picker, .inspector-sheet, .tick-box, .tick-box svg, .tick-text, .week-panel-body, .week-panel-body > div, .week-panel-sign) {
+  transition-duration: 0s;
+  transition-delay: 0s;
+}
+
+/* The theme toggle crossfades the page (app/layout.tsx). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .button,
   .profile-panel,
-  .picker-options,
-  .picker {
+  .picker,
+  .inspector-sheet,
+  .inspector-sheet[data-leaving],
+  .tick-box,
+  .tick-box svg,
+  .tick input:checked + .tick-box svg,
+  .tick-text,
+  .week-panel-body,
+  .week-panel-body > div,
+  .week-panel-sign {
     transition: none;
+  }
+
+  /* A picture still fades, without the blur or the scale. */
+  .fade-in[data-loading] {
+    filter: none;
+    transform: none;
+  }
+
+  .fade-in {
+    transition: opacity 320ms ease;
   }
 
   .button:active:not(:disabled) {

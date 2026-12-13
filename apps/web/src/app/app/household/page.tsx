@@ -10,6 +10,7 @@ import {
   type HouseholdInvite,
 } from "@mimos/api-client";
 
+import { BusyLabel } from "@/components/busy-label";
 import { useAuth } from "@/components/auth-provider";
 import { PageHeader } from "@/components/page-header";
 import { SignInPrompt } from "@/components/sign-in-prompt";
@@ -142,7 +143,7 @@ export default function HouseholdPage() {
           join.
         </p>
         <button type="button" className="button" onClick={() => void createInvite()} disabled={inviting}>
-          {inviting ? "Creating…" : invite ? "Create another" : "Create link"}
+          <BusyLabel busy={inviting} working="Creating…" idle={invite ? "Create another" : "Create link"} />
         </button>
         {inviteError && (
           <p className="card error" role="alert">
@@ -200,7 +201,7 @@ export default function HouseholdPage() {
               )}
               <div className="button-row">
                 <button type="button" className="button danger" onClick={() => void leave()} disabled={leaving}>
-                  {leaving ? "Leaving…" : "Leave household"}
+                  <BusyLabel busy={leaving} working="Leaving…" idle="Leave household" />
                 </button>
                 <button
                   type="button"

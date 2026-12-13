@@ -12,11 +12,13 @@ import {
   type ShoppingList,
 } from "@mimos/api-client";
 
+import { BusyLabel } from "@/components/busy-label";
 import { useAuth } from "@/components/auth-provider";
 import { PageHeader } from "@/components/page-header";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { apiClient } from "@/lib/api";
 import { Quantity } from "@/components/quantity";
+import { Tick } from "@/components/tick";
 import { addDays, countedName, dayLabel, mondayOf, whenText } from "@/lib/format";
 import { ADD_ITEM_UNITS, addedItem, aislesToShop, type AddItemFields } from "@/lib/shopping";
 
@@ -172,7 +174,7 @@ export default function ShoppingListPage() {
 
       <p className="generate">
         <button type="button" className="button" onClick={() => void generate()} disabled={generating}>
-          {generating ? "Generating…" : neverGenerated ? "Generate" : "Regenerate"}
+          <BusyLabel busy={generating} working="Generating…" idle={neverGenerated ? "Generate" : "Regenerate"} />
         </button>
       </p>
       <p className="muted">
@@ -222,7 +224,7 @@ export default function ShoppingListPage() {
             </select>
           </label>
           <button className="button" type="submit" disabled={adding}>
-            {adding ? "Adding…" : "Add"}
+            <BusyLabel busy={adding} working="Adding…" idle="Add" />
           </button>
         </div>
       </form>
@@ -239,15 +241,10 @@ export default function ShoppingListPage() {
           <ul className="shopping-items">
             {items.map((item) => (
               <li key={item.id}>
-                <label className={item.checked ? "done" : undefined}>
-                  <input
-                    type="checkbox"
-                    checked={item.checked}
-                    onChange={(e) => void toggle(item.id, e.target.checked)}
-                  />{" "}
+                <Tick checked={item.checked} onChange={(checked) => void toggle(item.id, checked)}>
                   <Quantity quantity={item.quantity} unit={item.unit} />{" "}
                   {countedName(item.name, item.quantity, item.unit)}
-                </label>
+                </Tick>
                 {item.added && (
                   <>
                     <span className="tag">Added</span>

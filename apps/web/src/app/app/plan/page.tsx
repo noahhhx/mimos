@@ -8,6 +8,7 @@ import { addMealPlanEntry } from "@mimos/api-client";
 import { useAuth } from "@/components/auth-provider";
 import { PageHeader } from "@/components/page-header";
 import { DayInspector, EntryInspector, NoteInspector, WeekHint } from "@/components/plan/inspector";
+import { InspectorSheet } from "@/components/plan/inspector-sheet";
 import { Ledger } from "@/components/plan/ledger";
 import { MealPicker, type PlanItem, type PlanSlot } from "@/components/plan/meal-picker";
 import { Suggestions } from "@/components/plan/suggestions";
@@ -17,6 +18,7 @@ import { WeekPanelSection } from "@/components/week-panel";
 import { apiClient } from "@/lib/api";
 import { eatsIt, parsePlanView, visibleEntries, type PlanView } from "@/lib/diners";
 import { addDays, dayLabel, mondayOf, todayIso, weekDays } from "@/lib/format";
+import { useLeaving } from "@/lib/use-leaving";
 import { selectionKey, standingSelection, toggleSelection, type LedgerSelection } from "@/lib/plan-ledger";
 import { showsPlannedTotals } from "@/lib/planned-totals";
 
@@ -42,6 +44,9 @@ export default function PlanPage() {
   const [view, setView] = useState<PlanView>("mine");
   const [selection, setSelection] = useState<LedgerSelection>(null);
   const [picker, setPicker] = useState<PlanSlot | null>(null);
+  const shownPicker = useLeaving(picker, 110);
+  // The inspector as a phone sheet slides out over 250ms showing what it showed (ADR-0040).
+  const sheet = useLeaving(selection, 250);
   // Where focus goes back to when the inspector closes: the cell that opened it.
   const opener = useRef<HTMLElement | null>(null);
   const inspectorTitle = useRef<HTMLHeadingElement | null>(null);
@@ -128,16 +133,23 @@ export default function PlanPage() {
   const targetsOn = [...fuelByDay.values()].some((day) => day.target !== undefined);
 
   // What is selected, if it is still there: a removed or hidden meal, or a day of another week, closes the inspector.
-  const standing = standingSelection(
-    selection,
-    shown.map((entry) => entry.id),
-    fuelByDay.size > 0 ? days : [],
-    notes.map((note) => note.id),
-  );
+  const stillThere = (picked: LedgerSelection) =>
+    standingSelection(
+      picked,
+      shown.map((entry) => entry.id),
+      fuelByDay.size > 0 ? days : [],
+      notes.map((note) => note.id),
+    );
+  const standing = stillThere(selection);
   const selectedEntry = standing?.kind === "entry" ? (shown.find((entry) => entry.id === standing.id) ?? null) : null;
   const selectedDay = standing?.kind === "day" ? standing.date : null;
-  const newNoteDay = standing?.kind === "new-note" ? standing.date : null;
   const selectedNote = standing?.kind === "note" ? (notes.find((note) => note.id === standing.id) ?? null) : null;
+  // What the inspector shows: the selection, or the one it is sliding out with.
+  const inSheet = stillThere(sheet.shown);
+  const sheetEntry = inSheet?.kind === "entry" ? (shown.find((entry) => entry.id === inSheet.id) ?? null) : null;
+  const sheetNote = inSheet?.kind === "note" ? (notes.find((note) => note.id === inSheet.id) ?? null) : null;
+  const sheetNewNoteDay = inSheet?.kind === "new-note" ? inSheet.date : null;
+  const sheetDay = inSheet?.kind === "day" ? inSheet.date : null;
 
   const refresh = () => reload();
 
@@ -263,38 +275,43 @@ export default function PlanPage() {
         )}
 
         <aside className="ledger-rail" aria-label="Details">
-          {selectedEntry ? (
-            <EntryInspector
-              key={selectedEntry.id}
-              entry={selectedEntry}
-              weekStart={weekStart}
-              members={members}
-              ingredients={ingredients}
-              titleRef={inspectorTitle}
-              onChanged={refresh}
-              onError={setError}
-              onClose={closeInspector}
-            />
-          ) : selectedNote || newNoteDay ? (
-            <NoteInspector
-              key={selectedNote?.id ?? `new:${newNoteDay}`}
-              note={selectedNote}
-              date={newNoteDay ?? weekStart}
-              titleRef={inspectorTitle}
-              onChanged={refresh}
-              onError={setError}
-              onClose={closeInspector}
-            />
-          ) : selectedDay ? (
-            <DayInspector
-              date={selectedDay}
-              today={today}
-              day={fuelByDay.get(selectedDay)}
-              titleRef={inspectorTitle}
-              onChanged={refresh}
-              onClose={closeInspector}
-            />
-          ) : (
+          {inSheet !== null && (
+            <InspectorSheet leaving={sheet.leaving} onClose={closeInspector}>
+              {sheetEntry ? (
+                <EntryInspector
+                  key={sheetEntry.id}
+                  entry={sheetEntry}
+                  weekStart={weekStart}
+                  members={members}
+                  ingredients={ingredients}
+                  titleRef={inspectorTitle}
+                  onChanged={refresh}
+                  onError={setError}
+                  onClose={closeInspector}
+                />
+              ) : sheetNote || sheetNewNoteDay ? (
+                <NoteInspector
+                  key={sheetNote?.id ?? `new:${sheetNewNoteDay}`}
+                  note={sheetNote}
+                  date={sheetNewNoteDay ?? weekStart}
+                  titleRef={inspectorTitle}
+                  onChanged={refresh}
+                  onError={setError}
+                  onClose={closeInspector}
+                />
+              ) : sheetDay ? (
+                <DayInspector
+                  date={sheetDay}
+                  today={today}
+                  day={fuelByDay.get(sheetDay)}
+                  titleRef={inspectorTitle}
+                  onChanged={refresh}
+                  onClose={closeInspector}
+                />
+              ) : null}
+            </InspectorSheet>
+          )}
+          {standing === null && (
             <WeekHint
               mine={shown.filter(eatsIt).length}
               sessions={[...fuelByDay.values()].reduce(
@@ -323,9 +340,10 @@ export default function PlanPage() {
         </aside>
       </div>
 
-      {picker && (
+      {shownPicker.shown && (
         <MealPicker
-          slot={picker}
+          slot={shownPicker.shown}
+          leaving={shownPicker.leaving}
           householdSize={members.length}
           ingredients={ingredients}
           onIngredientAdded={addIngredient}

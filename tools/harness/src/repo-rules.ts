@@ -26,8 +26,14 @@ const USER_FACING_COPY = [
 
 const USER_DOCS = /^docs\/((index|self-hosting)\.md|(guide|plugins)\/.*\.md)$/;
 
-/** The selectors whose blocks may transition or animate (ADR-0017, ADR-0039). */
-const MOTION_ALLOWED = /^(\.wheel|(\.button|\.profile-panel|\.picker-options|\.picker)(?![\w-]))/;
+/**
+ * The blocks that may transition or animate (ADR-0017, ADR-0040): the wheel,
+ * a button's press, the profile menu and meal picker, the plan's phone sheet,
+ * ticking off, plugin panels, the theme crossfade, a loading picture, and the
+ * rules that turn motion off (keyboard input, reduced motion).
+ */
+const MOTION_ALLOWED =
+  /^(\.wheel|::view-transition|:root\[data-input="keyboard"\]|@media \(prefers-reduced-motion|(\.button|\.profile-panel|\.picker|\.inspector-sheet|\.tick|\.tick-box|\.tick-text|\.week-panel-body|\.week-panel-sign|\.fade-in)(?![\w-]))/;
 
 const isCopy = (path: string) => USER_FACING_COPY.some((pattern) => pattern.test(path));
 const isCopyOrDocs = (path: string) => isCopy(path) || USER_DOCS.test(path);
@@ -77,7 +83,7 @@ export const RULES: Rule[] = [
   },
   {
     name: "no motion or rounded corners in the web app",
-    fix: "Evening Kitchen has straight edges and no motion; the only transitions and animations are the wheel's spin, a button's press, and the profile menu, option list and meal picker entering (ADR-0008, ADR-0017, ADR-0039). A new case needs an ADR and an entry in MOTION_ALLOWED",
+    fix: "Evening Kitchen has straight edges, and motion only where ADR-0040 lists it: the wheel, a button's press, the profile menu and meal picker, the plan's phone sheet, ticking off, plugin panels, the theme crossfade and a loading picture (ADR-0008, ADR-0017, ADR-0040). A new case needs an ADR and an entry in MOTION_ALLOWED",
     applies: (path) => /^apps\/web\/src\/.*\.(tsx?|css)$/.test(path),
     matches: (line, block) =>
       (/\b(transition|animation)(-[a-z-]+)?\s*:|@keyframes|\btransition(Property|Duration)?\s*:/.test(line) &&
@@ -121,8 +127,9 @@ export function check(path: string, text: string): Violation[] {
     if (!matches) return [{ rule: rule.name, fix: rule.fix, path, line: 1, text: path }];
     let block = "";
     return code.flatMap((line, i) => {
-      if (/^\S.*\{\s*$/.test(line)) block = line;
-      else if (/^\}/.test(line)) block = "";
+      // The innermost selector, so a rule nested in @media is judged by its own.
+      if (/^\s*\S.*\{\s*$/.test(line)) block = line;
+      else if (/^\s*\}/.test(line)) block = "";
       return matches(line, block)
         ? [{ rule: rule.name, fix: rule.fix, path, line: i + 1, text: (original[i] ?? "").trim() }]
         : [];

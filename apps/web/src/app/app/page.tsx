@@ -15,6 +15,7 @@ import {
   type ShoppingList,
 } from "@mimos/api-client";
 
+import { BusyLabel } from "@/components/busy-label";
 import { useAuth } from "@/components/auth-provider";
 import { PageHeader } from "@/components/page-header";
 import { SignInPrompt } from "@/components/sign-in-prompt";
@@ -247,7 +248,7 @@ export default function KitchenPage() {
                   disabled={applying}
                   onClick={() => void addThought()}
                 >
-                  {applying ? "Adding…" : `Add to ${weekdayName(thought.entry.date)}`}
+                  <BusyLabel busy={applying} working="Adding…" idle={`Add to ${weekdayName(thought.entry.date)}`} />
                 </button>
               </>
             ) : (

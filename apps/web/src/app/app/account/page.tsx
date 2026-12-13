@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import { exportAccount, importAccount, type ImportReport } from "@mimos/api-client";
 
+import { BusyLabel } from "@/components/busy-label";
 import { useAuth } from "@/components/auth-provider";
 import { PageHeader } from "@/components/page-header";
 import { SignInPrompt } from "@/components/sign-in-prompt";
@@ -90,7 +91,7 @@ export default function AccountPage() {
           </p>
         )}
         <button type="button" className="button" onClick={() => void download()} disabled={exporting}>
-          {exporting ? "Exporting…" : "Download"}
+          <BusyLabel busy={exporting} working="Exporting…" idle="Download" />
         </button>
       </section>
 
@@ -132,7 +133,7 @@ export default function AccountPage() {
           )}
           <p>
             <button className="button" type="submit" disabled={!file || importing}>
-              {importing ? "Importing…" : "Import"}
+              <BusyLabel busy={importing} working="Importing…" idle="Import" />
             </button>
           </p>
         </form>

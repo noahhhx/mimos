@@ -12,6 +12,7 @@ import {
   type FuelSex,
 } from "@mimos/api-client";
 
+import { BusyLabel } from "@/components/busy-label";
 import { useAuth } from "@/components/auth-provider";
 import { IntervalsIcuSection } from "@/components/intervals-icu-section";
 import { PageHeader } from "@/components/page-header";
@@ -283,7 +284,7 @@ export default function FuelPage() {
 
         <p className="actions">
           <button type="submit" className="button" disabled={saving}>
-            {saving ? "Saving…" : "Save"}
+            <BusyLabel busy={saving} working="Saving…" idle="Save" />
           </button>
           {saved && (
             <span className="muted" role="status">

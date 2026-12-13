@@ -99,14 +99,36 @@ test("motion or a rounded corner in the web app fails, except the plugin wheel's
   assert.equal(rulesBroken("apps/web/src/app/globals.css", "@keyframes pulse {").length, 1);
 });
 
-test("the press and popover motion of ADR-0039 passes; the same transition elsewhere fails", () => {
-  const allowed =
-    ".button {\n  transition: transform 140ms;\n}\n.profile-panel {\n  transition: opacity 150ms;\n}\n.picker-options {\n  transition: opacity 150ms;\n}\n.picker {\n  transition: opacity 150ms;\n}\n@media (prefers-reduced-motion: reduce) {\n  .button {\n    transition: none;\n  }\n}";
+test("the motion ADR-0040 lists passes; the same transition elsewhere fails", () => {
+  const allowed = [
+    ".button {\n  transition: transform 140ms;\n}",
+    ".profile-panel[data-leaving] {\n  transition-duration: 110ms;\n}",
+    ".picker {\n  transition: opacity 150ms;\n}",
+    ".inspector-sheet {\n  transition: transform 420ms;\n}",
+    ".tick input:checked + .tick-box svg {\n  transition: stroke-dashoffset 200ms;\n}",
+    ".week-panel-body {\n  transition: grid-template-rows 240ms;\n}",
+    ".fade-in {\n  transition: opacity 320ms;\n}",
+    "::view-transition-old(root) {\n  animation-duration: 260ms;\n}",
+    ':root[data-input="keyboard"] .picker {\n  transition-duration: 0s;\n}',
+    "@media (prefers-reduced-motion: reduce) {\n  .tick-text {\n    transition-duration: 0s;\n  }\n}",
+    "@media (max-width: 1099px) {\n  .inspector-sheet {\n    transition: transform 420ms;\n  }\n}",
+  ].join("\n");
   assert.deepEqual(rulesBroken("apps/web/src/app/globals.css", allowed), []);
   assert.deepEqual(rulesBroken("apps/web/src/app/globals.css", ".button-row {\n  transition: transform 1s;\n}"), [
     "no motion or rounded corners in the web app at 2",
   ]);
   assert.equal(rulesBroken("apps/web/src/app/globals.css", ".picker-results {\n  transition: all 1s;\n}").length, 1);
+  assert.equal(
+    rulesBroken("apps/web/src/app/globals.css", ".picker-options {\n  transition: opacity 1s;\n}").length,
+    1,
+  );
+  assert.equal(
+    rulesBroken(
+      "apps/web/src/app/globals.css",
+      "@media (max-width: 1099px) {\n  .ledger {\n    transition: opacity 1s;\n  }\n}",
+    ).length,
+    1,
+  );
 });
 
 test("a cloud-provider SDK in a build manifest fails; an S3 client does not", () => {

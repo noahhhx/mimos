@@ -116,22 +116,25 @@ export function WeekPanelSection({
             </span>
           )}
           <span className="week-panel-sign" aria-hidden="true">
-            {open ? "−" : "+"}
+            +
           </span>
         </button>
       </h2>
-      {open && (
-        <div id={bodyId} className="week-panel-body">
-          {shownBlocks(panel.blocks, spinning).map(({ key, block }) => (
-            <Fragment key={key}>{renderBlock(block)}</Fragment>
-          ))}
-          {error && (
-            <p className="card error" role="alert">
-              {error}
-            </p>
-          )}
+      {/* Always rendered, so it can grow open and closed (ADR-0040); closed, it is inert. */}
+      <div id={bodyId} className="week-panel-body" data-open={open || undefined} inert={!open}>
+        <div>
+          <div className="week-panel-inner">
+            {shownBlocks(panel.blocks, spinning).map(({ key, block }) => (
+              <Fragment key={key}>{renderBlock(block)}</Fragment>
+            ))}
+            {error && (
+              <p className="card error" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
         </div>
-      )}
+      </div>
     </section>
   );
 }

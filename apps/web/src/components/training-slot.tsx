@@ -10,6 +10,7 @@ import {
   type TrainingSport,
 } from "@mimos/api-client";
 
+import { BusyLabel } from "@/components/busy-label";
 import { apiClient } from "@/lib/api";
 import {
   INTENSITIES,
@@ -161,7 +162,7 @@ export function TrainingSlot({
           </label>
           <div className="training-form-actions">
             <button className="button small" type="submit" disabled={saving}>
-              {saving ? "Adding…" : "Add"}
+              <BusyLabel busy={saving} working="Adding…" idle="Add" />
             </button>
             <button
               className="button secondary small"
