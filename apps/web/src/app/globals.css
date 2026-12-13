@@ -75,13 +75,21 @@ h1 {
   font-size: clamp(40px, 7vw, 68px);
   font-weight: 400;
   line-height: 1.02;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 /* Section headings are small uppercase labels; so are eyebrows, dt and form labels. */
+/* Paragraphs and list text avoid a lone last word; short titles balance their lines. */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
 h2 {
   margin: 32px 0 16px;
+  text-wrap: balance;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -95,6 +103,7 @@ h3 {
   font-size: 22px;
   font-weight: 500;
   line-height: 1.25;
+  text-wrap: balance;
 }
 
 pre {
@@ -617,6 +626,10 @@ main.wrap {
   gap: 8px;
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
+}
+
+.week-dinners li > :last-child {
+  text-wrap: balance;
 }
 
 .week-dinners .day {
@@ -1155,6 +1168,7 @@ input[type="search"]:focus {
   line-height: 1.2;
   letter-spacing: normal;
   text-transform: none;
+  text-wrap: balance;
   color: var(--fg);
 }
 
@@ -1183,7 +1197,8 @@ input[type="search"]:focus {
 }
 
 .recipe-list .tag {
-  font-size: 10px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
 }
 
 .recipe-list-meta {
@@ -1567,6 +1582,10 @@ label.file-button {
   line-height: 1.45;
 }
 
+.steps li > * {
+  max-width: 34em;
+}
+
 .steps li::before {
   content: counter(step);
   font-family: var(--sans);
@@ -1814,6 +1833,7 @@ button.ledger-day,
 
 .ledger-entry-name {
   display: block;
+  text-wrap: balance;
   font-family: var(--serif);
   font-size: 16px;
   font-weight: 500;
@@ -1840,9 +1860,9 @@ button.ledger-day,
 .ledger-diner {
   padding: 0 3px;
   border: 1px solid var(--line);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
 }
 
 /* Everyone's view: a meal you do not eat reads quieter than yours. */
