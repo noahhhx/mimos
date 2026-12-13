@@ -17,16 +17,31 @@ the app wins.
 
 - **Light by default.** Light values live in `:root`, dark ones in
   `:root[data-theme="dark"]`, applied only when the user picks dark with
-  the header toggle. The OS setting is not followed.
+  the header toggle. The OS setting is not followed. The browser bar's
+  `theme-color` follows `--bg`, set by the same script.
 - **Colors only through tokens.** No literal colors in components. A new
   color is a new token with light and dark values and a contrast check
   (4.5:1 for normal text).
 - **Errors use `--danger`**, never `--accent`, so an error never looks like
   a highlight.
-- **Straight edges and no motion.** No `border-radius`, no soft shadows, no
-  transitions or animations. Hover changes color only. The one exception
-  is a week panel's wheel, which spins to where it lands, and lands at once
-  under `prefers-reduced-motion` (ADR-0017).
+- **Straight edges and little motion.** No `border-radius`, no soft shadows.
+  Hover changes color only. Motion is exactly three things, each off under
+  `prefers-reduced-motion` (ADR-0039): a week panel's wheel, which spins to
+  where it lands (ADR-0017); a button's press, `scale(0.97)` over 140ms; and
+  popover panels (the profile menu, the ingredient option list, the meal
+  picker), which fade in from 96% scale over 150ms, from the corner nearest
+  their trigger. `npm run check` fails on any other transition or animation.
+- **Hover is for a mouse.** Every `:hover` rule sits in
+  `@media (hover: hover) and (pointer: fine)`, so a tap never leaves a
+  hover state on. A press shows at once through `:active`.
+- **Tap targets are 44px.** On a touch screen `.button.small` grows its hit
+  area to 44px with an invisible `::before`. Controls are not selectable and
+  have no tap flash or double-tap zoom; content stays selectable.
+- **Numbers and times read as people say them.** Calories and macros go
+  through `formatNumber` (thousands separators for the locale), and number
+  columns are right-aligned with tabular figures. A past time goes through
+  `whenText`: "today at 3:14 PM", "yesterday at …", a weekday within a week,
+  a date after that.
 - **No italics** anywhere.
 - **Fonts are committed files** in `apps/web/src/fonts/`, loaded with
   `next/font/local`. Never a font host or a font npm package. Its README
@@ -58,7 +73,11 @@ Contrast is measured against `--bg`.
 - Section labels (`h2`, `.eyebrow`, `dt`, form labels) are 13px Public
   Sans, weight 600, uppercase, `letter-spacing: 0.12em`, in `--muted`.
 - `--mono` is only for `pre` and `code`.
-- Method steps are serif at about 23px, readable from the counter.
+- Method steps are serif at about 23px, readable from the counter, on a line of
+  at most 34em.
+- Large headings are tracked tighter (`h1` is `-0.02em`). Paragraphs and list
+  text use `text-wrap: pretty`, and titles `balance`, so no word is left
+  alone on a last line. Nothing is smaller than 11px.
 
 ## Words
 

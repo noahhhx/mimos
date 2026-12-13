@@ -13,6 +13,9 @@
   --on-accent: #fbf7f1;
   --danger: #a84a25;
 
+  /* The one easing curve for the motion ADR-0039 allows. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
   /* --font-flags / --font-serif / --font-sans come from next/font/local
      (app/layout.tsx). The flag font covers only the regional indicators, so
      every other character falls through to the text face. */
@@ -316,6 +319,11 @@ main.wrap {
   border: 1px solid var(--line);
   background: var(--surface);
   font-size: 15px;
+  /* Opens from the toggle's corner (ADR-0039). */
+  transform-origin: top right;
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
 }
 
 .profile-who {
@@ -510,6 +518,8 @@ main.wrap {
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  /* A press (ADR-0039): the only motion on a button. */
+  transition: transform 140ms var(--ease-out);
 }
 
 .button.secondary {
@@ -987,6 +997,11 @@ input[type="radio"] {
   list-style: none;
   border: 1px solid var(--muted);
   background: var(--surface);
+  /* Opens from the field it hangs under (ADR-0039). */
+  transform-origin: top;
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
 }
 
 .picker-options li {
@@ -2291,6 +2306,11 @@ button.ledger-day,
   z-index: 10;
   border-color: var(--line);
   border-top: 2px solid var(--accent);
+  /* Opens from the bottom edge it sticks to (ADR-0039). */
+  transform-origin: bottom;
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
 }
 
 .picker-results {
@@ -2953,4 +2973,33 @@ select:focus-visible {
   border-color: color-mix(in srgb, var(--danger) 80%, var(--fg));
   background: color-mix(in srgb, var(--danger) 80%, var(--fg));
   color: var(--on-accent);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ---------- Popovers ---------- */
+
+/* Each enters from a little smaller and transparent (ADR-0039); never from scale(0). */
+@starting-style {
+  .profile-panel,
+  .picker-options,
+  .picker {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .profile-panel,
+  .picker-options,
+  .picker {
+    transition: none;
+  }
+
+  .button:active:not(:disabled) {
+    transform: none;
+  }
 }

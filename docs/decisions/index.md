@@ -43,6 +43,7 @@ right at the time.
 | [ADR-0036](adr-0036-recipe-tabs.md)                               | Recipe tabs                                      |
 | [ADR-0037](adr-0037-recipe-sharing.md)                            | Recipe sharing                                   |
 | [ADR-0038](adr-0038-plan-notes.md)                                | Plan notes                                       |
+| [ADR-0039](adr-0039-press-and-popover-motion.md)                  | Press and popover motion                         |
 
 New ADRs are sequential: `adr-NNNN-title.md`, with the numbering in this
 index. Once accepted, an ADR is never rewritten — superseding decisions get
