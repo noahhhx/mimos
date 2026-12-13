@@ -2482,6 +2482,11 @@ button.ledger-day:hover,
   color: var(--muted);
 }
 
+/* Number columns line up on their right edge; the day column stays left. */
+.totals :is(th, td):not(:first-child) {
+  text-align: right;
+}
+
 .totals tbody tr {
   cursor: pointer;
 }

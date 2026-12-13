@@ -73,7 +73,7 @@ test("uses one of your recipes as an ingredient", async ({ loggedInPage: page })
     await page.getByLabel("Ingredient 1 amount").fill("1");
     await page.getByLabel("Ingredient 1 unit").selectOption("recipe");
     await expect(row(1)).not.toContainText("Not counted.");
-    await expect(nutrition).toContainText("1134 kcal");
+    await expect(nutrition).toContainText("1,134 kcal");
   });
 
   await test.step("save, and follow the line to the recipe it uses", async () => {
@@ -81,7 +81,7 @@ test("uses one of your recipes as an ingredient", async ({ loggedInPage: page })
     await page.getByRole("button", { name: "Create recipe" }).click();
     const recipe = page.locator("article.recipe");
     await expect(recipe.getByRole("heading", { name: sandwich, level: 1 })).toBeVisible();
-    await expect(recipe.locator(".per-serving")).toContainText("1134 kcal");
+    await expect(recipe.locator(".per-serving")).toContainText("1,134 kcal");
     const line = recipe.locator(".ingredients li").filter({ hasText: focaccia });
     await expect(line).toHaveText(new RegExp(`^\\s*1x\\s+${focaccia}\\s*$`));
 

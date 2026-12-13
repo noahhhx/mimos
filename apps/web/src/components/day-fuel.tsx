@@ -1,5 +1,6 @@
 import type { FuelTarget, Nutrition, PlannedDayTotal } from "@mimos/api-client";
 
+import { formatNumber } from "@/lib/format";
 import { FUEL_LABEL, fuelLabelFor } from "@/lib/fuel";
 import { withoutNutritionNote } from "@/lib/planned-totals";
 
@@ -41,7 +42,7 @@ export function DayFuel({
 }
 
 function Row({ label, values }: { label: string; values: Nutrition | undefined }) {
-  const round = (value: number | undefined, unit = "") => (value == null ? "–" : `${Math.round(value)}${unit}`);
+  const round = (value: number | undefined, unit = "") => (value == null ? "–" : `${formatNumber(value)}${unit}`);
   return (
     <tr>
       <th scope="row">{label}</th>

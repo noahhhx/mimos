@@ -164,15 +164,22 @@ export function hasNutrition<T extends { calories?: number; proteinG?: number; c
   );
 }
 
+const integerFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
+
+/** A whole number for display, with the locale's thousands separator: "2,209". */
+export function formatNumber(value: number): string {
+  return integerFormat.format(value);
+}
+
 export function formatKcal(value: number | null | undefined): string {
-  return value != null ? `${Math.round(value)} kcal` : "–";
+  return value != null ? `${formatNumber(value)} kcal` : "–";
 }
 
 /** The Log table's calories, protein, carbs, and fat cells; an unknown value is a dash. */
 export function nutritionCells(
   nutrition: { calories?: number; proteinG?: number; carbsG?: number; fatG?: number } | undefined,
 ): string[] {
-  const grams = (value: number | undefined) => (value != null ? `${Math.round(value)} g` : "–");
+  const grams = (value: number | undefined) => (value != null ? `${formatNumber(value)} g` : "–");
   return [
     formatKcal(nutrition?.calories),
     grams(nutrition?.proteinG),

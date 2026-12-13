@@ -220,10 +220,13 @@ describe("searchWhat", () => {
   });
 });
 
+// The shared fixtures hold plain digits; the web app groups thousands for the locale.
+const ungrouped = (text: string) => text.replace(/(\d)[,.\s\u00a0\u202f](?=\d{3}(?!\d))/g, "$1");
+
 describe("nutritionCells", () => {
   it("rounds the week table's values, a dash for each unknown", () => {
     for (const each of cases.nutritionCellsCases) {
-      assert.deepEqual(nutritionCells(each.nutrition ?? undefined), each.cells);
+      assert.deepEqual(nutritionCells(each.nutrition ?? undefined).map(ungrouped), each.cells);
     }
   });
 });

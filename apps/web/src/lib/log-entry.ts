@@ -9,7 +9,7 @@ import type {
 } from "@mimos/api-client";
 
 import { describeEntry, searchByName } from "./catalog-match.ts";
-import { hasNutrition } from "./format.ts";
+import { formatNumber, hasNutrition } from "./format.ts";
 
 /**
  * What the log page's "Log something else" form logs: a recipe picked from
@@ -224,10 +224,10 @@ export function describeTotal(total: Nutrition | undefined): string {
     return "Nutrition unknown, so it adds nothing.";
   }
   const parts = [
-    total.calories != null ? `${Math.round(total.calories)} kcal` : undefined,
-    total.proteinG != null ? `${Math.round(total.proteinG)} g protein` : undefined,
-    total.carbsG != null ? `${Math.round(total.carbsG)} g carbs` : undefined,
-    total.fatG != null ? `${Math.round(total.fatG)} g fat` : undefined,
+    total.calories != null ? `${formatNumber(total.calories)} kcal` : undefined,
+    total.proteinG != null ? `${formatNumber(total.proteinG)} g protein` : undefined,
+    total.carbsG != null ? `${formatNumber(total.carbsG)} g carbs` : undefined,
+    total.fatG != null ? `${formatNumber(total.fatG)} g fat` : undefined,
   ].filter((part) => part !== undefined);
   return `Comes to ${parts.join(", ")}.`;
 }

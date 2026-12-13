@@ -201,4 +201,7 @@ export function planLedger(page: Page) {
   };
 }
 
+/** A whole number as the web app shows it, grouped like "2,678" (the browser runs in en-US). */
+export const grouped = (value: number): string => value.toLocaleString("en-US");
+
 export { expect };

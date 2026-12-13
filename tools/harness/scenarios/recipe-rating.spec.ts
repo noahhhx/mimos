@@ -44,7 +44,7 @@ test("rates a recipe, keeps it across reloads, and clears it", async ({ loggedIn
     const meta = row.locator(".recipe-list-meta");
     const overflow = await meta.evaluate((el) => el.scrollWidth - el.clientWidth);
     expect(overflow, "servings, calories and stars fit the meta column").toBeLessThanOrEqual(0);
-    const servings = await meta.getByText("1250 kcal").boundingBox();
+    const servings = await meta.getByText("1,250 kcal").boundingBox();
     const stars = await meta.getByRole("img").boundingBox();
     expect(stars?.y, "the stars sit on the line under servings and calories").toBeGreaterThanOrEqual(
       (servings?.y ?? 0) + (servings?.height ?? 0),

@@ -9,7 +9,7 @@ import {
   suggestCatalogSlug,
   UNITS_BY_BASIS,
 } from "./catalog-match.ts";
-import { formatServings } from "./format.ts";
+import { formatNumber, formatServings } from "./format.ts";
 import { SERVINGS, type IngredientRow } from "./recipe-input.ts";
 
 /**
@@ -43,7 +43,7 @@ export function searchRecipes(query: string, recipes: RecipeSummary[], limit = 4
 export function describeRecipe(recipe: RecipeSummary): string {
   const { calories, proteinG, carbsG, fatG } = recipe.nutrition;
   const known = calories != null && proteinG != null && carbsG != null && fatG != null;
-  return `${recipe.isLibrary ? "Library" : "Your recipe"} · ${known ? `${Math.round(calories)} kcal per serving` : "nutrition unknown"}`;
+  return `${recipe.isLibrary ? "Library" : "Your recipe"} · ${known ? `${formatNumber(calories)} kcal per serving` : "nutrition unknown"}`;
 }
 
 /** What a linked row counts as, in words for the form. */

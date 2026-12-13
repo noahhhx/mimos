@@ -88,7 +88,7 @@ test("a person saves their fuel profile", async ({ page }) => {
     const nav = page.getByRole("navigation", { name: "App" });
     await nav.getByRole("link", { name: "Plan" }).click();
     const plan = planLedger(page);
-    await expect(plan.table.getByRole("button", { name: / of \d+ kcal$/ })).toHaveCount(7);
+    await expect(plan.table.getByRole("button", { name: / of [\d,]+ kcal$/ })).toHaveCount(7);
     await expect((await plan.openDay(0)).getByRole("row", { name: /^Fuel for the day/ })).toBeVisible();
     await nav.getByRole("link", { name: "Log" }).click();
     await expect(page.getByRole("heading", { name: "Log", level: 1 })).toBeVisible();

@@ -1,6 +1,6 @@
 import type { FuelTarget, PlanNote, PlannedDayTotal, TrainingSession } from "@mimos/api-client";
 
-import { dayLabel } from "./format.ts";
+import { dayLabel, formatNumber } from "./format.ts";
 import { SPORTS } from "./fuel.ts";
 
 /**
@@ -133,10 +133,10 @@ export function ledgerFuel(
 ): { value: string; detail: string | null; said: string } {
   const meals = planned?.meals ?? 0;
   const calories = meals > 0 ? planned?.total.calories : undefined;
-  const value = calories == null ? "–" : String(Math.round(calories));
+  const value = calories == null ? "–" : formatNumber(calories);
   const said = calories != null ? value : meals > 0 ? "calories unknown" : "nothing yet";
   if (target?.calories != null) {
-    return { value, detail: `of ${Math.round(target.calories)} kcal`, said };
+    return { value, detail: `of ${formatNumber(target.calories)} kcal`, said };
   }
   return { value, detail: calories == null ? null : "kcal", said };
 }
