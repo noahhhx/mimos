@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Going further · design proposals from Emil Kowalski's skills</title>
+<style>
+/* ---------- Fonts: the app's own files, read from the checkout ---------- */
+@font-face { font-family: "Newsreader"; src: url("../../../../apps/web/src/fonts/newsreader/Newsreader.woff2") format("woff2"); font-weight: 400 500; }
+@font-face { font-family: "Public Sans"; src: url("../../../../apps/web/src/fonts/public-sans/PublicSans.woff2") format("woff2"); font-weight: 400 600; }
+
+/* ---------- Tokens: copied from apps/web/src/app/globals.css ---------- */
+:root, [data-theme="light"] {
+  --bg: #f4eee5; --surface: #fbf7f1; --hover: #efe6da; --fg: #2b221c; --muted: #76685c;
+  --line: #ddd2c3; --accent: #94560f; --on-accent: #fbf7f1; --danger: #a84a25;
+  /* Proposed tokens (only the "after" panes use them). */
+  --shadow-ring: 0 0 0 1px rgb(43 34 28 / 0.07);
+  --shadow-raised: 0 0 0 1px rgb(43 34 28 / 0.06), 0 1px 2px rgb(43 34 28 / 0.06), 0 10px 28px -6px rgb(43 34 28 / 0.16);
+  --shadow-card: 0 0 0 1px rgb(43 34 28 / 0.06), 0 1px 3px rgb(43 34 28 / 0.05);
+  --fill-soft: color-mix(in srgb, var(--fg) 6%, transparent);
+  --fill-soft-hover: color-mix(in srgb, var(--fg) 10%, transparent);
+  --fill-soft-press: color-mix(in srgb, var(--fg) 14%, transparent);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #191512; --surface: #221c18; --hover: #2b241f; --fg: #f1e7d9; --muted: #a8998b;
+  --line: #3a312a; --accent: #e9aa50; --on-accent: #191512; --danger: #d97a4f;
+  --shadow-ring: 0 0 0 1px rgb(255 240 220 / 0.08);
+  --shadow-raised: 0 0 0 1px rgb(255 240 220 / 0.09), 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -6px rgb(0 0 0 / 0.6);
+  --shadow-card: 0 0 0 1px rgb(255 240 220 / 0.07), 0 1px 3px rgb(0 0 0 / 0.3);
+  color-scheme: dark;
+}
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --slow: 1; /* "Slow motion" sets 5 */
+  --serif: "Newsreader", Georgia, serif;
+  --sans: "Public Sans", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+button { font: inherit; }
+
+/* ---------- The proposal document itself ---------- */
+.doc { max-width: 1240px; margin: 0 auto; padding: 32px 24px 140px; }
+.doc > header h1 { margin: 0 0 12px; font: 400 clamp(40px, 6vw, 60px)/1.02 var(--serif); letter-spacing: -0.02em; }
+.doc > header .rule { width: 64px; height: 2px; background: var(--accent); margin: 18px 0 24px; }
+.label { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.intro { max-width: 760px; }
+.intro p { margin: 0 0 12px; text-wrap: pretty; }
+.intro ul { margin: 0 0 12px; padding-left: 20px; }
+.toolbar { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 10px 24px; background: var(--surface); border-bottom: 1px solid var(--line); font-size: 14px; }
+.toolbar label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.toolbar nav { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.toolbar nav a { color: var(--muted); text-decoration: none; }
+.toolbar nav a:hover { color: var(--fg); }
+.toolbar .spacer { flex: 1; }
+h2.group { margin: 64px 0 0; padding-top: 16px; border-top: 2px solid var(--accent); font: 500 28px/1.2 var(--serif); }
+h2.group + p { margin: 6px 0 0; color: var(--muted); max-width: 70ch; }
+
+.proposal { margin: 40px 0 0; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: 60px; }
+.proposal-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+.proposal-head .num { font: 400 44px/1 var(--serif); color: var(--accent); min-width: 1.4em; }
+.proposal-head h3 { margin: 0; font: 500 26px/1.2 var(--serif); flex: 1 1 320px; }
+.pick { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; font-weight: 600; cursor: pointer; user-select: none; }
+.pick:has(input:checked) { border-color: var(--accent); color: var(--accent); }
+.pick input { accent-color: var(--accent); margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.meta b { font-weight: 600; color: var(--fg); }
+.summary { max-width: 75ch; margin: 12px 0 0; text-wrap: pretty; }
+.try { margin: 10px 0 0; font-size: 14px; color: var(--accent); font-weight: 600; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin: 16px 0 0; }
+@media (max-width: 860px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+.pane { min-width: 0; display: flex; flex-direction: column; }
+.pane > .label { margin: 0 0 6px; }
+.pane.after > .label { color: var(--accent); }
+.stage { position: relative; flex: 1; padding: 24px; background: var(--bg); border: 1px dashed var(--line); overflow: hidden; }
+.notes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 32px; margin: 14px 0 0; font-size: 15px; }
+@media (max-width: 860px) { .notes { grid-template-columns: minmax(0, 1fr); } }
+.notes p { margin: 0; text-wrap: pretty; }
+.notes code, .summary code, .intro code, .rejected code { font-size: 0.86em; padding: 0 3px; background: var(--hover); }
+
+.rejected { margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); max-width: 900px; }
+.rejected li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.rejected b { font-weight: 600; }
+.rejected span { display: block; color: var(--muted); font-size: 15px; }
+
+.picks { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 24px; background: var(--surface); border-top: 2px solid var(--accent); font-size: 15px; }
+.picks output { font-family: ui-monospace, Menlo, monospace; font-size: 14px; flex: 1; min-width: 200px; }
+.picks button { padding: 6px 14px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; }
+.picks button.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+
+/* ======================================================================
+   The app as it is today, inside every .stage (from globals.css)
+   ====================================================================== */
+.stage .eyebrow, .stage .lbl { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.stage .muted { color: var(--muted); }
+.stage .serif { font-family: var(--serif); }
+.stage h4 { margin: 0 0 12px; font: 400 40px/1.05 var(--serif); }
+.stage .button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 18px; border: 1px solid var(--accent); border-radius: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: transform calc(140ms * var(--slow)) var(--ease-out); -webkit-user-select: none; user-select: none; }
+.stage .button.secondary { border-color: var(--line); background: transparent; color: var(--fg); }
+.stage .button.danger { border-color: var(--danger); background: transparent; color: var(--danger); }
+.stage .button.small { min-height: 30px; padding: 0 10px; font-size: 14px; }
+@media (hover: hover) and (pointer: fine) {
+  .stage .button:hover { border-color: color-mix(in srgb, var(--accent) 82%, var(--fg)); background: color-mix(in srgb, var(--accent) 82%, var(--fg)); }
+  .stage .button.secondary:hover { border-color: var(--accent); background: transparent; }
+  .stage .button.danger:hover { background: var(--danger); color: var(--on-accent); }
+}
+.stage .button:active { transform: scale(0.97); border-color: color-mix(in srgb, var(--accent) 70%, var(--fg)); background: color-mix(in srgb, var(--accent) 70%, var(--fg)); }
+.stage .button.secondary:active { border-color: var(--accent); background: var(--hover); }
+.stage .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.stage .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.stage .tag { padding: 0 6px; border: 1px solid var(--line); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.stage .field { display: block; margin: 0 0 16px; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.stage .field input { display: block; width: 100%; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 0; background: var(--surface); color: var(--fg); font: 400 16px var(--sans); letter-spacing: normal; text-transform: none; }
+.stage .field input:focus { outline: none; border-color: var(--accent); }
+.stage :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.stage .card { padding: 20px; border: 1px solid var(--line); background: var(--surface); }
+.stage .tonight { padding: 24px; border-top: 2px solid var(--accent); background: var(--surface); }
+
+/* Stand-in pictures (no photos in a mockup). */
+.pic { background: var(--hover); }
+.pic-1 { background: radial-gradient(circle at 35% 40%, #e0a24a 0 18%, transparent 19%), radial-gradient(circle at 62% 58%, #c2502e 0 22%, transparent 23%), radial-gradient(circle at 50% 50%, #f1e3c8 0 46%, #6b4a33 47% 49%, #3a2a20 50%); }
+.pic-2 { background: radial-gradient(circle at 40% 45%, #7d9a3c 0 16%, transparent 17%), radial-gradient(circle at 60% 55%, #d9c27a 0 20%, transparent 21%), radial-gradient(circle at 50% 50%, #b5462b 0 44%, #f4ead8 45% 48%, #2f3b33 49%); }
+.pic-3 { background: radial-gradient(circle at 45% 45%, #f0d9a8 0 24%, transparent 25%), radial-gradient(circle at 50% 50%, #c98a2f 0 45%, #efe5d4 46% 49%, #51463d 50%); }
+.pic-4 { background: radial-gradient(circle at 55% 45%, #e8643c 0 14%, transparent 15%), radial-gradient(circle at 40% 60%, #3f6b45 0 18%, transparent 19%), radial-gradient(circle at 50% 50%, #e9d9b3 0 45%, #7a5b3e 46% 49%, #2b221c 50%); }
+
+/* ======================================================================
+   1. Soft corners
+   ====================================================================== */
+.p1 .mini { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 16px; align-items: start; }
+@media (max-width: 520px) { .p1 .mini { grid-template-columns: minmax(0, 1fr); } }
+.p1 h4 { font-size: 30px; }
+.p1 .tile-cover { display: block; aspect-ratio: 4 / 3; margin-bottom: 6px; }
+.p1 .tile-name { font: 22px/1.15 var(--serif); }
+.after .p1-r .button { border-radius: 8px; }
+.after .p1-r .tag { border-radius: 4px; }
+.after .p1-r .field input { border-radius: 8px; }
+.after .p1-r .card { border-radius: 14px; }
+.after .p1-r .tile-cover { border-radius: 12px; }
+
+/* ======================================================================
+   2. Shadows on raised surfaces
+   ====================================================================== */
+.p2 .stage { min-height: 330px; }
+.p2 .fake-header { display: flex; justify-content: flex-end; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.p2 .sq { width: 34px; height: 34px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 13px; }
+.p2 .sq.on { border-color: var(--accent); }
+.p2 .panel { position: absolute; top: 72px; right: 24px; min-width: 220px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; z-index: 2; }
+.p2 .panel .who { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.p2 .panel .who p { margin: 0; }
+.p2 .panel .name { font: 19px var(--serif); }
+.p2 .panel a { display: block; padding: 10px 18px; color: var(--fg); text-decoration: none; }
+.p2 .under { margin-top: 24px; }
+.p2 .under p { margin: 0 0 8px; color: var(--muted); }
+.p2 .sugg { max-width: 260px; padding: 16px; border: 1px solid var(--line); background: var(--bg); margin-top: 16px; }
+.p2 .sugg h5 { margin: 0 0 6px; font: 500 20px var(--serif); }
+.p2 .sugg p { margin: 0; font-size: 15px; color: var(--fg); }
+.p2 .after .panel { border: 0; box-shadow: var(--shadow-raised); }
+.p2 .after .panel .who { border-bottom-color: color-mix(in srgb, var(--line) 70%, transparent); }
+.p2 .after .sugg { border: 0; background: var(--surface); box-shadow: var(--shadow-card); }
+
+/* ======================================================================
+   3. Soft-fill secondary buttons
+   ====================================================================== */
+.p3 .hdr { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; }
+.p3 .hdr h4 { margin: 0; font-size: 44px; }
+.p3 .rows { margin-top: 24px; border-top: 1px solid var(--line); }
+.p3 .rows div { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.p3 .rows span:first-child { flex: 1; font-size: 18px; }
+.p3 .after .button.secondary { border-color: transparent; background: var(--fill-soft); }
+@media (hover: hover) and (pointer: fine) { .p3 .after .button.secondary:hover { border-color: transparent; background: var(--fill-soft-hover); } }
+.p3 .after .button.secondary:active { border-color: transparent; background: var(--fill-soft-press); }
+
+/* ======================================================================
+   4. Translucent header
+   ====================================================================== */
+.p4 .stage { padding: 0; }
+.p4 .scroller { height: 360px; overflow-y: auto; overscroll-behavior: contain; }
+.p4 .hd { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 18px; height: 56px; padding: 0 18px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.p4 .hd b { font: 500 22px var(--serif); flex: 1; }
+.p4 .hd span { font-size: 14px; color: var(--muted); }
+.p4 .feed { padding: 0 18px 18px; }
+.p4 .feed h4 { margin: 20px 0 12px; font-size: 40px; }
+.p4 .item { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.p4 .item .pic { aspect-ratio: 1; }
+.p4 .item b { display: block; font: 500 20px/1.2 var(--serif); }
+.p4 .item span { font-size: 14px; color: var(--muted); }
+.p4 .after .hd { background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); border-bottom-color: transparent; transition: border-color calc(150ms * var(--slow)) ease; }
+.p4 .after .hd.edge { border-bottom-color: color-mix(in srgb, var(--line) 70%, transparent); }
+@media (prefers-reduced-transparency: reduce) { .p4 .after .hd { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ======================================================================
+   5. Phone sheet
+   ====================================================================== */
+.p5 .stage { display: grid; place-items: center; }
+.phone { position: relative; width: 300px; height: 540px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
+.phone .days { padding: 14px; }
+.phone .day { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.phone .day .lbl { margin: 0 0 4px; }
+.phone .meal { display: block; width: 100%; padding: 6px 8px; border: 0; background: var(--surface); color: var(--fg); font: 500 16px var(--serif); text-align: left; cursor: pointer; margin-top: 4px; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 16px 18px 20px; background: var(--surface); border-top: 2px solid var(--accent); }
+.sheet .eyebrow { margin: 0; }
+.sheet .ttl { margin: 2px 0 10px; font: 500 24px/1.2 var(--serif); }
+.sheet .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; }
+.sheet .stats div { padding: 8px 10px; border: 1px solid var(--line); }
+.sheet .stats b { display: block; font: 400 24px/1.1 var(--serif); }
+.sheet .stats span { font-size: 12px; color: var(--muted); }
+.sheet .x { position: absolute; top: 12px; right: 12px; }
+.before .sheet:not([data-open]) { display: none; }
+.after .sheet { border-top: 0; border-radius: 16px 16px 0 0; box-shadow: var(--shadow-raised); padding-top: 22px; touch-action: none; transform: translateY(calc(100% + 24px)); visibility: hidden; transition: transform calc(250ms * var(--slow)) var(--ease-out), visibility 0s linear calc(250ms * var(--slow)); }
+.after .sheet[data-open] { transform: translateY(0); visibility: visible; transition: transform calc(420ms * var(--slow)) var(--ease-drawer), visibility 0s; }
+.after .sheet.dragging { transition: none; }
+.after .sheet .grab { position: absolute; top: 0; left: 0; right: 0; height: 22px; cursor: grab; }
+.after .sheet .grab::after { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--line); }
+.after .sheet .stats div { border: 0; border-radius: 10px; background: var(--fill-soft); }
+@media (prefers-reduced-motion: reduce) { .after .sheet, .after .sheet[data-open] { transition: opacity 150ms ease, visibility 0s; transform: none; opacity: 0; } .after .sheet[data-open] { opacity: 1; } }
+
+/* ======================================================================
+   6 + 16. Menus (popovers)
+   ====================================================================== */
+.p6 .stage, .p16 .stage { min-height: 280px; }
+.menu-wrap { position: relative; display: flex; justify-content: flex-end; }
+.menu-toggle { width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; display: grid; place-items: center; }
+.menu-toggle[aria-expanded="true"] { border-color: var(--accent); }
+.menu-panel { position: absolute; top: calc(100% + 12px); right: 0; z-index: 3; min-width: 220px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; transform-origin: top right; }
+.menu-panel .who { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.menu-panel .who p { margin: 0; }
+.menu-panel .name { font: 19px var(--serif); }
+.menu-panel a { display: block; padding: 10px 18px; color: var(--fg); text-decoration: none; }
+.menu-panel a:hover { background: var(--hover); }
+/* Today (ADR-0039): enters over 150ms from 96%, closes at once. */
+.before .menu-panel { transition: opacity calc(150ms * var(--slow)) var(--ease-out), transform calc(150ms * var(--slow)) var(--ease-out); }
+.before .menu-panel[hidden] { display: none; }
+@starting-style { .before .menu-panel { opacity: 0; transform: scale(0.96); } }
+/* After: stays mounted, so open and close are one interruptible transition. */
+.after .menu-panel { opacity: 0; transform: scale(0.97); visibility: hidden; pointer-events: none; transition: opacity calc(110ms * var(--slow)) ease-out, transform calc(110ms * var(--slow)) ease-out, visibility 0s linear calc(110ms * var(--slow)); }
+.after .menu-panel[data-open] { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition: opacity calc(150ms * var(--slow)) var(--ease-out), transform calc(150ms * var(--slow)) var(--ease-out), visibility 0s; }
+.p16 .after .menu-panel[data-instant] { transition-duration: 0s; transition-delay: 0s; }
+.p16 .before .menu-panel { transition: none; }
+.p16 .before .menu-panel.anim { transition: opacity calc(150ms * var(--slow)) var(--ease-out), transform calc(150ms * var(--slow)) var(--ease-out); }
+.under-menu { margin-top: 18px; color: var(--muted); font-size: 15px; max-width: 40ch; }
+
+/* ======================================================================
+   7. Checking things off
+   ====================================================================== */
+.checks { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.checks li { border-bottom: 1px solid var(--line); }
+.checks label { display: flex; align-items: center; gap: 10px; padding: 10px 0; font-size: 18px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.checks .q { font-weight: 600; font-variant-numeric: tabular-nums; }
+.before .checks input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.before .checks label:has(input:checked) .text { text-decoration: line-through; opacity: 0.5; }
+.after .checks input { position: absolute; opacity: 0; pointer-events: none; }
+.after .checks .box { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--muted); border-radius: 6px; transition: background-color calc(140ms * var(--slow)) ease, border-color calc(140ms * var(--slow)) ease, transform calc(140ms * var(--slow)) var(--ease-out); }
+.after .checks label:active .box { transform: scale(0.9); }
+.after .checks .box svg { width: 12px; height: 12px; fill: none; stroke: var(--on-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset calc(100ms * var(--slow)) ease-out; }
+.after .checks input:checked + .box { background: var(--accent); border-color: var(--accent); }
+.after .checks input:checked + .box svg { stroke-dashoffset: 0; transition: stroke-dashoffset calc(200ms * var(--slow)) var(--ease-out) calc(40ms * var(--slow)); }
+.after .checks input:focus-visible + .box { outline: 2px solid var(--accent); outline-offset: 2px; }
+.after .checks .text { background: linear-gradient(currentColor, currentColor) 0 58% / 0 1.5px no-repeat; transition: background-size calc(240ms * var(--slow)) var(--ease-out), color calc(200ms * var(--slow)) ease; }
+.after .checks input:checked ~ .text { background-size: 100% 1.5px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .after .checks .text, .after .checks .box svg { transition-duration: 0s; } }
+
+/* ======================================================================
+   8. Plugin panels open smoothly
+   ====================================================================== */
+.wp { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.wp-toggle { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 4px 16px; width: 100%; min-height: 48px; padding: 10px 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.wp-name { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.wp-toggle[aria-expanded="true"] .wp-name { color: var(--fg); }
+.wp-summary { font: 19px/1.3 var(--serif); }
+.wp-sign { font-size: 19px; line-height: 1; color: var(--muted); display: inline-block; }
+.wp-body-inner { padding: 4px 0 20px; }
+.wp-body-inner p { margin: 0 0 12px; }
+.wp .hl { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
+.wp .hl span { font-size: 40px; line-height: 1; }
+.wp .hl b { font: 400 28px var(--serif); }
+.before .wp-body[hidden] { display: none; }
+.after .wp-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows calc(240ms * var(--slow)) var(--ease-out); }
+.after .wp-body > div { overflow: hidden; min-height: 0; opacity: 0; transition: opacity calc(160ms * var(--slow)) ease; }
+.after .wp[data-open] .wp-body { grid-template-rows: 1fr; }
+.after .wp[data-open] .wp-body > div { opacity: 1; transition-duration: calc(240ms * var(--slow)); }
+.after .wp-sign { transition: transform calc(200ms * var(--slow)) var(--ease-out); }
+.after .wp[data-open] .wp-sign { transform: rotate(45deg); color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .after .wp-body { transition: none; } }
+
+/* ======================================================================
+   9. Theme switch crossfade
+   ====================================================================== */
+.p9 .stage { padding: 0; border-style: solid; }
+.themed { padding: 22px; background: var(--bg); color: var(--fg); }
+.themed .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.themed .top b { font: 500 22px var(--serif); }
+.tt { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; }
+.tt span { width: 12px; height: 12px; border: 1px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.themed .tonight h4 { font-size: 34px; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: calc(260ms * var(--slow)); animation-timing-function: ease; }
+
+/* ======================================================================
+   10. Pictures arrive softly
+   ====================================================================== */
+.pics { display: flex; gap: 10px; }
+.pics .ph { flex: 1; aspect-ratio: 4 / 3; background: var(--hover); overflow: hidden; }
+.pics .ph i { display: block; width: 100%; height: 100%; }
+.pics .ph i[data-pending] { visibility: hidden; }
+.after .pics .ph i { transition: opacity calc(320ms * var(--slow)) var(--ease-out), filter calc(320ms * var(--slow)) var(--ease-out), transform calc(320ms * var(--slow)) var(--ease-out); }
+.after .pics .ph i[data-pending] { visibility: visible; opacity: 0; filter: blur(10px); transform: scale(1.03); transition: none; }
+@media (prefers-reduced-motion: reduce) { .after .pics .ph i { transition-property: opacity; transform: none; filter: none; } }
+
+/* ======================================================================
+   11. Hold to delete
+   ====================================================================== */
+.hold { position: relative; overflow: hidden; touch-action: none; }
+.hold .fill { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--danger); color: var(--on-accent); clip-path: inset(0 100% 0 0); transition: clip-path calc(200ms * var(--slow)) var(--ease-out); pointer-events: none; }
+.hold.holding .fill { clip-path: inset(0 0 0 0); transition: clip-path calc(1200ms * var(--slow)) linear; }
+.hold-msg { margin: 14px 0 0; font-size: 15px; min-height: 1.6em; }
+.p11 .recipe-hd h4 { font-size: 34px; margin-bottom: 6px; }
+
+/* ======================================================================
+   12. Busy labels keep their width
+   ====================================================================== */
+.p12 .addrow { display: flex; gap: 10px; align-items: end; }
+.p12 .addrow .field { flex: 1; margin: 0; }
+.p12 .stack { display: inline-grid; }
+.p12 .stack > span { grid-area: 1 / 1; text-align: center; }
+.p12 .stack > span[aria-hidden="true"] { visibility: hidden; }
+.p12 .items { margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); font-size: 18px; }
+.p12 .items li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+
+/* ======================================================================
+   13. Tracking by size
+   ====================================================================== */
+.spec { display: grid; gap: 14px; }
+.spec .s1 { margin: 0; font: 400 48px/1.05 var(--serif); }
+.spec .s2 { margin: 0; font: 500 26px/1.2 var(--serif); }
+.spec .s3 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.spec .s4 { margin: 0; font-size: 17px; }
+.spec .s5 { margin: 0; font: 400 28px/1.1 var(--serif); font-variant-numeric: tabular-nums; }
+.after .spec .s1 { letter-spacing: -0.022em; line-height: 1.02; }
+.after .spec .s2 { letter-spacing: -0.01em; }
+.after .spec .s3 { letter-spacing: 0.08em; }
+.after .spec .s5 { letter-spacing: -0.01em; }
+
+/* ======================================================================
+   14. Fractions
+   ====================================================================== */
+.ing { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.ing li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 18px; }
+.ing .q { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ======================================================================
+   15. Week navigation as one control
+   ====================================================================== */
+.p15 .hdr { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; }
+.p15 .hdr h4 { margin: 0; font-size: 44px; }
+.seg { display: inline-flex; border: 1px solid var(--line); }
+.seg .button.secondary { border: 0; min-width: 42px; padding: 0 12px; }
+.seg .button.secondary + .button.secondary { border-left: 1px solid var(--line); }
+.seg .week { font-variant-numeric: tabular-nums; }
+.p15 .sub { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="toolbar" role="region" aria-label="Controls">
+  <label><input type="checkbox" id="dark"> Dark theme</label>
+  <label><input type="checkbox" id="slow"> Slow motion (5×)</label>
+  <span class="spacer"></span>
+  <nav aria-label="Proposals">
+    <a href="#p1">1</a><a href="#p2">2</a><a href="#p3">3</a><a href="#p4">4</a><a href="#p5">5</a><a href="#p6">6</a><a href="#p7">7</a><a href="#p8">8</a><a href="#p9">9</a><a href="#p10">10</a><a href="#p11">11</a><a href="#p12">12</a><a href="#p13">13</a><a href="#p14">14</a><a href="#p15">15</a><a href="#p16">16</a><a href="#rejected">Rejected</a>
+  </nav>
+</div>
+
+<main class="doc">
+  <header>
+    <p class="label">Mockups · not the app</p>
+    <h1>Going further</h1>
+    <div class="rule"></div>
+  </header>
+  <div class="intro">
+    <p>Sixteen changes to the web app, taken from Emil Kowalski's skills (<code>emil-design-eng</code>, <code>apple-design</code>, <code>find-animation-opportunities</code>, <code>remove-animations</code>, <code>choreograph</code>, <code>fix-layout-shift</code>, <code>interrupt-ui</code> and the UI cheatsheet). ADR-0008's straight edges, no shadows and no motion are set aside here, as asked. Everything else in Evening Kitchen stays: the palette, the two typefaces, light by default, the words.</p>
+    <p>Each one shows today on the left and the change on the right, both live: hover, press, click and scroll them. Each "after" shows <em style="font-style:normal;font-weight:600">only its own change</em> on today's square style, so you can judge it alone; 1, 2 and 3 combine into one look if you take them together. Use <b>Slow motion</b> to see an animation's curve and <b>Dark theme</b> to check both themes.</p>
+    <p>Tick <b>Pick</b> on the ones you want; the bar at the bottom collects them into a line you can paste back to me. The last section lists what the skills argue against, so you can see what I left out and why.</p>
+  </div>
+
+  <!-- ================================================================= -->
+  <h2 class="group">Surfaces</h2>
+  <p>Corners, depth and buttons. These change the look the most, and are the parts of ADR-0008 a new ADR would replace.</p>
+
+  <section class="proposal" id="p1">
+    <div class="proposal-head"><span class="num">1</span><h3>Soft corners, on a small scale</h3><label class="pick"><input type="checkbox" value="1"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> apple-design (craft, concentric shapes)</span><span><b>Where</b> every control and panel in <code>globals.css</code></span></div>
+    <p class="summary">Three radii: 4px for tags, 8px for buttons and inputs, 12 to 14px for cards, tiles and panels; 16px for sheets (5). An inner shape never has a bigger radius than the one around it. Rules, tables and the ledger grid stay straight: corners are for things you press or that float, not for structure.</p>
+    <div class="pair p1">
+      <div class="pane before"><p class="label">Today</p><div class="stage">
+        <div class="mini"><div class="card">
+          <p class="eyebrow">Tonight</p><h4>Red Lentil Dahl</h4>
+          <div class="tags"><span class="tag">Budget</span><span class="tag">Dinner</span><span class="tag">Vegan</span></div>
+          <label class="field">Servings<input value="4" inputmode="numeric"></label>
+          <div class="row"><button class="button">Start cooking</button><button class="button secondary">Swap meal</button></div>
+        </div>
+        <div><span class="tile-cover pic pic-2"></span><span class="tile-name">Weeknights</span></div></div>
+      </div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage p1-r">
+        <div class="mini"><div class="card">
+          <p class="eyebrow">Tonight</p><h4>Red Lentil Dahl</h4>
+          <div class="tags"><span class="tag">Budget</span><span class="tag">Dinner</span><span class="tag">Vegan</span></div>
+          <label class="field">Servings<input value="4" inputmode="numeric"></label>
+          <div class="row"><button class="button">Start cooking</button><button class="button secondary">Swap meal</button></div>
+        </div>
+        <div><span class="tile-cover pic pic-2"></span><span class="tile-name">Weeknights</span></div></div>
+      </div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> Square controls read as a document, rounded ones as something to touch. Kept small, the corners soften the app without making it look like every other rounded app. The focus ring follows the radius in current browsers.</p><p><b>Cost.</b> The largest change to the look. Keycloak's theme and the docs site would follow (they mirror <code>globals.css</code>). Android already rounds by default, so this brings the web closer to it.</p></div>
+  </section>
+
+  <section class="proposal" id="p2">
+    <div class="proposal-head"><span class="num">2</span><h3>Shadows, not borders, on things that float</h3><label class="pick"><input type="checkbox" value="2"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> emil-design-eng, learn-taste ("semi-transparent shadow, not a border"), apple-design (materials)</span><span><b>Where</b> <code>.profile-panel</code>, <code>.picker-options</code>, <code>.picker</code>, <code>.inspector</code> sheet, <code>.scan-dialog</code>, <code>.suggestion-card</code></span></div>
+    <p class="summary">Two tokens, light and dark: <code>--shadow-raised</code> for menus, pickers and sheets (a 1px ring at 6% plus a soft drop), and <code>--shadow-card</code> for cards on the page (ring plus a hint of drop). Flat panels such as Tonight keep no border; rules between rows stay <code>--line</code>.</p>
+    <div class="pair p2">
+      <div class="pane before"><p class="label">Today</p><div class="stage">
+        <div class="fake-header"><span class="sq">◧</span><span class="sq on">◯</span></div>
+        <div class="panel"><div class="who"><p class="name">Noah</p><p class="muted" style="font-size:13px">Member since October 2026</p></div><a href="#p2">Your data</a><a href="#p2">Sign out</a></div>
+        <div class="under"><p>A thought for Tuesday</p><div class="sugg"><h5>Mujadara</h5><p>Lentils and rice under crispy onions. Cheap, and it keeps.</p></div></div>
+      </div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage">
+        <div class="fake-header"><span class="sq">◧</span><span class="sq on">◯</span></div>
+        <div class="panel"><div class="who"><p class="name">Noah</p><p class="muted" style="font-size:13px">Member since October 2026</p></div><a href="#p2">Your data</a><a href="#p2">Sign out</a></div>
+        <div class="under"><p>A thought for Tuesday</p><div class="sugg"><h5>Mujadara</h5><p>Lentils and rice under crispy onions. Cheap, and it keeps.</p></div></div>
+      </div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> A bordered menu looks drawn on the page; a shadowed one sits above it, so you know it is temporary and the page is still there. The ring keeps an edge where the shadow alone would vanish (dark theme, light surfaces on light ground).</p><p><b>Cost.</b> Two new tokens with light and dark values. The ring is a color, so the contrast rule for text does not apply, but it needs a look in both themes.</p></div>
+  </section>
+
+  <section class="proposal" id="p3">
+    <div class="proposal-head"><span class="num">3</span><h3>Soft-fill secondary buttons</h3><label class="pick"><input type="checkbox" value="3"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> apple-design (hierarchy: the main action is the most obvious)</span><span><b>Where</b> <code>.button.secondary</code></span></div>
+    <p class="summary">Secondary buttons lose their outline and get a faint fill of the text color (6%, 10% on hover, 14% pressed). Primary stays amber, danger stays outlined in <code>--danger</code>. A page header with four actions stops looking like a row of boxes.</p>
+    <div class="pair p3">
+      <div class="pane before"><p class="label">Today</p><div class="stage">
+        <div class="hdr"><div><p class="eyebrow">Week of Mon, Dec 7</p><h4>Plan</h4></div><div class="row"><button class="button secondary">← Previous</button><button class="button secondary">This week</button><button class="button secondary">Next →</button><button class="button secondary">Shopping list</button></div></div>
+        <div class="rows"><div><span>Red Lentil Dahl</span><button class="button small secondary">Edit</button><button class="button small danger">Delete</button></div><div><span>Overnight Oats</span><button class="button small secondary">Edit</button><button class="button small danger">Delete</button></div></div>
+      </div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage">
+        <div class="hdr"><div><p class="eyebrow">Week of Mon, Dec 7</p><h4>Plan</h4></div><div class="row"><button class="button secondary">← Previous</button><button class="button secondary">This week</button><button class="button secondary">Next →</button><button class="button secondary">Shopping list</button></div></div>
+        <div class="rows"><div><span>Red Lentil Dahl</span><button class="button small secondary">Edit</button><button class="button small danger">Delete</button></div><div><span>Overnight Oats</span><button class="button small secondary">Edit</button><button class="button small danger">Delete</button></div></div>
+      </div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> Outlines compete with the rules and table lines around them; a fill reads as a button at once and stays quieter than the amber one. Every state is a color, so nothing shifts by a pixel.</p><p><b>Cost.</b> Three color-mixed tokens. A fill on <code>--surface</code> panels is a touch lighter than on <code>--bg</code>; fine in both themes in this mock.</p></div>
+  </section>
+
+  <section class="proposal" id="p4">
+    <div class="proposal-head"><span class="num">4</span><h3>A translucent header that shows its edge only when needed</h3><label class="pick"><input type="checkbox" value="4"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> apple-design (materials, scroll edge effects)</span><span><b>Where</b> <code>.site-header</code></span></div>
+    <p class="summary">The sticky header becomes 72% <code>--bg</code> with a blur, so recipes and pictures scroll softly under it, and its hairline appears only once something is under it. Solid again under <code>prefers-reduced-transparency</code>.</p>
+    <p class="try">Scroll both.</p>
+    <div class="pair p4">
+      <div class="pane before"><p class="label">Today</p><div class="stage"><div class="scroller" data-feed></div></div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage"><div class="scroller" data-feed data-edge></div></div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> A solid bar with a permanent rule takes a fixed 64px strip; a material lets the page keep its depth and says "you scrolled" only when that is true.</p><p><b>Cost.</b> <code>backdrop-filter</code> costs a little on scroll on slow phones; one sticky element is fine. The browser bar's <code>theme-color</code> stays <code>--bg</code>.</p></div>
+  </section>
+
+  <!-- ================================================================= -->
+  <h2 class="group">Motion with a job</h2>
+  <p>Each passed the skills' gate: seen occasionally or less, a named purpose, inside the time budget, and never on data you are reading. Exits are faster than entrances; every one is a transition, so it turns around mid-way.</p>
+
+  <section class="proposal" id="p5">
+    <div class="proposal-head"><span class="num">5</span><h3>The plan's inspector as a real sheet on phones</h3><label class="pick"><input type="checkbox" value="5"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> apple-design (sheets, velocity, rubber-banding), emil-design-eng (drawer curve, momentum dismissal)</span><span><b>Where</b> <code>.inspector</code> below 1100px</span><span><b>Purpose</b> spatial consistency · <b>Frequency</b> occasional</span></div>
+    <p class="summary">Today it appears at the bottom at once. After: it slides up in 420ms on the iOS drawer curve, has a grabber, and a drag pulls it down 1:1; a flick or a drag past 80px closes it, a short drag springs back, and dragging up meets resistance. Close is faster (250ms) than open.</p>
+    <p class="try">Tap a meal, then drag the sheet's top edge down or flick it.</p>
+    <div class="pair p5">
+      <div class="pane before"><p class="label">Today</p><div class="stage"><div class="phone" data-phone></div></div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage"><div class="phone" data-phone data-drag></div></div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> A panel that appears from nowhere covers the ledger with no hint where it came from or how to get rid of it. A sheet that rises from the edge says both, and on a phone a downward swipe is the gesture people try first.</p><p><b>Cost.</b> The most code here: pointer handling in <code>components/plan/inspector.tsx</code>, focus kept as today. No scrim, so the ledger stays usable above it.</p></div>
+  </section>
+
+  <section class="proposal" id="p6">
+    <div class="proposal-head"><span class="num">6</span><h3>Menus close with a quick fade, and turn around mid-way</h3><label class="pick"><input type="checkbox" value="6"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> emil-design-eng (asymmetric timing), interrupt-ui, choreograph (exits are shorter)</span><span><b>Where</b> <code>.profile-panel</code>, <code>.picker-options</code>, <code>.picker</code></span><span><b>Purpose</b> preventing a jarring change</span></div>
+    <p class="summary">Today a menu fades in over 150ms and vanishes at once. After: it fades out in 110ms, ignores clicks while it does, and stays mounted, so opening and closing are one transition. Click the toggle twice fast: it reverses from where it is instead of jumping.</p>
+    <p class="try">Open and close it, then click the toggle rapidly. Slow motion makes the difference plain.</p>
+    <div class="pair p6">
+      <div class="pane before"><p class="label">Today</p><div class="stage"><div data-menu></div><p class="under-menu">The page under the menu.</p></div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage"><div data-menu data-mode="after"></div><p class="under-menu">The page under the menu.</p></div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> An entrance with no exit feels half-built: the panel arrives politely and then blinks out. A shorter exit keeps close feeling instant while closing the loop.</p><p><b>Cost.</b> The panels stay in the DOM while closed (hidden with <code>visibility</code>), a small change in the three components.</p></div>
+  </section>
+
+  <section class="proposal" id="p7">
+    <div class="proposal-head"><span class="num">7</span><h3>Ticking off ingredients, steps and shopping</h3><label class="pick"><input type="checkbox" value="7"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> emil-design-eng (feedback, scale on press), choreograph (cause, then effect)</span><span><b>Where</b> <code>recipe-view.tsx</code>, <code>.cook</code>, <code>.shopping-items</code></span><span><b>Purpose</b> state indication · <b>Frequency</b> tens per cook, so kept fast</span></div>
+    <p class="summary">The browser's small checkbox becomes a 20px box in the app's colors: it dips on press, fills amber, the tick draws in 200ms, then a line draws through the text as it turns muted. Unticking runs it back from wherever it is.</p>
+    <p class="try">Tick and untick a few, fast.</p>
+    <div class="pair p7">
+      <div class="pane before"><p class="label">Today</p><div class="stage"><ul class="checks" data-checks></ul></div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage"><ul class="checks" data-checks data-custom></ul></div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> In a kitchen you glance at the list with wet hands; a bigger target and a stroke you can see at arm's length beat a 16px native box and a 50% fade. The order (box, then line) ties the effect to its cause.</p><p><b>Cost.</b> A small checkbox component replacing three native ones. The hidden input keeps keyboard and screen reader behavior.</p></div>
+  </section>
+
+  <section class="proposal" id="p8">
+    <div class="proposal-head"><span class="num">8</span><h3>Plugin panels open instead of snapping</h3><label class="pick"><input type="checkbox" value="8"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> find-animation-opportunities (accordions that snap open)</span><span><b>Where</b> <code>.week-panel</code> (ADR-0017)</span><span><b>Purpose</b> state indication · <b>Frequency</b> a few times a week</span></div>
+    <p class="summary">The body grows to its height in 240ms while its content fades in, and the plus turns into a cross. Closing runs back in the same time.</p>
+    <p class="try">Open and close the panel.</p>
+    <div class="pair p8">
+      <div class="pane before"><p class="label">Today</p><div class="stage"><div data-wp></div></div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage"><div data-wp data-mode="after"></div></div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> When the panel snaps open, everything below it jumps with no bridge; growing shows where the content came from and where the rest of the page went.</p><p><b>Cost.</b> Animates height (via <code>grid-template-rows</code>), which the skills allow for accordions only. Open by default stays instant on load.</p></div>
+  </section>
+
+  <section class="proposal" id="p9">
+    <div class="proposal-head"><span class="num">9</span><h3>Light and dark crossfade</h3><label class="pick"><input type="checkbox" value="9"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> apple-design (avoid abrupt brightness jumps)</span><span><b>Where</b> the header's theme toggle</span><span><b>Purpose</b> preventing a jarring change · <b>Frequency</b> rare</span></div>
+    <p class="summary">The toggle fades the whole page to the other theme over 260ms with the View Transitions API. Browsers without it, and reduced motion, switch at once as today.</p>
+    <p class="try">Press the toggle in each frame.</p>
+    <div class="pair p9">
+      <div class="pane before"><p class="label">Today</p><div class="stage"><div data-themed></div></div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage"><div data-themed data-mode="after"></div></div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> Flipping from cream to espresso in one frame at night is a flash in the eyes. It happens rarely, so a short fade costs nothing.</p><p><b>Cost.</b> A few lines in the toggle's script. No new dependency.</p></div>
+  </section>
+
+  <section class="proposal" id="p10">
+    <div class="proposal-head"><span class="num">10</span><h3>Pictures arrive softly</h3><label class="pick"><input type="checkbox" value="10"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> emil-design-eng (blur to bridge a crossfade), fix-layout-shift (the box is already reserved)</span><span><b>Where</b> <code>.picture img</code>, <code>.tab-tile-cover img</code></span><span><b>Purpose</b> preventing a jarring change</span></div>
+    <p class="summary">A recipe or tab picture, once loaded, fades in from a light blur over 320ms instead of popping into its reserved box. Cached pictures show at once with no fade.</p>
+    <p class="try"><button type="button" class="pick" data-reload style="font-weight:600">Load again</button></p>
+    <div class="pair p10">
+      <div class="pane before"><p class="label">Today</p><div class="stage"><div class="pics" data-pics></div></div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage"><div class="pics" data-pics></div></div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> Pictures land one by one at random times on a slow connection; a pop for each draws the eye three times. A soft arrival lets the page settle without your attention.</p><p><b>Cost.</b> An <code>onLoad</code> handler and one class. Nothing moves the layout.</p></div>
+  </section>
+
+  <section class="proposal" id="p11">
+    <div class="proposal-head"><span class="num">11</span><h3>Hold to delete, instead of the browser's confirm box</h3><label class="pick"><input type="checkbox" value="11"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> emil-design-eng (hold-to-delete, asymmetric timing), apple-design (forgiveness; confirm only what is irreversible)</span><span><b>Where</b> deleting a recipe, an ingredient, a tab (<code>confirm()</code> today)</span></div>
+    <p class="summary">Pressing and holding Delete fills it with red over 1.2s; letting go early snaps back in 200ms, and a full hold deletes. Space or Enter held works the same. The words that say what you lose move next to the button, where they are read before, not after.</p>
+    <p class="try">Press Delete on the left; hold it on the right, then let go early.</p>
+    <div class="pair p11">
+      <div class="pane before"><p class="label">Today</p><div class="stage"><div class="recipe-hd"><p class="eyebrow">Recipe</p><h4>Banana Bread</h4></div><div class="row"><button class="button secondary">Edit</button><button class="button danger" data-confirm>Delete</button></div><p class="hold-msg" data-msg></p></div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage"><div class="recipe-hd"><p class="eyebrow">Recipe</p><h4>Banana Bread</h4></div><div class="row"><button class="button secondary">Edit</button><button class="button danger hold" data-hold><span>Hold to delete</span><span class="fill" aria-hidden="true">Hold to delete</span></button><span class="muted" style="font-size:14px">Can't be undone.</span></div><p class="hold-msg" data-msg aria-live="polite"></p></div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> The browser's dialog is unstyled, breaks the theme, and trains people to press OK without reading. Holding is a deliberate act that can't happen by accident and shows its progress.</p><p><b>Cost.</b> Slower for someone deleting many ingredients in a row. Needs care for switch and screen reader users (a long press is announced as a button; a second "Delete" step could be the fallback).</p></div>
+  </section>
+
+  <!-- ================================================================= -->
+  <h2 class="group">Stability, type and numbers</h2>
+  <p>No motion and no new look; details that make the existing design feel finished.</p>
+
+  <section class="proposal" id="p12">
+    <div class="proposal-head"><span class="num">12</span><h3>Busy buttons keep their width</h3><label class="pick"><input type="checkbox" value="12"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> fix-layout-shift ("a label changes and the button resizes")</span><span><b>Where</b> about 20 buttons: Add → Adding…, Save → Saving…, Generate → Generating…</span></div>
+    <p class="summary">Both labels sit in the same grid cell and the button is as wide as the longer one; only the visible one changes. The field next to it no longer shrinks and grows on every add.</p>
+    <p class="try">Press Add a few times.</p>
+    <div class="pair p12">
+      <div class="pane before"><p class="label">Today</p><div class="stage"><div data-add></div></div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage"><div data-add data-mode="after"></div></div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> A control that moves while you look at it, right after you pressed it, is the kind of shift that leads to a wrong second tap.</p><p><b>Cost.</b> A tiny <code>BusyLabel</code> component; the accessible name follows the visible label.</p></div>
+  </section>
+
+  <section class="proposal" id="p13">
+    <div class="proposal-head"><span class="num">13</span><h3>Tracking by size</h3><label class="pick"><input type="checkbox" value="13"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> apple-design (tracking is size-specific), ui-cheatsheet</span><span><b>Where</b> serif titles, big numbers, uppercase labels</span></div>
+    <p class="summary">Today only <code>h1</code> is tightened. After: serif from 24px up is tracked <code>-0.01em</code>, 40px up <code>-0.022em</code>, and the small uppercase labels open less (<code>0.12em</code> → <code>0.08em</code>). Body text stays at 0.</p>
+    <div class="pair p13">
+      <div class="pane before"><p class="label">Today</p><div class="stage"><div class="spec"><p class="s3">Tonight</p><p class="s1">Coconut Chicken Curry</p><p class="s2">Sheet-Pan Chicken and Potatoes</p><p class="s5">1,284 kcal · 96 g protein</p><p class="s4">A mild, creamy weeknight curry that mostly looks after itself.</p></div></div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage"><div class="spec"><p class="s3">Tonight</p><p class="s1">Coconut Chicken Curry</p><p class="s2">Sheet-Pan Chicken and Potatoes</p><p class="s5">1,284 kcal · 96 g protein</p><p class="s4">A mild, creamy weeknight curry that mostly looks after itself.</p></div></div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> Letters drift apart as they grow; at 48px the serif looks loose next to the 68px <code>h1</code>. Wide-spaced small caps read as shouting in a list of labels.</p><p><b>Cost.</b> Subtle. Two or three tokens; worth doing only together with others.</p></div>
+  </section>
+
+  <section class="proposal" id="p14">
+    <div class="proposal-head"><span class="num">14</span><h3>Quantities as cooks write them</h3><label class="pick"><input type="checkbox" value="14"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> ui-cheatsheet (numbers read as people say them), apple-design (familiarity)</span><span><b>Where</b> <code>quantity.tsx</code>: ingredients, shopping list</span></div>
+    <p class="summary">Halves, quarters, thirds and three-quarters show as fractions (½, ¼, ⅓, ¾, 1½) when a quantity lands on one after scaling; anything else keeps its decimal. Grams and millilitres stay whole numbers.</p>
+    <div class="pair p14">
+      <div class="pane before"><p class="label">Today</p><div class="stage"><ul class="ing" data-ing></ul></div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage"><ul class="ing" data-ing data-mode="after"></ul></div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> "0.5 tsp" is how a spreadsheet writes it; every cookbook writes ½. Read across the room, a fraction is faster than a decimal point.</p><p><b>Cost.</b> ⅓ and ⅔ are outside the font's Latin subset and would fall back to Georgia; adding them is a font rebuild (fonts README). Android's formatter follows the shared test cases.</p></div>
+  </section>
+
+  <section class="proposal" id="p15">
+    <div class="proposal-head"><span class="num">15</span><h3>Week navigation as one control</h3><label class="pick"><input type="checkbox" value="15"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> apple-design (grouping and mapping)</span><span><b>Where</b> plan and shopping list page headers</span></div>
+    <p class="summary">Previous, This week and Next join into one segmented control, so they read as one thing that moves through weeks; Shopping list, which goes elsewhere, stands apart. The labels stay as they are.</p>
+    <div class="pair p15">
+      <div class="pane before"><p class="label">Today</p><div class="stage"><div class="hdr"><div><p class="eyebrow">Week of Mon, Dec 7</p><h4>Plan</h4></div><div class="row"><button class="button secondary">← Previous</button><button class="button secondary">This week</button><button class="button secondary">Next →</button><button class="button secondary">Shopping list</button></div></div></div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage"><div class="hdr"><div><p class="eyebrow">Week of Mon, Dec 7</p><h4>Plan</h4></div><div class="row" style="gap:12px"><div class="seg" role="group" aria-label="Week"><button class="button secondary">← Previous</button><button class="button secondary">This week</button><button class="button secondary">Next →</button></div><button class="button secondary">Shopping list</button></div></div></div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> Four equal boxes say "four unrelated actions". Grouping the three that do one job maps the control to what it changes.</p><p><b>Cost.</b> Markup only. Wraps as one unit on phones.</p></div>
+  </section>
+
+  <section class="proposal" id="p16">
+    <div class="proposal-head"><span class="num">16</span><h3>A menu opened from the keyboard appears at once</h3><label class="pick"><input type="checkbox" value="16"> Pick</label></div>
+    <div class="meta"><span><b>Skill</b> emil-design-eng, find-animation-opportunities ("never animate keyboard-initiated actions")</span><span><b>Where</b> the three popovers; ADR-0039 animates them for keys too</span></div>
+    <p class="summary">When Enter or Space opens a menu, it skips the 150ms entrance; a pointer still gets it. This reverses one line of ADR-0039, which says keyboard-opened menus animate like pointer-opened ones.</p>
+    <p class="try">Tab to each toggle and press Enter. Then click it.</p>
+    <div class="pair p16">
+      <div class="pane before"><p class="label">Today</p><div class="stage"><div data-menu data-mode="kbd-before"></div><p class="under-menu">Keyboard users open menus far more often than they watch them.</p></div></div>
+      <div class="pane after"><p class="label">After</p><div class="stage"><div data-menu data-mode="kbd-after"></div><p class="under-menu">Keyboard users open menus far more often than they watch them.</p></div></div>
+    </div>
+    <div class="notes"><p><b>Why.</b> Keys are the fast path; any delay there reads as lag, and the person already knows where the menu is.</p><p><b>Cost.</b> One check of <code>event.detail === 0</code> in each toggle.</p></div>
+  </section>
+
+  <!-- ================================================================= -->
+  <h2 class="group" id="rejected">Considered and left out</h2>
+  <p>The skills reject more than they add. These looked tempting and failed the gate.</p>
+  <ul class="rejected">
+    <li><b>A sliding underline on the app nav and recipe tabs.</b><span>Core navigation, used dozens of times a day: any motion there reads as delay (remove-animations).</span></li>
+    <li><b>Page transitions inside the app.</b><span>Same reason; a route change should be instant.</span></li>
+    <li><b>Staggered entrance for the recipe list or the Kitchen home.</b><span>Seen every day, and it holds content back from people who know where they are going (choreograph: never stagger high-frequency UI).</span></li>
+    <li><b>Hover lift, scale or shadow growth on recipe rows and tab tiles.</b><span>Rows are swept with the cursor; hover stays a color change (remove-animations).</span></li>
+    <li><b>Counting up kcal and macros.</b><span>Functional numbers you are reading; animating them on load is decoration (find-animation-opportunities).</span></li>
+    <li><b>Shimmer on the Tonight placeholder.</b><span>It already reserves its height and loads fast; a shimmer for a short wait reads as a glitch.</span></li>
+    <li><b>Toasts for "Added to Friday" and similar.</b><span>The inline status next to the control keeps cause and effect together; a toast in a corner would move the answer away from the question.</span></li>
+    <li><b>Spring bounce on menus.</b><span>Bounce only follows a gesture that carried momentum (apple-design); the sheet in 5 is the only such case, and it settles without overshoot.</span></li>
+  </ul>
+</main>
+
+<div class="picks" role="region" aria-label="Your picks">
+  <span class="label" style="margin:0">Your picks</span>
+  <output id="picks-out">None yet</output>
+  <button type="button" id="copy">Copy</button>
+  <button type="button" class="ghost" id="clear">Clear</button>
+</div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const slow = () => (document.documentElement.style.getPropertyValue("--slow") === "5" ? 5 : 1);
+
+  /* Toolbar */
+  $("#dark").addEventListener("change", (e) => { document.documentElement.dataset.theme = e.target.checked ? "dark" : "light"; });
+  $("#slow").addEventListener("change", (e) => { document.documentElement.style.setProperty("--slow", e.target.checked ? "5" : "1"); });
+
+  /* Picks */
+  const KEY = "mimos-emil-picks";
+  const boxes = $$(".pick input[type=checkbox]");
+  const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
+  boxes.forEach((b) => { b.checked = saved.includes(b.value); });
+  const text = () => {
+    const ids = boxes.filter((b) => b.checked).map((b) => b.value);
+    return ids.length ? `Do ${ids.join(", ")} from the Emil skills proposal.` : "";
+  };
+  const render = () => {
+    const ids = boxes.filter((b) => b.checked).map((b) => b.value);
+    localStorage.setItem(KEY, JSON.stringify(ids));
+    $("#picks-out").textContent = text() || "None yet";
+  };
+  boxes.forEach((b) => b.addEventListener("change", render));
+  render();
+  $("#copy").addEventListener("click", async () => {
+    const t = text(); if (!t) return;
+    try { await navigator.clipboard.writeText(t); $("#copy").textContent = "Copied"; setTimeout(() => { $("#copy").textContent = "Copy"; }, 1200); } catch { prompt("Copy this:", t); }
+  });
+  $("#clear").addEventListener("click", () => { boxes.forEach((b) => { b.checked = false; }); render(); });
+
+  /* 4: feed under a sticky header */
+  const recipes = [["Banana Bread", "8 servings · 321 kcal", 3], ["Beef Chili", "6 servings · 447 kcal", 1], ["Coconut Chicken Curry", "4 servings · 829 kcal", 4], ["Greek Salad", "4 servings · 256 kcal", 2], ["Minestrone", "6 servings · 211 kcal", 1], ["Miso Salmon Rice Bowl", "2 servings · 745 kcal", 4], ["Mujadara", "4 servings · 502 kcal", 3], ["Red Lentil Dahl", "4 servings · 488 kcal", 2], ["Shakshuka", "2 servings · 360 kcal", 4]];
+  $$("[data-feed]").forEach((el) => {
+    el.innerHTML = `<div class="hd"><b>Mimos</b><span>Library</span><span>Kitchen</span></div><div class="feed"><h4>Recipes</h4>${recipes.map(([t, m, p]) => `<div class="item"><span class="pic pic-${p}"></span><div><b>${t}</b><span>${m}</span></div></div>`).join("")}</div>`;
+    if (el.hasAttribute("data-edge")) {
+      const hd = $(".hd", el);
+      el.addEventListener("scroll", () => hd.classList.toggle("edge", el.scrollTop > 4), { passive: true });
+    }
+  });
+
+  /* 5: phone sheet */
+  const days = [["Mon 7", ["Overnight Oats", "Red Lentil Dahl"]], ["Tue 8", ["Greek Salad", "Mujadara"]], ["Wed 9", ["Shakshuka", "Miso Salmon Rice Bowl"]], ["Thu 10", ["Minestrone"]]];
+  $$("[data-phone]").forEach((ph) => {
+    ph.innerHTML = `<div class="days">${days.map(([d, ms]) => `<div class="day"><p class="lbl">${d}</p>${ms.map((m) => `<button class="meal">${m}</button>`).join("")}</div>`).join("")}</div>
+      <div class="sheet" role="dialog" aria-label="Meal"><div class="grab" aria-hidden="true"></div><button class="button small secondary x" aria-label="Close">×</button><p class="eyebrow">Dinner · Mon 7</p><p class="ttl">Red Lentil Dahl</p><div class="stats"><div><b>2</b><span>servings</span></div><div><b>488</b><span>kcal per serving</span></div></div><div class="row"><button class="button small">Log</button><button class="button small secondary">Swap</button><button class="button small danger">Remove</button></div></div>`;
+    const sheet = $(".sheet", ph);
+    const open = (name) => { $(".ttl", sheet).textContent = name; sheet.setAttribute("data-open", ""); };
+    const close = () => sheet.removeAttribute("data-open");
+    $$(".meal", ph).forEach((m) => m.addEventListener("click", () => open(m.textContent)));
+    $(".x", sheet).addEventListener("click", close);
+    if (!ph.hasAttribute("data-drag")) return;
+    let start = 0, t0 = 0, dy = 0, dragging = false;
+    const down = (e) => {
+      if (!sheet.hasAttribute("data-open") || dragging) return; // one finger only
+      if (e.target.closest("button")) return;
+      dragging = true; start = e.clientY; t0 = performance.now(); dy = 0;
+      sheet.setPointerCapture(e.pointerId); sheet.classList.add("dragging");
+    };
+    const move = (e) => {
+      if (!dragging) return;
+      dy = e.clientY - start;
+      const y = dy >= 0 ? dy : -((-dy * 0.55 * 300) / (300 + 0.55 * -dy)); // rubber band upward
+      sheet.style.transform = `translateY(${y}px)`;
+    };
+    const up = () => {
+      if (!dragging) return;
+      dragging = false;
+      const v = Math.abs(dy) / (performance.now() - t0);
+      sheet.classList.remove("dragging");
+      if (dy > 80 || (dy > 10 && v > 0.11)) close();
+      sheet.style.transform = "";
+    };
+    sheet.addEventListener("pointerdown", down);
+    sheet.addEventListener("pointermove", move);
+    sheet.addEventListener("pointerup", up);
+    sheet.addEventListener("pointercancel", up);
+  });
+
+  /* 6 + 16: menus */
+  const icon = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="7" cy="4.5" r="2.5"/><path d="M2 13c.6-2.8 2.6-4 5-4s4.4 1.2 5 4"/></svg>`;
+  $$("[data-menu]").forEach((host) => {
+    const mode = host.dataset.mode || "before";
+    host.innerHTML = `<div class="menu-wrap"><button class="menu-toggle" aria-expanded="false" aria-label="Profile">${icon}</button><div class="menu-panel" ${mode.endsWith("after") ? "" : "hidden"}><div class="who"><p class="name">Noah</p><p class="muted" style="font-size:13px">Member since October 2026</p></div><a href="#">Your data</a><a href="#">Sign out</a></div></div>`;
+    const btn = $("button", host), panel = $(".menu-panel", host);
+    const isOpen = () => btn.getAttribute("aria-expanded") === "true";
+    const set = (on, viaKey) => {
+      btn.setAttribute("aria-expanded", String(on));
+      if (mode === "after" || mode === "kbd-after") {
+        if (mode === "kbd-after") { if (on && viaKey) panel.setAttribute("data-instant", ""); else if (on) panel.removeAttribute("data-instant"); }
+        panel.toggleAttribute("data-open", on);
+      } else {
+        if (mode === "kbd-before") panel.classList.add("anim");
+        panel.hidden = !on;
+      }
+    };
+    btn.addEventListener("click", (e) => set(!isOpen(), e.detail === 0));
+    $$("a", panel).forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); set(false); }));
+    document.addEventListener("pointerdown", (e) => { if (isOpen() && !host.contains(e.target)) set(false); });
+    host.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { set(false); btn.focus(); } });
+  });
+
+  /* 7: checks */
+  const items = [["3", "bananas, very ripe"], ["115 g", "butter"], ["150 g", "sugar"], ["2", "eggs"], ["190 g", "flour"]];
+  const tick = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.3 2.3 4.7-5"/></svg>`;
+  $$("[data-checks]").forEach((ul) => {
+    const custom = ul.hasAttribute("data-custom");
+    ul.innerHTML = items.map(([q, n], i) => `<li><label><input type="checkbox" ${i === 0 ? "checked" : ""}>${custom ? `<span class="box">${tick}</span>` : ""}<span class="text"><span class="q">${q}</span> ${n}</span></label></li>`).join("");
+  });
+
+  /* 8: week panel */
+  $$("[data-wp]").forEach((host) => {
+    const after = host.dataset.mode === "after";
+    host.innerHTML = `<div class="wp"><button class="wp-toggle" aria-expanded="false"><span class="wp-name">Country week</span><span class="wp-summary">This week: Morocco</span><span class="wp-sign" aria-hidden="true">+</span></button><div class="wp-body" ${after ? "" : "hidden"}><div><div class="wp-body-inner"><div class="hl"><span>🇲🇦</span><b>Morocco</b></div><p>Tagines, harira and msemen. Two recipes in your library match.</p><div class="row"><button class="button small secondary">Spin again</button><button class="button small">Add a dinner</button></div></div></div></div></div>`;
+    const wp = $(".wp", host), btn = $(".wp-toggle", host), body = $(".wp-body", host), sign = $(".wp-sign", host);
+    btn.addEventListener("click", () => {
+      const on = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(on));
+      if (after) wp.toggleAttribute("data-open", on);
+      else { body.hidden = !on; sign.textContent = on ? "−" : "+"; }
+    });
+  });
+
+  /* 9: theme crossfade */
+  $$("[data-themed]").forEach((host) => {
+    const after = host.dataset.mode === "after";
+    host.innerHTML = `<div class="themed" data-theme="light"><div class="top"><b>Mimos</b><button class="tt" aria-label="Switch theme"><span></span></button></div><div class="tonight"><p class="eyebrow">Tonight</p><h4>Mujadara</h4><p style="margin:0 0 16px">Lentils and rice under crispy onions.</p><button class="button">Start cooking</button></div></div>`;
+    const frame = $(".themed", host);
+    $(".tt", host).addEventListener("click", () => {
+      const flip = () => { frame.dataset.theme = frame.dataset.theme === "dark" ? "light" : "dark"; };
+      if (after && document.startViewTransition && !reduce) document.startViewTransition(flip); else flip();
+    });
+  });
+
+  /* 10: pictures */
+  const loadPics = () => {
+    $$("[data-pics]").forEach((row) => {
+      row.innerHTML = [1, 4, 2].map((p) => `<span class="ph"><i class="pic pic-${p}" data-pending></i></span>`).join("");
+      $$("i", row).forEach((img, k) => {
+        setTimeout(() => requestAnimationFrame(() => img.removeAttribute("data-pending")), 350 + k * 420);
+      });
+    });
+  };
+  loadPics();
+  $("[data-reload]").addEventListener("click", loadPics);
+
+  /* 11: delete */
+  $$("[data-confirm]").forEach((b) => b.addEventListener("click", () => {
+    const msg = $("[data-msg]", b.closest(".stage"));
+    msg.textContent = confirm('Delete "Banana Bread"? This cannot be undone.') ? "Deleted." : "Kept.";
+  }));
+  $$("[data-hold]").forEach((b) => {
+    const msg = $("[data-msg]", b.closest(".stage"));
+    let timer = 0;
+    const start = () => {
+      if (b.classList.contains("holding")) return;
+      msg.textContent = "";
+      b.classList.add("holding");
+      timer = setTimeout(() => { b.classList.remove("holding"); msg.innerHTML = 'Deleted. <a href="#p11" data-reset>Reset the demo</a>'; $("[data-reset]", msg).addEventListener("click", (e) => { e.preventDefault(); msg.textContent = ""; }); }, 1200 * slow());
+    };
+    const stop = () => { clearTimeout(timer); b.classList.remove("holding"); };
+    b.addEventListener("pointerdown", (e) => { b.setPointerCapture(e.pointerId); start(); });
+    b.addEventListener("pointerup", stop);
+    b.addEventListener("pointercancel", stop);
+    b.addEventListener("lostpointercapture", stop);
+    b.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } });
+    b.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") stop(); });
+    b.addEventListener("blur", stop);
+  });
+
+  /* 12: busy label */
+  $$("[data-add]").forEach((host) => {
+    const after = host.dataset.mode === "after";
+    host.innerHTML = `<div class="addrow"><label class="field">Item<input value="Lemons"></label><button class="button">${after ? `<span class="stack"><span>Add</span><span aria-hidden="true">Adding…</span></span>` : "Add"}</button></div><ul class="items"><li>Parsley</li></ul>`;
+    const btn = $("button", host), list = $(".items", host), input = $("input", host);
+    let busy = false;
+    btn.addEventListener("click", () => {
+      if (busy) return; busy = true;
+      if (after) { const [a, b] = $$(".stack > span", btn); a.setAttribute("aria-hidden", "true"); b.removeAttribute("aria-hidden"); }
+      else btn.textContent = "Adding…";
+      setTimeout(() => {
+        busy = false;
+        list.insertAdjacentHTML("afterbegin", `<li>${input.value || "Lemons"}</li>`);
+        if (list.children.length > 3) list.lastElementChild.remove();
+        if (after) { const [a, b] = $$(".stack > span", btn); b.setAttribute("aria-hidden", "true"); a.removeAttribute("aria-hidden"); }
+        else btn.textContent = "Add";
+      }, 900);
+    });
+  });
+
+  /* 14: fractions */
+  const ing = [[0.5, "tsp", "salt"], [1.5, "cups", "buttermilk"], [0.25, "tsp", "nutmeg"], [0.75, "cup", "rolled oats"], [190, "g", "flour"], [0.33, "cup", "maple syrup"]];
+  const frac = (n) => {
+    const whole = Math.floor(n), r = n - whole;
+    const map = [[0.25, "¼"], [0.33, "⅓"], [0.5, "½"], [0.67, "⅔"], [0.75, "¾"]];
+    const hit = map.find(([v]) => Math.abs(r - v) < 0.01);
+    if (!hit) return String(n);
+    return (whole ? String(whole) : "") + hit[1];
+  };
+  $$("[data-ing]").forEach((ul) => {
+    const after = ul.dataset.mode === "after";
+    ul.innerHTML = ing.map(([n, u, w]) => `<li><span class="q">${after && u !== "g" ? frac(n) : n} ${u}</span> ${w}</li>`).join("");
+  });
+})();
+</script>
+</body>
+</html>

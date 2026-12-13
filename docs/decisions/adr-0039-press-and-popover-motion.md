@@ -1,6 +1,6 @@
 # ADR-0039: Press and popover motion
 
-- Status: Accepted
+- Status: Superseded by [ADR-0040](adr-0040-depth-and-purposeful-motion.md)
 - Date: 2026-12-13
 - Amends: [ADR-0008](adr-0008-visual-direction.md) ("no motion"; ADR-0017
   already added the wheel)

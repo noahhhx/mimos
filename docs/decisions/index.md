@@ -44,6 +44,7 @@ right at the time.
 | [ADR-0037](adr-0037-recipe-sharing.md)                            | Recipe sharing                                   |
 | [ADR-0038](adr-0038-plan-notes.md)                                | Plan notes                                       |
 | [ADR-0039](adr-0039-press-and-popover-motion.md)                  | Press and popover motion                         |
+| [ADR-0040](adr-0040-depth-and-purposeful-motion.md)               | Depth and purposeful motion                      |
 
 New ADRs are sequential: `adr-NNNN-title.md`, with the numbering in this
 index. Once accepted, an ADR is never rewritten — superseding decisions get
