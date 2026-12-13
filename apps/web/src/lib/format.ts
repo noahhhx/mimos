@@ -187,3 +187,31 @@ export function nutritionCells(
     grams(nutrition?.fatG),
   ];
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The start of `date`'s local calendar day. */
+function startOfDay(date: Date): number {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
+/**
+ * When something happened, as people say it: "today at 3:14 PM", "yesterday
+ * at 3:14 PM", "Monday at 3:14 PM" within the last 7 days, otherwise a
+ * medium date ("Nov 24, 2026"). Local time, in the user's locale.
+ */
+export function whenText(iso: string, now: Date = new Date()): string {
+  const then = new Date(iso);
+  const time = then.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const days = Math.round((startOfDay(now) - startOfDay(then)) / DAY_MS);
+  if (days === 0) {
+    return `today at ${time}`;
+  }
+  if (days === 1) {
+    return `yesterday at ${time}`;
+  }
+  if (days > 1 && days < 7) {
+    return `${then.toLocaleDateString(undefined, { weekday: "long" })} at ${time}`;
+  }
+  return then.toLocaleDateString(undefined, { dateStyle: "medium" });
+}

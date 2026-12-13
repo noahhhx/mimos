@@ -17,7 +17,7 @@ import { PageHeader } from "@/components/page-header";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { apiClient } from "@/lib/api";
 import { Quantity } from "@/components/quantity";
-import { addDays, countedName, dayLabel, mondayOf } from "@/lib/format";
+import { addDays, countedName, dayLabel, mondayOf, whenText } from "@/lib/format";
 import { ADD_ITEM_UNITS, addedItem, aislesToShop, type AddItemFields } from "@/lib/shopping";
 
 const NO_FIELDS: AddItemFields = { name: "", quantity: "", unit: "" };
@@ -179,7 +179,7 @@ export default function ShoppingListPage() {
         {neverGenerated
           ? "No list yet."
           : list
-            ? `Generated ${new Date(list.generatedAt).toLocaleString()} · regenerating keeps checked-off and added items.`
+            ? `Generated ${whenText(list.generatedAt)}. Regenerating keeps checked and added items.`
             : ""}
       </p>
 
