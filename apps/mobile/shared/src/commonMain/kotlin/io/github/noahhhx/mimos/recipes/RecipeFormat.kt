@@ -20,16 +20,37 @@ private fun numberText(rounded: Double): String {
     return if (text.endsWith("0")) text.dropLast(1) else text
 }
 
+/** Remainders a cook writes as a fraction (ADR-0040), within a hundredth after rounding. */
+private val FRACTIONS =
+    listOf(1.0 / 4 to "¼", 1.0 / 3 to "⅓", 1.0 / 2 to "½", 2.0 / 3 to "⅔", 3.0 / 4 to "¾")
+
+/** Units that keep decimals: metric amounts are weighed or measured, and servings are counted. */
+private val DECIMAL_UNITS = setOf("g", "kg", "mg", "ml", "l", "cl", "dl", "servings")
+
+/** "1½" for 1.5 and "⅓" for 0.33 when fractions apply; any other number as its decimal, "1.2". */
+private fun quantityNumber(rounded: Double, fractions: Boolean): String {
+    val whole = kotlin.math.floor(rounded)
+    val fraction =
+        if (fractions)
+            FRACTIONS.firstOrNull { (value, _) -> kotlin.math.abs(rounded - whole - value) <= 0.01 }
+        else null
+    if (fraction != null)
+        return "${if (whole == 0.0) "" else whole.toLong().toString()}${fraction.second}"
+    return numberText(rounded)
+}
+
 /**
- * "2 cups flour" style amounts. An unmeasured ingredient ("salt, to taste") has no quantity: it
- * formats as its unit alone, or as nothing. A whole recipe reads "2x", and one serving of a recipe
- * reads "1 serving".
+ * "2 cups flour" style amounts. A quarter, a third, a half, two thirds or three quarters reads as a
+ * fraction, as cooks write it ("1½ cups"), except in metric units and servings. An unmeasured
+ * ingredient ("salt, to taste") has no quantity: it formats as its unit alone, or as nothing. A
+ * whole recipe reads "2x", and one serving of a recipe reads "1 serving".
  */
 fun formatQuantity(quantity: Double?, unit: String?): String {
     val wholeRecipe = isWholeRecipeUnit(unit)
     if (quantity == null) return if (wholeRecipe) "" else unit ?: ""
     val rounded = roundQuantity(quantity)
-    val number = numberText(rounded)
+    val number =
+        quantityNumber(rounded, !wholeRecipe && (unit?.trim()?.lowercase() ?: "") !in DECIMAL_UNITS)
     if (wholeRecipe) return "${number}x"
     if (unit.isNullOrEmpty()) return number
     return "$number ${if (rounded == 1.0 && unit.trim().lowercase() == "servings") "serving" else unit}"

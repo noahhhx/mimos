@@ -36,13 +36,17 @@ LATIN="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+
 fonttools varLib.instancer "Newsreader[opsz,wght].ttf" wght=400:500 -o Newsreader-limited.ttf
 fonttools varLib.instancer "PublicSans[wght].ttf" wght=400:600 -o PublicSans-limited.ttf
 pyftsubset Newsreader-limited.ttf --unicodes="$LATIN" --layout-features="*" --output-file=Newsreader.ttf
-pyftsubset PublicSans-limited.ttf --unicodes="$LATIN" --layout-features="*" --output-file=PublicSans.ttf
+pyftsubset PublicSans-limited.ttf --unicodes="$LATIN,U+2153-2154" --layout-features="*" --output-file=PublicSans.ttf
 woff2_compress Newsreader.ttf
 woff2_compress PublicSans.ttf
 ```
 
 Copy `Newsreader.woff2` and `PublicSans.woff2` here. Characters outside
 the subset (arrows, "✕") fall back to the next font in the stack.
+
+Public Sans also keeps ⅓ and ⅔ (`U+2153-2154`): quantities read as
+fractions (ADR-0040) and are set in the sans; ¼, ½ and ¾ are already in
+the Latin range. Newsreader has no ⅓ or ⅔ upstream.
 
 ## Mobile
 
