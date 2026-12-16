@@ -3,6 +3,8 @@ name: Release
 on:
   workflow_call:
 
+permissions: {}
+
 jobs:
   # The signed release APK (ADR-0029, docs/harness/releasing.md):
   # only what passed every other workflow (ci.yml). A v1.2.3 or v1.2.3-rc.1 tag attaches

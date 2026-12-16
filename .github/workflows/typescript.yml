@@ -3,6 +3,9 @@ name: TypeScript
 on:
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   clients:
     name: Generated clients and plugins (TypeScript)

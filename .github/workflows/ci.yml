@@ -10,6 +10,9 @@ on:
   # artifact, attached to no release (docs/harness/releasing.md).
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   # A manual dry run on main must neither cancel nor be cancelled by a push to it.
   group: ci-${{ github.ref }}-${{ github.event_name }}
@@ -61,6 +64,7 @@ jobs:
   # skipped matrix job reports under its unexpanded name.
   passed:
     name: CI passed
+    permissions: {}
     if: always()
     needs: [backend, typescript, docs, dependency-graph, selfhost, android, android-skew]
     runs-on: ubuntu-latest
