@@ -114,9 +114,10 @@ version, and an app below its server tells people a newer app is out, so
 `android-skew` fails on a main left behind its last release. CI's
 `release-apk` runs once every other job passes: it uploads
 `mimos-<version>.apk`, its `.sha256`, and the R8 mapping (kept 90 days) as
-artifacts, creates the tag's GitHub Release (a prerelease for `-rc.N`,
-notes generated), and attaches the APK and checksum, replacing them on a
-rerun. `publish` waits for it, so images never announce an app that was
+artifacts, creates the tag's GitHub Release as a draft (a prerelease for `-rc.N`,
+notes generated), attaches the APK and checksum, and publishes it.
+Releases are immutable, so a rerun replaces the files only while the
+release is still a draft; once published, its assets are locked. `publish` waits for it, so images never announce an app that was
 not released. `release-images` then adds an Images section to the
 release notes, naming each published image with its tag and digest, and
 replaces that section on a rerun. A `workflow_dispatch` run builds the APK
