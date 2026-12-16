@@ -6,7 +6,7 @@
 # The baked-in realm is the export minus its local test users, so a
 # published image never ships accounts with known passwords. The dev
 # compose stack mounts the full export over it.
-FROM node:22-alpine AS realm
+FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS realm
 WORKDIR /realm
 COPY deploy/keycloak/mimos-realm.json ./
 RUN node -e 'const fs = require("node:fs"); \
@@ -14,7 +14,7 @@ RUN node -e 'const fs = require("node:fs"); \
   delete realm.users; \
   fs.writeFileSync("mimos-realm.json", JSON.stringify(realm, null, 2));'
 
-FROM quay.io/keycloak/keycloak:26.8
+FROM quay.io/keycloak/keycloak:26.8@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
 
 COPY deploy/keycloak/themes/mimos/ /opt/keycloak/themes/mimos/
 COPY apps/web/src/fonts/newsreader/ /opt/keycloak/themes/mimos/login/resources/fonts/newsreader/
