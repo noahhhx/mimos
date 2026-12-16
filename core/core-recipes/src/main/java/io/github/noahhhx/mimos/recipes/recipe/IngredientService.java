@@ -120,12 +120,32 @@ public class IngredientService {
 
     /** A readable, unique slug: the name's words, then a random suffix ("dragon-fruit-k3f9q2"). */
     private String slugFor(String name) {
-        String words =
-                name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("(^-+|-+$)", "");
-        if (words.length() > 40) {
-            words = words.substring(0, 40).replaceAll("-+$", "");
-        }
+        String words = slugWords(name);
         String suffix = ids.generateId().toString().replace("-", "").substring(0, 6);
         return (words.isEmpty() ? "ingredient" : words) + "-" + suffix;
+    }
+
+    /** Lower-case [a-z0-9] words joined by single dashes, at most 40 characters, never ending in a dash. */
+    static String slugWords(String name) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        StringBuilder words = new StringBuilder();
+        boolean separated = false;
+        for (int i = 0; i < lower.length(); i++) {
+            char c = lower.charAt(i);
+            if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+                int needed = separated && words.length() > 0 ? 2 : 1;
+                if (words.length() + needed > 40) {
+                    break;
+                }
+                if (needed == 2) {
+                    words.append('-');
+                }
+                words.append(c);
+                separated = false;
+            } else {
+                separated = true;
+            }
+        }
+        return words.toString();
     }
 }
