@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Validate the self-host compose file
         # .env.example leaves the secrets blank on purpose; the file must
@@ -92,9 +92,9 @@ jobs:
       # Browser scenarios (docs/harness/step-6-skill-docs-ci.md). The steps above
       # are the devenv-free self-host parity check; from here on the agent
       # harness runs through devenv, which provides Node and the browsers.
-      - uses: cachix/install-nix-action@v32
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
 
-      - uses: cachix/cachix-action@v18
+      - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d # v18.0.0
         with:
           name: devenv
 
@@ -135,7 +135,7 @@ jobs:
 
       - name: Upload harness evidence
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: harness-runs
           # `latest` is a symlink to the run; leave it out so the run is not uploaded twice.
