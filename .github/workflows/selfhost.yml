@@ -3,6 +3,9 @@ name: Self-hosted stack
 on:
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   compose:
     name: Self-hosted stack (compose)
