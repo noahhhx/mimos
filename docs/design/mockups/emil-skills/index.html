@@ -818,7 +818,9 @@ h2.group + p { margin: 6px 0 0; color: var(--muted); max-width: 70ch; }
       else btn.textContent = "Adding…";
       setTimeout(() => {
         busy = false;
-        list.insertAdjacentHTML("afterbegin", `<li>${input.value || "Lemons"}</li>`);
+        const li = document.createElement("li");
+        li.textContent = input.value || "Lemons";
+        list.prepend(li);
         if (list.children.length > 3) list.lastElementChild.remove();
         if (after) { const [a, b] = $$(".stack > span", btn); b.setAttribute("aria-hidden", "true"); a.removeAttribute("aria-hidden"); }
         else btn.textContent = "Add";
