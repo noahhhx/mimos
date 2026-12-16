@@ -3,6 +3,8 @@ name: Android against the last release
 on:
   workflow_call:
 
+permissions: {}
+
 jobs:
   # main's app against the last release's published images, the server people
   # still run (docs/harness/releasing.md). Only the flows the

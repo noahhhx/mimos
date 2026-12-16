@@ -3,6 +3,8 @@ name: Dependency graph
 on:
   workflow_call:
 
+permissions: {}
+
 jobs:
   # GitHub's dependency graph reads pom.xml and Gradle files as text, so it misses
   # versions set by Spring Boot's BOMs, every transitive dependency, and the whole

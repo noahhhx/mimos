@@ -3,6 +3,9 @@ name: Android
 on:
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   android:
     name: Android app
