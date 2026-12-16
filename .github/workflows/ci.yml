@@ -57,6 +57,9 @@ jobs:
     name: Android against the last release
     needs: [android]
     uses: ./.github/workflows/android-skew.yml
+    permissions:
+      contents: read
+      packages: read
 
   # The one check main's ruleset requires: a skipped job passes (android flows
   # skip on a pull request that does not touch what they run), a failed or
