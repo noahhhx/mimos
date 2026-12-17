@@ -17,6 +17,7 @@ into tabs, and shares them by link.
 - `recipe-rating`: rate, keep the rating across a reload, and clear it.
 - `recipe-pictures`: upload, re-encode to JPEG at most 1600px, remove, and cancel a removal.
 - `recipe-sort-filter`: `Sort by`, tag chips, and `Clear tags`.
+- `recipe-back-to-filters`: a recipe's trail names the list's filters and goes back to them.
 - `recipe-tabs`: make a tab, set it as default, and delete it.
 - `recipe-tab-filters`: a tab's **Filters** limit its `Filter by tag` row; none chosen shows every tag.
 - `hide-recipe-tabs`: `Hide tab`, `Show hidden`, and `Hide again` on the tab bar.
