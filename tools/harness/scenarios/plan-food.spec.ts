@@ -47,6 +47,22 @@ test("plans a banana and a scanned product as foods, not recipes", async ({ page
     const picker = page.getByRole("dialog", { name: "Pick a meal" });
     await picker.getByRole("searchbox").fill("banana");
     await picker.getByRole("button", { name: /^Banana · Ingredient/ }).click();
+    const amount = picker.getByLabel("Amount of Banana");
+    await expect(amount).toHaveValue("1");
+    await expect(amount).toBeFocused();
+    await expect(picker.getByRole("combobox")).toHaveCount(0);
+    await page.screenshot({ path: test.info().outputPath("plan-amount-step.png") });
+    const desktop = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await picker.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: test.info().outputPath("plan-amount-step-phone.png") });
+    if (desktop) {
+      await page.setViewportSize(desktop);
+    }
+    await picker.getByRole("button", { name: "Back" }).click();
+    await expect(picker.getByRole("searchbox")).toHaveValue("banana");
+    await picker.getByRole("button", { name: /^Banana · Ingredient/ }).click();
+    await picker.getByRole("button", { name: "Plan" }).click();
     await expect(picker).toHaveCount(0);
     await expect(plan.meal("Banana")).toContainText("1 piece");
     const banana = await plan.openMeal("Banana");
@@ -103,6 +119,8 @@ test("plans a banana and a scanned product as foods, not recipes", async ({ page
     await expect(form.getByLabel("Name")).toHaveValue("Yeast Extract (Marmite)");
     await form.getByLabel("Fat g").fill("0");
     await form.getByRole("button", { name: "Save ingredient" }).click();
+    await expect(picker.getByLabel("Amount of Yeast Extract (Marmite)")).toHaveValue("8");
+    await picker.getByRole("button", { name: "Plan" }).click();
     await expect(picker).toHaveCount(0);
   });
 
@@ -120,5 +138,20 @@ test("plans a banana and a scanned product as foods, not recipes", async ({ page
     const picker = page.getByRole("dialog", { name: "Pick a meal" });
     await picker.getByRole("searchbox").fill("marmite");
     await expect(picker.getByRole("button", { name: /^Yeast Extract \(Marmite\)/ })).toContainText("Your ingredient");
+  });
+
+  await test.step("a changed amount and unit is what gets planned", async () => {
+    const picker = page.getByRole("dialog", { name: "Pick a meal" });
+    await picker.getByRole("button", { name: /^Yeast Extract \(Marmite\)/ }).click();
+    await expect(picker.getByLabel("Amount of Yeast Extract (Marmite)")).toHaveValue("100");
+    await picker.getByRole("combobox", { name: "Unit" }).selectOption("kg");
+    await picker.getByLabel("Amount of Yeast Extract (Marmite)").fill("0.01");
+    await picker.getByLabel("Amount of Yeast Extract (Marmite)").press("Enter");
+    await expect(picker).toHaveCount(0);
+    const week = await api<{ entries: { food?: { unit?: string }; servings: number }[] }>(
+      "GET",
+      `/api/v1/plans/${monday}`,
+    );
+    expect(week.entries.map((entry) => [entry.food?.unit, entry.servings])).toContainEqual(["kg", 0.01]);
   });
 });

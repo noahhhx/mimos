@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import {
   createIngredient,
@@ -17,8 +17,22 @@ import { ScanBarcode } from "@/components/scan-barcode";
 import { apiClient } from "@/lib/api";
 import { defaultServings } from "@/lib/diners";
 import { type MEAL_TYPES, dayLabel, formatServings, mealLabel } from "@/lib/format";
-import { type WhatOption, describeIngredient, productName, searchWhat } from "@/lib/log-entry";
-import { existingIngredient, newFoodEntry, productIngredient } from "@/lib/planned-item";
+import {
+  type UnitSymbol,
+  type WhatOption,
+  describeIngredient,
+  productName,
+  searchWhat,
+  unitLabel,
+  unitsFor,
+} from "@/lib/log-entry";
+import {
+  MAX_FOOD_AMOUNT,
+  existingIngredient,
+  foodAmountEntry,
+  newFoodEntry,
+  productIngredient,
+} from "@/lib/planned-item";
 
 export type PlanSlot = { date: string; mealType: (typeof MEAL_TYPES)[number] };
 export type PlanItem = Pick<MealPlanEntryInput, "recipeId" | "food" | "servings">;
@@ -54,6 +68,11 @@ export function MealPicker({
   // A scanned product that lacks a value, until the person fills it in.
   const [unfinished, setUnfinished] = useState<FoodProduct | null>(null);
 
+  // A food picked, until the person says how much of it.
+  const [choosing, setChoosing] = useState<{ food: CatalogIngredient; servingSize?: number } | null>(null);
+  const [amountText, setAmountText] = useState("");
+  const [unit, setUnit] = useState<UnitSymbol>("");
+
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -82,8 +101,21 @@ export function MealPicker({
   const planRecipe = (recipeId: string) =>
     onPlan({ recipeId, servings: defaultServings(slot.mealType, householdSize) });
 
-  const planFood = (food: CatalogIngredient, servingSize?: number) =>
-    onPlan(newFoodEntry({ slug: food.slug, basis: food.basis, servingSize }, slot.mealType, householdSize));
+  // Asks for the amount, starting at the default one.
+  const chooseFood = (food: CatalogIngredient, servingSize?: number) => {
+    const start = newFoodEntry({ slug: food.slug, basis: food.basis, servingSize }, slot.mealType, householdSize);
+    setAmountText(String(start.servings));
+    setUnit((start.food?.unit ?? "") as UnitSymbol);
+    setChoosing({ food, servingSize });
+  };
+
+  const parsedEntry = choosing ? foodAmountEntry(choosing.food.slug, amountText, unit) : undefined;
+  const submitAmount = (event: FormEvent) => {
+    event.preventDefault();
+    if (parsedEntry) {
+      void onPlan(parsedEntry);
+    }
+  };
 
   // A product with all four values becomes one of the household's ingredients, once, and is planned.
   const planProduct = async (product: FoodProduct) => {
@@ -102,7 +134,8 @@ export function MealPicker({
       food = created.data;
       onIngredientAdded(created.data);
     }
-    await planFood(food, product.servingSize);
+    setUnfinished(null);
+    chooseFood(food, product.servingSize);
   };
 
   return (
@@ -125,7 +158,10 @@ export function MealPicker({
         <input
           type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setChoosing(null);
+          }}
           placeholder="Search recipes and ingredients…"
           aria-label="Search recipes and ingredients"
           // biome-ignore lint/a11y/noAutofocus: the picker opens on the person's click, and its search is where they type next.
@@ -133,14 +169,51 @@ export function MealPicker({
         />
         <ScanBarcode onFound={(product) => void planProduct(product)} />
       </div>
-      {unfinished ? (
+      {choosing ? (
+        <form className="picker-amount" onSubmit={submitAmount}>
+          <strong>{choosing.food.name}</strong>
+          <label className="food-amount">
+            <input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={MAX_FOOD_AMOUNT}
+              step="any"
+              aria-label={`Amount of ${choosing.food.name}`}
+              value={amountText}
+              onChange={(e) => setAmountText(e.target.value)}
+              // biome-ignore lint/a11y/noAutofocus: the person just picked this food; its amount is what they type next.
+              autoFocus
+            />
+            {unitsFor(choosing.food.basis).length > 1 ? (
+              <select aria-label="Unit" value={unit} onChange={(e) => setUnit(e.target.value as UnitSymbol)}>
+                {unitsFor(choosing.food.basis).map((each) => (
+                  <option key={each} value={each}>
+                    {unitLabel(each)}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span>{unitLabel(unit, Number(amountText))}</span>
+            )}
+          </label>
+          <button type="submit" className="button" disabled={parsedEntry === undefined}>
+            Plan
+          </button>
+          <button type="button" className="button secondary" onClick={() => setChoosing(null)}>
+            Back
+          </button>
+        </form>
+      ) : unfinished ? (
         <NewIngredient
           initialName={productName(unfinished)}
           initialBasis={unfinished.basis}
           initialNutrition={unfinished.nutrition}
           onCreated={(created) => {
             onIngredientAdded(created);
-            void planFood(created, created.basis === unfinished.basis ? unfinished.servingSize : undefined);
+            const servingSize = created.basis === unfinished.basis ? unfinished.servingSize : undefined;
+            setUnfinished(null);
+            chooseFood(created, servingSize);
           }}
           onCancel={() => setUnfinished(null)}
         />
@@ -164,7 +237,7 @@ export function MealPicker({
               </li>
             ) : (
               <li key={`food:${option.entry.slug}`}>
-                <button type="button" className="button secondary" onClick={() => void planFood(option.entry)}>
+                <button type="button" className="button secondary" onClick={() => chooseFood(option.entry)}>
                   {option.entry.name}
                   <span className="muted"> · {describeIngredient(option.entry)}</span>
                 </button>
