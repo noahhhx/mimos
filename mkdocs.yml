@@ -52,6 +52,12 @@ theme:
 extra_css:
   - assets/stylesheets/mimos.css
 
+# Versions are deployed with mike to the gh-pages branch (docs.yml): main
+# is `dev`, a release tag is its version and `latest`.
+extra:
+  version:
+    provider: mike
+
 markdown_extensions:
   - admonition
   - attr_list
