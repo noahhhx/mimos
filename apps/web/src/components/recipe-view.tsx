@@ -159,7 +159,7 @@ export function RecipeView({
                   ) : (
                     countedName(ingredient.name, quantity, ingredient.unit)
                   )}
-                  {ingredient.note ? `, ${ingredient.note}` : ""}
+                  {ingredient.note ? ` ${ingredient.note}` : ""}
                 </Tick>
               </li>
             );

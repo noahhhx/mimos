@@ -35,7 +35,7 @@ test("scales the ingredients to other servings", async ({ loggedInPage: page }) 
   await expect(page.locator(".stepper span")).toHaveText("2 servings");
   await expect(lines.nth(0)).toHaveText(/^\s*1 Egg$/);
   await expect(lines.nth(1)).toHaveText(/^\s*200 g All-purpose flour$/);
-  await expect(lines.nth(2)).toHaveText(/^\s*Salt, to taste$/);
+  await expect(lines.nth(2)).toHaveText(/^\s*Salt to taste$/);
   await expect(page.locator(".recipe-meta")).toContainText("Serves 4");
 
   await reset.click();
