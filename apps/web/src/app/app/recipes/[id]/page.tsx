@@ -16,6 +16,7 @@ import { StarRating } from "@/components/star-rating";
 import { apiClient } from "@/lib/api";
 import { parseTrail, readCookState, recipeHref } from "@/lib/cook-trail";
 import { nextRating } from "@/lib/rating";
+import { recalledList, type RememberedList } from "@/lib/recipe-list-view";
 
 /**
  * One recipe: the cook's view by default, with edit and delete for your
@@ -32,7 +33,16 @@ export default function RecipeDetailPage() {
   const [notFound, setNotFound] = useState(false);
   const [sharing, setSharing] = useState(false);
   const shareId = useId();
+  const [list, setList] = useState<RememberedList>({ href: "/app/recipes", label: "Recipes", filtered: false });
   const [trail, setTrail] = useState<{ id: string; title: string }[]>([]);
+
+  useEffect(() => {
+    try {
+      setList(recalledList(window.sessionStorage));
+    } catch {
+      // Storage unavailable: the plain list.
+    }
+  }, []);
 
   useEffect(() => {
     // Read ?via= in an effect, as the plan page reads ?week=, rather than useSearchParams.
@@ -88,7 +98,7 @@ export default function RecipeDetailPage() {
     return (
       <>
         <p>
-          <Link href="/app/recipes">← Recipes</Link>
+          <Link href={list.href}>← Recipes</Link>
         </p>
         <PageHeader title="Recipe not found" />
         <p className="muted">It may have been deleted, or it belongs to someone else.</p>
@@ -132,16 +142,16 @@ export default function RecipeDetailPage() {
       setError("Could not delete the recipe.");
       return;
     }
-    router.push("/app/recipes");
+    router.push(list.href);
   };
 
   return (
     <>
-      {recipe && shownTrail.length > 0 ? (
+      {recipe && (shownTrail.length > 0 || list.filtered) ? (
         <nav className="back trail" aria-label="Recipes followed">
           <ol>
             <li>
-              <Link href="/app/recipes">Recipes</Link>
+              <Link href={list.href}>{list.label}</Link>
             </li>
             {shownTrail.map((crumb, index) => (
               <li key={crumb.id}>
@@ -160,7 +170,7 @@ export default function RecipeDetailPage() {
         </nav>
       ) : (
         <p className="back">
-          <Link href="/app/recipes">← Recipes</Link>
+          <Link href={list.href}>← Recipes</Link>
         </p>
       )}
 
