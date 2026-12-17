@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-14
+- Amended by ADR-0042: any item can be removed, not only added ones
 
 ## Context
 
