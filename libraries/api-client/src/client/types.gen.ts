@@ -1106,9 +1106,13 @@ export type ShoppingListItem = {
     category: string;
     checked: boolean;
     /**
-     * True when the item was added by hand (ADR-0027); regenerating keeps it, and only these can be removed.
+     * True when the item was added by hand (ADR-0027); regenerating keeps it as it is.
      */
     added: boolean;
+    /**
+     * True when a generated item's amount was changed by hand; regenerating keeps it until the plan changes that line. Older servers leave it out; read its absence as false.
+     */
+    edited?: boolean;
 };
 
 /**
@@ -1133,6 +1137,10 @@ export type ShoppingList = {
     startDate: string;
     generatedAt: string;
     items: Array<ShoppingListItem>;
+    /**
+     * Planned items a person removed (ADR-0042), which `restoreShoppingListItem` puts back. Older servers leave it out.
+     */
+    removedItems?: Array<ShoppingListItem>;
 };
 
 export type ShoppingListItemPatch = {
@@ -1189,13 +1197,13 @@ export type DailyLogSummary = {
 };
 
 /**
- * One person's data, in export format version 11 (ADR-0011, ADR-0019, ADR-0022, ADR-0023, ADR-0026, ADR-0027, ADR-0035, ADR-0036, ADR-0038). Any change to this schema, or to what a section holds, bumps the version and adds an upgrade step from the previous one.
+ * One person's data, in export format version 12 (ADR-0011, ADR-0019, ADR-0022, ADR-0023, ADR-0026, ADR-0027, ADR-0035, ADR-0036, ADR-0038, ADR-0042). Any change to this schema, or to what a section holds, bumps the version and adds an upgrade step from the previous one.
  *
  */
 export type AccountExport = {
     format: 'mimos.export';
     /**
-     * The format version. This instance exports version 11.
+     * The format version. This instance exports version 12.
      */
     version: number;
     exportedAt: string;
@@ -1399,6 +1407,18 @@ export type ExportedShoppingListItem = {
      * True for an item added by hand (ADR-0027); absent means generated from the plan.
      */
     added?: boolean;
+    /**
+     * True for a generated item whose amount a person changed, or which a person removed (ADR-0042). Older servers leave it out.
+     */
+    adjusted?: boolean;
+    /**
+     * With `adjusted`, the amount the plan gave the line then; omitted when the plan left it unmeasured. Older servers leave it out.
+     */
+    plannedQuantity?: number;
+    /**
+     * True for a generated item a person removed (ADR-0042); it stays off the list while the plan gives the line the same amount. Older servers leave it out.
+     */
+    removed?: boolean;
 };
 
 /**
@@ -3904,6 +3924,86 @@ export type UpdateShoppingListItemResponses = {
 };
 
 export type UpdateShoppingListItemResponse = UpdateShoppingListItemResponses[keyof UpdateShoppingListItemResponses];
+
+export type EditShoppingListItemData = {
+    body: ShoppingListItemInput;
+    path: {
+        /**
+         * The Monday that starts the planned week, as an ISO date (2026-10-05). Any other day is rejected with a 400.
+         *
+         */
+        startDate: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/plans/{startDate}/shopping-list/items/{itemId}';
+};
+
+export type EditShoppingListItemErrors = {
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    400: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    401: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    404: Problem;
+};
+
+export type EditShoppingListItemError = EditShoppingListItemErrors[keyof EditShoppingListItemErrors];
+
+export type EditShoppingListItemResponses = {
+    /**
+     * The changed item.
+     */
+    200: ShoppingListItem;
+};
+
+export type EditShoppingListItemResponse = EditShoppingListItemResponses[keyof EditShoppingListItemResponses];
+
+export type RestoreShoppingListItemData = {
+    body?: never;
+    path: {
+        /**
+         * The Monday that starts the planned week, as an ISO date (2026-10-05). Any other day is rejected with a 400.
+         *
+         */
+        startDate: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/plans/{startDate}/shopping-list/items/{itemId}/restore';
+};
+
+export type RestoreShoppingListItemErrors = {
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    400: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    401: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    404: Problem;
+};
+
+export type RestoreShoppingListItemError = RestoreShoppingListItemErrors[keyof RestoreShoppingListItemErrors];
+
+export type RestoreShoppingListItemResponses = {
+    /**
+     * The item, back on the list.
+     */
+    200: ShoppingListItem;
+};
+
+export type RestoreShoppingListItemResponse = RestoreShoppingListItemResponses[keyof RestoreShoppingListItemResponses];
 
 export type ListMealLogsData = {
     body?: never;

@@ -37,7 +37,9 @@ import org.springframework.transaction.annotation.Transactional;
  * checked-off state for lines that survive (same name and unit) — ticking
  * things off in the store then replanning shouldn't lose your progress.
  * Items added by hand (ADR-0027) are not the plan's, so regeneration keeps
- * them as they are and never merges them with a generated line.
+ * them as they are and never merges them with a generated line. A person's
+ * change to a generated line, a new amount or its removal (ADR-0042), holds
+ * only while the plan still gives that line the amount it had then.
  */
 @Service
 public class ShoppingListService {
@@ -66,23 +68,22 @@ public class ShoppingListService {
         requireMonday(startDate);
         Instant generatedAt = clock.instant();
         UUID listId = repository.lockOrCreateList(ownerId, startDate, generatedAt);
-        List<ShoppingList.ShoppingListItem> previous =
-                repository.findList(ownerId, startDate).map(ShoppingList::items).orElse(List.of());
+        List<ShoppingList.ShoppingListItem> previous = repository
+                .findList(ownerId, startDate)
+                .map(list -> java.util.stream.Stream.concat(list.items().stream(), list.removedItems().stream())
+                        .toList())
+                .orElse(List.of());
         List<PlannedMeal> planned = mealPlanService.plannedMeals(ownerId, startDate);
         Map<UUID, Recipe> recipesById = withLinkedRecipes(planned.stream()
                 .map(meal -> meal.item() instanceof PlannedItem.Recipe recipe ? recipe.recipeId() : null)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet()));
-        Map<String, Boolean> previouslyChecked = previous.stream()
+        Map<String, ShoppingList.ShoppingListItem> previousLines = previous.stream()
                 .filter(item -> !item.added())
-                .collect(Collectors.toMap(
-                        item -> lineKey(Aisles.normalizeName(item.name()), item.unit()),
-                        ShoppingList.ShoppingListItem::checked,
-                        (a, b) -> a));
+                .collect(Collectors.toMap(ShoppingListService::lineKey, item -> item, (a, b) -> a));
         List<ShoppingListItemDraft> added = previous.stream()
                 .filter(ShoppingList.ShoppingListItem::added)
-                .map(item -> new ShoppingListItemDraft(
-                        item.name(), item.unit(), item.quantity(), item.category(), item.checked(), true))
+                .map(ShoppingList.ShoppingListItem::toDraft)
                 .toList();
 
         // Aggregate: (normalized name, unit) -> first-seen display name, and the total of the
@@ -115,13 +116,24 @@ public class ShoppingListService {
                             String name = entry.getValue();
                             String unit = unitOf(key);
                             Double total = totals.get(key);
+                            Double planTotal = total == null ? null : unit == null ? wholeItems(total) : round(total);
+                            ShoppingList.ShoppingListItem before = previousLines.get(key);
+                            Double quantity = planTotal;
+                            ShoppingList.Adjustment adjustment = null;
+                            if (before != null
+                                    && before.adjustment() != null
+                                    && Objects.equals(before.adjustment().plannedQuantity(), planTotal)) {
+                                quantity = before.quantity();
+                                adjustment = before.adjustment();
+                            }
                             return new ShoppingListItemDraft(
                                     name,
                                     unit,
-                                    total == null ? null : unit == null ? wholeItems(total) : round(total),
+                                    quantity,
                                     Aisles.categorize(name),
-                                    previouslyChecked.getOrDefault(key, false),
-                                    false);
+                                    before != null && before.checked(),
+                                    false,
+                                    adjustment);
                         }),
                         added.stream())
                 .sorted(Comparator.comparing((ShoppingListItemDraft item) -> categoryRank(item.category()))
@@ -142,19 +154,7 @@ public class ShoppingListService {
     public ShoppingList.ShoppingListItem addItem(
             UUID ownerId, LocalDate startDate, String name, @Nullable Double quantity, @Nullable String unit) {
         requireMonday(startDate);
-        String itemName = requireText("item name", name, MAX_NAME_LENGTH).strip();
-        String itemUnit = unit == null || unit.isBlank() ? null : unit.strip();
-        if (itemUnit != null && itemUnit.length() > MAX_UNIT_LENGTH) {
-            throw new IllegalArgumentException("item unit must be at most " + MAX_UNIT_LENGTH + " characters");
-        }
-        if (quantity != null
-                && (quantity.isNaN() || quantity.isInfinite() || quantity <= 0 || quantity > MAX_ADDED_QUANTITY)) {
-            throw new IllegalArgumentException(
-                    "item quantity must be more than 0 and at most " + (int) MAX_ADDED_QUANTITY);
-        }
-        if (itemUnit != null && quantity == null) {
-            throw new IllegalArgumentException("an item with a unit needs a quantity");
-        }
+        ItemFields fields = validated(name, quantity, unit);
         if (repository.findList(ownerId, startDate).isEmpty()) {
             generate(ownerId, startDate);
         }
@@ -164,27 +164,116 @@ public class ShoppingListService {
         }
         UUID itemId = repository.appendItem(
                 listId,
-                new ShoppingListItemDraft(itemName, itemUnit, quantity, Aisles.categorize(itemName), false, true));
+                new ShoppingListItemDraft(
+                        fields.name(), fields.unit(), quantity, Aisles.categorize(fields.name()), false, true, null));
         return repository
                 .findItem(ownerId, startDate, itemId)
                 .orElseThrow(() -> new IllegalStateException("item must exist after adding it"));
     }
 
     /**
-     * Removes an item added by hand. A generated item is the plan's, so it
-     * cannot be removed: it would come back on the next regeneration.
+     * Edits an item (ADR-0042). An added item's name, amount, and unit are
+     * replaced, and its aisle follows the name. A generated item is the
+     * plan's, so only its amount can change: the name and unit must stay,
+     * and the change holds across regeneration until the plan changes that
+     * line. Locks the week's list first, as regeneration does.
+     */
+    @Transactional
+    public ShoppingList.ShoppingListItem editItem(
+            UUID ownerId,
+            LocalDate startDate,
+            UUID itemId,
+            String name,
+            @Nullable Double quantity,
+            @Nullable String unit) {
+        requireMonday(startDate);
+        ItemFields fields = validated(name, quantity, unit);
+        repository.lockOrCreateList(ownerId, startDate, clock.instant());
+        ShoppingList.ShoppingListItem item = findVisibleItem(ownerId, startDate, itemId);
+        ShoppingListItemDraft edited;
+        if (item.added()) {
+            edited = new ShoppingListItemDraft(
+                    fields.name(),
+                    fields.unit(),
+                    quantity,
+                    Aisles.categorize(fields.name()),
+                    item.checked(),
+                    true,
+                    null);
+        } else {
+            if (!lineKey(item).equals(lineKey(Aisles.normalizeName(fields.name()), fields.unit()))) {
+                throw new IllegalArgumentException("Only the amount of a planned item can change.");
+            }
+            // Back at the plan's amount, the line is the plan's again, not changed.
+            edited = new ShoppingListItemDraft(
+                    item.name(),
+                    item.unit(),
+                    quantity,
+                    item.category(),
+                    item.checked(),
+                    false,
+                    Objects.equals(quantity, item.plannedQuantity())
+                            ? null
+                            : new ShoppingList.Adjustment(item.plannedQuantity(), false));
+        }
+        repository.updateItem(itemId, edited);
+        return findVisibleItem(ownerId, startDate, itemId);
+    }
+
+    /**
+     * Removes an item. An added item is deleted. A generated item stays as a
+     * removed row, so regeneration keeps it off the list until the plan
+     * changes that line (ADR-0042).
      */
     @Transactional
     public void removeItem(UUID ownerId, LocalDate startDate, UUID itemId) {
         requireMonday(startDate);
+        repository.lockOrCreateList(ownerId, startDate, clock.instant());
+        ShoppingList.ShoppingListItem item = findVisibleItem(ownerId, startDate, itemId);
+        if (item.added()) {
+            repository.deleteItem(itemId);
+        } else {
+            repository.updateItem(
+                    itemId,
+                    new ShoppingListItemDraft(
+                            item.name(),
+                            item.unit(),
+                            item.quantity(),
+                            item.category(),
+                            item.checked(),
+                            false,
+                            new ShoppingList.Adjustment(item.plannedQuantity(), true)));
+        }
+    }
+
+    /**
+     * Puts a removed generated item back (ADR-0042) with the plan's amount,
+     * keeping its tick. Locks the week's list first, as removing does.
+     */
+    @Transactional
+    public ShoppingList.ShoppingListItem restoreItem(UUID ownerId, LocalDate startDate, UUID itemId) {
+        requireMonday(startDate);
+        repository.lockOrCreateList(ownerId, startDate, clock.instant());
         ShoppingList.ShoppingListItem item = repository
+                .findRemovedItem(ownerId, startDate, itemId)
+                .orElseThrow(() -> new NoSuchElementException("removed shopping list item not found: " + itemId));
+        repository.updateItem(
+                itemId,
+                new ShoppingListItemDraft(
+                        item.name(),
+                        item.unit(),
+                        item.plannedQuantity(),
+                        item.category(),
+                        item.checked(),
+                        false,
+                        null));
+        return findVisibleItem(ownerId, startDate, itemId);
+    }
+
+    private ShoppingList.ShoppingListItem findVisibleItem(UUID ownerId, LocalDate startDate, UUID itemId) {
+        return repository
                 .findItem(ownerId, startDate, itemId)
                 .orElseThrow(() -> new NoSuchElementException("shopping list item not found: " + itemId));
-        if (!item.added()) {
-            throw new IllegalArgumentException(
-                    "Only items added by hand can be removed. Change the plan and regenerate the list instead.");
-        }
-        repository.deleteItem(itemId);
     }
 
     /** The recipes by id, plus every recipe their lines link, however deep, loaded a level at a time. */
@@ -238,13 +327,13 @@ public class ShoppingListService {
         }
     }
 
-    /** The owner's generated list for the week, if one exists. */
+    /** The owner's generated list for the week, if one exists, with the items a person removed apart. */
     public Optional<ShoppingList> find(UUID ownerId, LocalDate startDate) {
         requireMonday(startDate);
         return repository.findList(ownerId, startDate);
     }
 
-    /** Every list the owner has, oldest week first. */
+    /** Every list the owner has, removed items included (for the export), oldest week first. */
     public List<ShoppingList> findAll(UUID ownerId) {
         return repository.findAllLists(ownerId);
     }
@@ -273,6 +362,14 @@ public class ShoppingListService {
             throw new IllegalArgumentException("a shopping list can have at most " + MAX_ITEMS + " items");
         }
         for (ShoppingListItemDraft item : items) {
+            if (item.added() && item.adjustment() != null) {
+                throw new IllegalArgumentException("an added item cannot be adjusted: " + item.name());
+            }
+            Double planned =
+                    item.adjustment() == null ? null : item.adjustment().plannedQuantity();
+            if (planned != null && (planned.isNaN() || planned.isInfinite() || planned < 0)) {
+                throw new IllegalArgumentException("item planned quantity must not be negative: " + item.name());
+            }
             requireText("item name", item.name(), MAX_NAME_LENGTH);
             requireText("item category", item.category(), MAX_NAME_LENGTH);
             if (item.unit() != null && item.unit().length() > MAX_UNIT_LENGTH) {
@@ -292,18 +389,43 @@ public class ShoppingListService {
     public ShoppingList.ShoppingListItem updateChecked(
             UUID ownerId, LocalDate startDate, UUID itemId, boolean checked) {
         requireMonday(startDate);
-        ShoppingList.ShoppingListItem item = repository
-                .findItem(ownerId, startDate, itemId)
-                .orElseThrow(() -> new NoSuchElementException("shopping list item not found: " + itemId));
+        ShoppingList.ShoppingListItem item = findVisibleItem(ownerId, startDate, itemId);
         repository.updateChecked(itemId, checked);
         return new ShoppingList.ShoppingListItem(
-                item.id(), item.name(), item.unit(), item.quantity(), item.category(), checked, item.added());
+                item.id(),
+                item.name(),
+                item.unit(),
+                item.quantity(),
+                item.category(),
+                checked,
+                item.added(),
+                item.adjustment());
     }
 
     private static void requireMonday(LocalDate startDate) {
         if (startDate.getDayOfWeek() != DayOfWeek.MONDAY) {
             throw new IllegalArgumentException("startDate must be the Monday of the week");
         }
+    }
+
+    /** A person's item name and unit, trimmed; the amount checked alongside. */
+    private record ItemFields(String name, @Nullable String unit) {}
+
+    private static ItemFields validated(String name, @Nullable Double quantity, @Nullable String unit) {
+        String itemName = requireText("item name", name, MAX_NAME_LENGTH).strip();
+        String itemUnit = unit == null || unit.isBlank() ? null : unit.strip();
+        if (itemUnit != null && itemUnit.length() > MAX_UNIT_LENGTH) {
+            throw new IllegalArgumentException("item unit must be at most " + MAX_UNIT_LENGTH + " characters");
+        }
+        if (quantity != null
+                && (quantity.isNaN() || quantity.isInfinite() || quantity <= 0 || quantity > MAX_ADDED_QUANTITY)) {
+            throw new IllegalArgumentException(
+                    "item quantity must be more than 0 and at most " + (int) MAX_ADDED_QUANTITY);
+        }
+        if (itemUnit != null && quantity == null) {
+            throw new IllegalArgumentException("an item with a unit needs a quantity");
+        }
+        return new ItemFields(itemName, itemUnit);
     }
 
     private static String requireText(String field, @Nullable String value, int maxLength) {
@@ -314,6 +436,10 @@ public class ShoppingListService {
             throw new IllegalArgumentException(field + " must be at most " + maxLength + " characters");
         }
         return value;
+    }
+
+    private static String lineKey(ShoppingList.ShoppingListItem item) {
+        return lineKey(Aisles.normalizeName(item.name()), item.unit());
     }
 
     private static String lineKey(String normalizedName, @Nullable String unit) {

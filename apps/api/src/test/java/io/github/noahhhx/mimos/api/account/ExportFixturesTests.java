@@ -349,6 +349,35 @@ class ExportFixturesTests extends ApiIntegrationTestSupport {
         assertThat(holiday.get("createdAt").asText()).isEqualTo("2026-09-27T16:45:00Z");
     }
 
+    @Test
+    void version12RestoresItemAdjustments() {
+        RestClient api = api();
+        String token = accessToken(createUser());
+
+        importFixture(api, token, 12);
+
+        // The removed carrots stay off the list; the lentils keep their changed amount.
+        JsonNode items =
+                get(api, token, "/api/v1/plans/2026-09-28/shopping-list").get("items");
+        assertThat(items).hasSize(3);
+        assertThat(items.get(0).get("name").asText()).isEqualTo("red lentils");
+        assertThat(items.get(0).get("quantity").asDouble()).isEqualTo(200);
+        assertThat(items.get(0).get("edited").asBoolean()).isTrue();
+        assertThat(items.get(1).get("edited").asBoolean()).isFalse();
+
+        JsonNode exported = get(api, token, "/api/v1/account/export")
+                .get("shoppingLists")
+                .get(0)
+                .get("items");
+        assertThat(exported).hasSize(4);
+        assertThat(exported.get(0).get("adjusted").asBoolean()).isTrue();
+        assertThat(exported.get(0).get("plannedQuantity").asDouble()).isEqualTo(125);
+        assertThat(exported.get(0).has("removed")).isFalse();
+        assertThat(exported.get(1).get("name").asText()).isEqualTo("carrots");
+        assertThat(exported.get(1).get("removed").asBoolean()).isTrue();
+        assertThat(exported.get(2).has("adjusted")).isFalse();
+    }
+
     private static List<String> texts(JsonNode notes) {
         List<String> texts = new ArrayList<>();
         notes.forEach(note -> texts.add(note.get("text").asText()));

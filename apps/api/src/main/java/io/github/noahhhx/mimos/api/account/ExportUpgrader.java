@@ -31,7 +31,8 @@ public final class ExportUpgrader {
             ExportUpgrader::allowAddedShoppingItems,
             ExportUpgrader::allowRecipeRatings,
             ExportUpgrader::addRecipeCollections,
-            ExportUpgrader::allowPlanNotes);
+            ExportUpgrader::allowPlanNotes,
+            ExportUpgrader::allowItemAdjustments);
 
     /** The version this instance exports. */
     public static final int CURRENT_VERSION = STEPS.size() + 1;
@@ -172,6 +173,16 @@ public final class ExportUpgrader {
      * joined this version before its release; a tab without it shows every tag.
      */
     private static ObjectNode allowPlanNotes(ObjectNode document) {
+        return document;
+    }
+
+    /**
+     * Version 12 (ADR-0042): a generated shopping-list item may be
+     * {@code adjusted} (its amount changed) or {@code removed}. Version 11
+     * had neither, and an item without the flags is as the plan made it, so
+     * its data comes through unchanged.
+     */
+    private static ObjectNode allowItemAdjustments(ObjectNode document) {
         return document;
     }
 

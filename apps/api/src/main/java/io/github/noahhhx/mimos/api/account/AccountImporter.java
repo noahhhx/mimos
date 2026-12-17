@@ -17,6 +17,7 @@ import io.github.noahhhx.mimos.planning.plan.MealPlanService;
 import io.github.noahhhx.mimos.planning.plan.MealType;
 import io.github.noahhhx.mimos.planning.plan.PlanNoteService;
 import io.github.noahhhx.mimos.planning.plan.PlannedItem;
+import io.github.noahhhx.mimos.planning.shopping.ShoppingList;
 import io.github.noahhhx.mimos.planning.shopping.ShoppingListItemDraft;
 import io.github.noahhhx.mimos.planning.shopping.ShoppingListService;
 import io.github.noahhhx.mimos.recipes.collection.RecipeCollection;
@@ -642,7 +643,11 @@ public class AccountImporter {
                 fromBigDecimal(item.getQuantity()),
                 present(item.getCategory(), "category"),
                 present(item.getChecked(), "checked"),
-                Boolean.TRUE.equals(item.getAdded()));
+                Boolean.TRUE.equals(item.getAdded()),
+                Boolean.TRUE.equals(item.getAdjusted()) || Boolean.TRUE.equals(item.getRemoved())
+                        ? new ShoppingList.Adjustment(
+                                fromBigDecimal(item.getPlannedQuantity()), Boolean.TRUE.equals(item.getRemoved()))
+                        : null);
     }
 
     /**

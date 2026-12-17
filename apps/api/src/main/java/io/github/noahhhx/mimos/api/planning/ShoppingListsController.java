@@ -69,20 +69,45 @@ public class ShoppingListsController implements ShoppingListsApi {
     }
 
     @Override
+    public ResponseEntity<ShoppingListItem> editShoppingListItem(
+            LocalDate startDate, UUID itemId, ShoppingListItemInput shoppingListItemInput) {
+        UUID householdId = currentUser.requireProfile().householdId();
+        BigDecimal quantity = shoppingListItemInput.getQuantity();
+        io.github.noahhhx.mimos.planning.shopping.ShoppingList.ShoppingListItem item = shoppingListService.editItem(
+                householdId,
+                startDate,
+                itemId,
+                shoppingListItemInput.getName(),
+                quantity == null ? null : quantity.doubleValue(),
+                shoppingListItemInput.getUnit());
+        return ResponseEntity.ok(toApiItem(item));
+    }
+
+    @Override
     public ResponseEntity<Void> removeShoppingListItem(LocalDate startDate, UUID itemId) {
         UUID householdId = currentUser.requireProfile().householdId();
         shoppingListService.removeItem(householdId, startDate, itemId);
         return ResponseEntity.noContent().build();
     }
 
+    @Override
+    public ResponseEntity<ShoppingListItem> restoreShoppingListItem(LocalDate startDate, UUID itemId) {
+        UUID householdId = currentUser.requireProfile().householdId();
+        return ResponseEntity.ok(toApiItem(shoppingListService.restoreItem(householdId, startDate, itemId)));
+    }
+
     private static org.openapitools.model.ShoppingList toApiList(
             io.github.noahhhx.mimos.planning.shopping.ShoppingList list) {
         List<ShoppingListItem> items =
                 list.items().stream().map(ShoppingListsController::toApiItem).toList();
+        List<ShoppingListItem> removedItems = list.removedItems().stream()
+                .map(ShoppingListsController::toApiItem)
+                .toList();
         return new org.openapitools.model.ShoppingList()
                 .startDate(list.startDate())
                 .generatedAt(list.generatedAt().atOffset(ZoneOffset.UTC))
-                .items(items);
+                .items(items)
+                .removedItems(removedItems);
     }
 
     private static ShoppingListItem toApiItem(
@@ -94,6 +119,7 @@ public class ShoppingListsController implements ShoppingListsApi {
                 .quantity(item.quantity() == null ? null : BigDecimal.valueOf(item.quantity()))
                 .category(item.category())
                 .checked(item.checked())
-                .added(item.added());
+                .added(item.added())
+                .edited(item.adjustment() != null);
     }
 }

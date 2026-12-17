@@ -17,13 +17,15 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class ShoppingListRepository {
 
+    private static final String ITEM_COLUMNS =
+            "i.id, i.name, i.unit, i.quantity, i.category, i.checked, i.added, i.adjusted, i.planned_quantity, i.removed";
+
     private static final String SELECT_ITEMS = """
-            select i.id, i.name, i.unit, i.quantity, i.category, i.checked, i.added
+            select %s
             from shopping_list_item i
             join shopping_list l on l.id = i.shopping_list_id
             where l.household_id = ? and l.start_date = ?
-            order by i.position
-            """;
+            """.formatted(ITEM_COLUMNS);
 
     private final JdbcTemplate jdbc;
 
@@ -79,13 +81,36 @@ public class ShoppingListRepository {
         jdbc.update("delete from shopping_list_item where id = ?", itemId);
     }
 
+    /** Replaces an item's fields, its tick and adjustment included; its id and position stay. */
+    public void updateItem(UUID itemId, ShoppingListItemDraft item) {
+        ShoppingList.Adjustment adjustment = item.adjustment();
+        jdbc.update(
+                """
+                update shopping_list_item
+                set name = ?, unit = ?, quantity = ?, category = ?, checked = ?,
+                    adjusted = ?, planned_quantity = ?, removed = ?
+                where id = ?
+                """,
+                item.name(),
+                item.unit(),
+                item.quantity(),
+                item.category(),
+                item.checked(),
+                adjustment != null,
+                adjustment == null ? null : adjustment.plannedQuantity(),
+                adjustment != null && adjustment.removed(),
+                itemId);
+    }
+
     private UUID insertItem(UUID listId, int position, ShoppingListItemDraft item) {
+        ShoppingList.Adjustment adjustment = item.adjustment();
         return java.util.Objects.requireNonNull(
                 jdbc.queryForObject(
                         """
                         insert into shopping_list_item
-                            (shopping_list_id, position, name, unit, quantity, category, checked, added)
-                        values (?, ?, ?, ?, ?, ?, ?, ?)
+                            (shopping_list_id, position, name, unit, quantity, category, checked, added,
+                             adjusted, planned_quantity, removed)
+                        values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         returning id
                         """,
                         UUID.class,
@@ -96,12 +121,37 @@ public class ShoppingListRepository {
                         item.quantity(),
                         item.category(),
                         item.checked(),
-                        item.added()),
+                        item.added(),
+                        adjustment != null,
+                        adjustment == null ? null : adjustment.plannedQuantity(),
+                        adjustment != null && adjustment.removed()),
                 "insert must return the item id");
     }
 
-    /** The owner's generated list for the week, if any. */
+    /**
+     * The owner's generated list for the week, if any, with the items a
+     * person removed (ADR-0042) apart in {@code removedItems}.
+     */
     public Optional<ShoppingList> findList(UUID ownerId, LocalDate startDate) {
+        return readList(ownerId, startDate, false);
+    }
+
+    /**
+     * Every list the owner has, oldest week first, for the export: each
+     * list's {@code items} holds every row in order, removed ones included.
+     */
+    public List<ShoppingList> findAllLists(UUID ownerId) {
+        return jdbc
+                .query(
+                        "select start_date from shopping_list where household_id = ? order by start_date",
+                        (rs, row) -> rs.getObject(1, LocalDate.class),
+                        ownerId)
+                .stream()
+                .flatMap(startDate -> readList(ownerId, startDate, true).stream())
+                .toList();
+    }
+
+    private Optional<ShoppingList> readList(UUID ownerId, LocalDate startDate, boolean everyRowInItems) {
         List<UUID> ids = jdbc.query(
                 "select id from shopping_list where household_id = ? and start_date = ?",
                 (rs, row) -> rs.getObject(1, UUID.class),
@@ -113,20 +163,17 @@ public class ShoppingListRepository {
         UUID listId = ids.getFirst();
         var generatedAt = requireNonNullTimestamp(
                 jdbc.queryForObject("select generated_at from shopping_list where id = ?", Timestamp.class, listId));
-        List<ShoppingList.ShoppingListItem> items = jdbc.query(SELECT_ITEMS, ITEM_MAPPER, ownerId, startDate);
-        return Optional.of(new ShoppingList(listId, startDate, generatedAt, items));
-    }
-
-    /** Every list the owner has, oldest week first. */
-    public List<ShoppingList> findAllLists(UUID ownerId) {
-        return jdbc
-                .query(
-                        "select start_date from shopping_list where household_id = ? order by start_date",
-                        (rs, row) -> rs.getObject(1, LocalDate.class),
-                        ownerId)
-                .stream()
-                .flatMap(startDate -> findList(ownerId, startDate).stream())
-                .toList();
+        List<ShoppingList.ShoppingListItem> rows =
+                jdbc.query(SELECT_ITEMS + " order by i.position", ITEM_MAPPER, ownerId, startDate);
+        if (everyRowInItems) {
+            return Optional.of(new ShoppingList(listId, startDate, generatedAt, rows, List.of()));
+        }
+        return Optional.of(new ShoppingList(
+                listId,
+                startDate,
+                generatedAt,
+                rows.stream().filter(item -> !item.removed()).toList(),
+                rows.stream().filter(ShoppingList.ShoppingListItem::removed).toList()));
     }
 
     /** Deletes every list the owner has, with their items. */
@@ -144,14 +191,17 @@ public class ShoppingListRepository {
                 """, Boolean.class, ownerId));
     }
 
-    /** The item if it belongs to the owner's list for the week. */
+    /** The item if it belongs to the owner's list for the week and was not removed. */
     public Optional<ShoppingList.ShoppingListItem> findItem(UUID ownerId, LocalDate startDate, UUID itemId) {
-        List<ShoppingList.ShoppingListItem> items = jdbc.query("""
-                select i.id, i.name, i.unit, i.quantity, i.category, i.checked, i.added
-                from shopping_list_item i
-                join shopping_list l on l.id = i.shopping_list_id
-                where l.household_id = ? and l.start_date = ? and i.id = ?
-                """, ITEM_MAPPER, ownerId, startDate, itemId);
+        List<ShoppingList.ShoppingListItem> items =
+                jdbc.query(SELECT_ITEMS + " and i.id = ? and not i.removed", ITEM_MAPPER, ownerId, startDate, itemId);
+        return items.isEmpty() ? Optional.empty() : Optional.of(items.getFirst());
+    }
+
+    /** The item if it belongs to the owner's list for the week and a person removed it. */
+    public Optional<ShoppingList.ShoppingListItem> findRemovedItem(UUID ownerId, LocalDate startDate, UUID itemId) {
+        List<ShoppingList.ShoppingListItem> items =
+                jdbc.query(SELECT_ITEMS + " and i.id = ? and i.removed", ITEM_MAPPER, ownerId, startDate, itemId);
         return items.isEmpty() ? Optional.empty() : Optional.of(items.getFirst());
     }
 
@@ -169,6 +219,11 @@ public class ShoppingListRepository {
         return value == null ? null : value.doubleValue();
     }
 
+    private static @Nullable Double nullableFloat(ResultSet rs, String column) throws SQLException {
+        double value = rs.getDouble(column);
+        return rs.wasNull() ? null : value;
+    }
+
     private static final RowMapper<ShoppingList.ShoppingListItem> ITEM_MAPPER = new ItemMapper();
 
     private static final class ItemMapper implements RowMapper<ShoppingList.ShoppingListItem> {
@@ -182,7 +237,11 @@ public class ShoppingListRepository {
                     nullableDouble(rs, "quantity"),
                     rs.getString("category"),
                     rs.getBoolean("checked"),
-                    rs.getBoolean("added"));
+                    rs.getBoolean("added"),
+                    rs.getBoolean("adjusted")
+                            ? new ShoppingList.Adjustment(
+                                    nullableFloat(rs, "planned_quantity"), rs.getBoolean("removed"))
+                            : null);
         }
     }
 }

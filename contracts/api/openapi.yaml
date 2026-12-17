@@ -1999,14 +1999,45 @@ paths:
     delete:
       tags: [shopping-lists]
       operationId: removeShoppingListItem
-      summary: Remove an item added by hand
+      summary: Remove an item from a week's shopping list
       description: >
-        Removes an item with `added` true. A generated item cannot be
-        removed (400): it would come back when the list is regenerated, so
-        change the plan or check the item off instead.
+        Removes any item, generated or added by hand (ADR-0042). A
+        generated item stays off the list when it is regenerated, until the
+        plan changes that line. An added item is deleted.
       responses:
         '204':
           description: Removed.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    put:
+      tags: [shopping-lists]
+      operationId: editShoppingListItem
+      summary: Change an item on a week's shopping list
+      description: >
+        Takes the same fields as addShoppingListItem and the same limits
+        (ADR-0042). An added item's name, `quantity`, and `unit` are
+        replaced, and its aisle follows the name. A generated item takes
+        only a new `quantity` (omit it for unmeasured): its `name` and
+        `unit` must stay as they are (400). The change holds when the list
+        is regenerated, until the plan changes that line, and shows as
+        `edited`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShoppingListItemInput'
+      responses:
+        '200':
+          description: The changed item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingListItem'
         '400':
           $ref: '#/components/responses/Problem'
         '401':
@@ -2029,6 +2060,32 @@ paths:
       responses:
         '200':
           description: The updated item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingListItem'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+
+  /api/v1/plans/{startDate}/shopping-list/items/{itemId}/restore:
+    parameters:
+      - $ref: '#/components/parameters/PlanWeek'
+      - $ref: '#/components/parameters/ShoppingListItemId'
+    post:
+      tags: [shopping-lists]
+      operationId: restoreShoppingListItem
+      summary: Put a removed item back
+      description: >
+        Puts a removed planned item back with the plan's amount (ADR-0042).
+        Ids of removed items are in the list's `removedItems`. It is a 404 if
+        the item is not a removed item of that week.
+      responses:
+        '200':
+          description: The item, back on the list.
           content:
             application/json:
               schema:
@@ -3591,7 +3648,10 @@ components:
           type: boolean
         added:
           type: boolean
-          description: True when the item was added by hand (ADR-0027); regenerating keeps it, and only these can be removed.
+          description: True when the item was added by hand (ADR-0027); regenerating keeps it as it is.
+        edited:
+          type: boolean
+          description: True when a generated item's amount was changed by hand; regenerating keeps it until the plan changes that line. Older servers leave it out; read its absence as false.
     ShoppingListItemInput:
       type: object
       description: An item to add to a shopping list by hand.
@@ -3621,6 +3681,11 @@ components:
           format: date-time
         items:
           type: array
+          items:
+            $ref: '#/components/schemas/ShoppingListItem'
+        removedItems:
+          type: array
+          description: Planned items a person removed (ADR-0042), which `restoreShoppingListItem` puts back. Older servers leave it out.
           items:
             $ref: '#/components/schemas/ShoppingListItem'
     ShoppingListItemPatch:
@@ -3697,7 +3762,7 @@ components:
     AccountExport:
       type: object
       description: >
-        One person's data, in export format version 11 (ADR-0011, ADR-0019, ADR-0022, ADR-0023, ADR-0026, ADR-0027, ADR-0035, ADR-0036, ADR-0038).
+        One person's data, in export format version 12 (ADR-0011, ADR-0019, ADR-0022, ADR-0023, ADR-0026, ADR-0027, ADR-0035, ADR-0036, ADR-0038, ADR-0042).
         Any change to this schema, or to what a section holds, bumps the
         version and adds an upgrade step from the previous one.
       required: [format, version, exportedAt, ingredients, recipes, mealPlans, shoppingLists, mealLogs, trainingSessions]
@@ -3707,7 +3772,7 @@ components:
           enum: [mimos.export]
         version:
           type: integer
-          description: The format version. This instance exports version 11.
+          description: The format version. This instance exports version 12.
         exportedAt:
           type: string
           format: date-time
@@ -4018,6 +4083,15 @@ components:
         added:
           type: boolean
           description: True for an item added by hand (ADR-0027); absent means generated from the plan.
+        adjusted:
+          type: boolean
+          description: True for a generated item whose amount a person changed, or which a person removed (ADR-0042). Older servers leave it out.
+        plannedQuantity:
+          type: number
+          description: With `adjusted`, the amount the plan gave the line then; omitted when the plan left it unmeasured. Older servers leave it out.
+        removed:
+          type: boolean
+          description: True for a generated item a person removed (ADR-0042); it stays off the list while the plan gives the line the same amount. Older servers leave it out.
     ExportedMealLog:
       type: object
       description: >
