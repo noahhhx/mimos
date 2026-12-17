@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 # Nix dev shell for working on Mimos without installing toolchains on the
-# host. Versions track CI (.github/workflows/): JDK 21, Node 22,
+# host. Versions track CI (.github/workflows/): JDK 25, Node 22,
 # Python 3.13 for MkDocs. Docker itself is NOT provided here — Testcontainers
 # and compose need a host daemon (e.g. `virtualisation.docker.enable = true`
 # on NixOS); only the CLI is on the PATH.
@@ -26,11 +26,11 @@ let
   };
 in
 {
-  # Backend: Java 21 + the checked-in Maven wrapper (./mvnw), which pins and
+  # Backend: Java 25 + the checked-in Maven wrapper (./mvnw), which pins and
   # downloads its own Maven version — no Maven package needed.
   languages.java = {
     enable = true;
-    jdk.package = pkgs.jdk21;
+    jdk.package = pkgs.jdk25;
   };
 
   # Frontend, API client/SDK generation, and plugins (npm workspaces).
@@ -106,7 +106,7 @@ in
   '';
 
   enterTest = ''
-    java -version 2>&1 | grep -q '"21'
+    java -version 2>&1 | grep -q '"25'
     node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>22||(a===22&&b>=18)?0:1)'
     mkdocs --version
     ./mvnw -v

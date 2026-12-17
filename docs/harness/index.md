@@ -72,7 +72,7 @@ of evidence on disk where it can be read, diffed, and attached to a fix.
 ## Architecture
 
 ```
-            devenv shell (nixpkgs: node 22, jdk21/jdb, jq, playwright browsers, playwright-mcp)
+            devenv shell (nixpkgs: node 22, jdk25/jdb, jq, playwright browsers, playwright-mcp)
                                               │
                                      harness <command>
      ┌──────────────┬───────────────┬─────────┴──────┬───────────────┬────────────────┐

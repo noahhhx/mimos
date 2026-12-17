@@ -73,7 +73,7 @@ gitignored).
   `JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005`
   and publishes `127.0.0.1:5005:5005`. No image change: the JVM reads
   `JAVA_TOOL_OPTIONS` on its own.
-- Agents use `jdb` from the JDK devenv already provides (`pkgs.jdk21`) —
+- Agents use `jdb` from the JDK devenv already provides (`pkgs.jdk25`) —
   no new tooling. Classes keep variable debug info: the Maven compiler
   plugin's default is full `-g`, and nothing in the build turns it off
   (`locals` works).

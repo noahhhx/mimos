@@ -2,6 +2,8 @@
 
 - Status: accepted
 - Date: 2026-08-24
+- Superseded in part by: [ADR-0041](adr-0041-java-25.md)
+  (`-XDaddTypeAnnotationsToSymbol=true`)
 
 ## Context
 

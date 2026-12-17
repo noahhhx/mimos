@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
 
       # The Gradle home, keyed on the app's own build files. setup-gradle's basic
       # provider hashes gradle/*.versions.toml at the repository root, so a
