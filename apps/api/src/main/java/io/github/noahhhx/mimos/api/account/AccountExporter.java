@@ -286,7 +286,13 @@ public class AccountExporter {
                                 .quantity(toBigDecimal(item.quantity()))
                                 .category(item.category())
                                 .checked(item.checked())
-                                .added(item.added() ? true : null))
+                                .added(item.added() ? true : null)
+                                .adjusted(item.adjustment() != null ? true : null)
+                                .plannedQuantity(
+                                        item.adjustment() == null
+                                                ? null
+                                                : toBigDecimal(item.adjustment().plannedQuantity()))
+                                .removed(item.removed() ? true : null))
                         .toList());
     }
 
