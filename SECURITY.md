@@ -2,7 +2,7 @@
 
 ## Report a vulnerability
 
-Report it privately: open the repository's **Security** tab, choose **Report a vulnerability**, and describe what you found and how to reproduce it. Do not open a public issue.
+Report it privately through [GitHub's vulnerability form](https://github.com/noahhhx/mimos/security/advisories/new). Describe what you found and how to reproduce it. Do not open a public issue.
 
 ## Supported versions
 
