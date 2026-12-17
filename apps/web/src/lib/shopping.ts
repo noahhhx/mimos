@@ -33,6 +33,21 @@ export function aislesToShop(items: ShoppingListItem[]): Aisle[] {
   return aisles.sort((a, b) => Number(done(a)) - Number(done(b)) || rank(a.category) - rank(b.category));
 }
 
+/**
+ * The list as it shows: aisles hold only what is still to buy, and every
+ * ticked item gathers in one basket at the end, in the order `aislesToShop`
+ * gives them. An aisle with nothing left to buy is left out.
+ */
+export function basketView(items: ShoppingListItem[]): { aisles: Aisle[]; basket: ShoppingListItem[] } {
+  const aisles = aislesToShop(items);
+  return {
+    aisles: aisles
+      .map((aisle) => ({ ...aisle, items: aisle.items.filter((item) => !item.checked) }))
+      .filter((aisle) => aisle.items.length > 0),
+    basket: aisles.flatMap((aisle) => aisle.items.filter((item) => item.checked)),
+  };
+}
+
 /** The units the item forms offer: a recipe's metric units, with "" for pieces. */
 export const ADD_ITEM_UNITS = UNITS;
 

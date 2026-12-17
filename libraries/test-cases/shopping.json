@@ -54,6 +54,44 @@
     },
     { "about": "returns nothing for an empty list", "items": [], "expected": [] }
   ],
+  "basketCases": [
+    {
+      "about": "ticked items leave their aisle for one basket at the end, and an aisle with nothing left goes",
+      "items": [
+        { "name": "milk", "category": "Dairy & Eggs", "checked": true },
+        { "name": "onion", "category": "Produce" },
+        { "name": "garlic", "category": "Produce", "checked": true },
+        { "name": "salt", "category": "Pantry" },
+        { "name": "leeks", "category": "Produce" }
+      ],
+      "aisles": [
+        { "category": "Produce", "names": ["onion", "leeks"] },
+        { "category": "Pantry", "names": ["salt"] }
+      ],
+      "basket": ["garlic", "milk"]
+    },
+    {
+      "about": "with nothing ticked, the basket is empty",
+      "items": [
+        { "name": "milk", "category": "Dairy & Eggs" },
+        { "name": "onion", "category": "Produce" }
+      ],
+      "aisles": [
+        { "category": "Produce", "names": ["onion"] },
+        { "category": "Dairy & Eggs", "names": ["milk"] }
+      ],
+      "basket": []
+    },
+    {
+      "about": "with everything ticked, only the basket is left",
+      "items": [
+        { "name": "onion", "category": "Produce", "checked": true },
+        { "name": "milk", "category": "Dairy & Eggs", "checked": true }
+      ],
+      "aisles": [],
+      "basket": ["onion", "milk"]
+    }
+  ],
   "units": ["", "g", "kg", "ml", "l", "tsp", "tbsp"],
   "addedItemCases": [
     { "fields": { "name": "  bin bags ", "quantity": "", "unit": "" }, "input": { "name": "bin bags" } },

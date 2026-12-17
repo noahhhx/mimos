@@ -25,7 +25,7 @@ import { Tick } from "@/components/tick";
 import { addDays, countedName, dayLabel, mondayOf, whenText } from "@/lib/format";
 import {
   ADD_ITEM_UNITS,
-  aislesToShop,
+  basketView,
   fieldsOf,
   itemInput,
   plannedItemInput,
@@ -225,7 +225,8 @@ export default function ShoppingListPage() {
     );
   };
 
-  const aisles = aislesToShop(list?.items ?? []);
+  const { aisles, basket } = basketView(list?.items ?? []);
+  const sections = basket.length > 0 ? [...aisles, { category: "In the basket", items: basket }] : aisles;
   const removedItems = list?.removedItems ?? [];
 
   return (
@@ -314,7 +315,7 @@ export default function ShoppingListPage() {
         </div>
       )}
 
-      {aisles.map(({ category, items }) => (
+      {sections.map(({ category, items }) => (
         <section key={category} className="aisle">
           <h2>{category}</h2>
           <ul className="shopping-items">

@@ -22,6 +22,14 @@ private class AisleCase(
     val expected: List<ExpectedAisle>,
 )
 
+@Serializable
+private class BasketCase(
+    val about: String,
+    val items: List<SketchedItem>,
+    val aisles: List<ExpectedAisle>,
+    val basket: List<String>,
+)
+
 @Serializable private class Fields(val name: String, val quantity: String, val unit: String)
 
 @Serializable
@@ -36,6 +44,7 @@ private class AddedItemCase(
 @Serializable
 private class ShoppingCases(
     val aisleCases: List<AisleCase>,
+    val basketCases: List<BasketCase>,
     val units: List<String>,
     val addedItemCases: List<AddedItemCase>,
     val longName: LongName,
@@ -61,51 +70,23 @@ class ShoppingRulesTest {
         }
     }
 
-    private fun item(name: String, category: String, checked: Boolean = false) =
-        ShoppingListItem(name, name, category, checked, added = false)
-
-    private fun BasketView.names() =
-        aisles.map { it.category to it.items.map { i -> i.name } } to basket.map { it.name }
-
     @Test
-    fun `ticked items leave their aisle for the basket, and an aisle with nothing left goes`() {
-        val view =
-            basketView(
-                listOf(
-                    item("milk", "Dairy & Eggs", checked = true),
-                    item("onion", "Produce"),
-                    item("garlic", "Produce", checked = true),
-                    item("salt", "Pantry"),
-                    item("leeks", "Produce"),
+    fun `ticked items gather in one basket at the end, as on the web`() {
+        for (case in cases.basketCases) {
+            val view =
+                basketView(
+                    case.items.map {
+                        ShoppingListItem(it.name, it.name, it.category, it.checked, added = false)
+                    }
                 )
+            assertEquals(
+                case.aisles.map { it.category to it.names } to case.basket,
+                view.aisles.map { it.category to it.items.map { i -> i.name } } to
+                    view.basket.map { it.name },
+                case.about,
             )
-        assertEquals(
-            listOf("Produce" to listOf("onion", "leeks"), "Pantry" to listOf("salt")) to
-                listOf("garlic", "milk"),
-            view.names(),
-        )
-        assertEquals(5, view.total)
-    }
-
-    @Test
-    fun `an unticked item goes back to its aisle, and nothing ticked leaves the basket empty`() {
-        val view = basketView(listOf(item("milk", "Dairy & Eggs"), item("onion", "Produce")))
-        assertEquals(
-            listOf("Produce" to listOf("onion"), "Dairy & Eggs" to listOf("milk")) to
-                emptyList<String>(),
-            view.names(),
-        )
-    }
-
-    @Test
-    fun `with everything ticked, only the basket is left`() {
-        val view =
-            basketView(listOf(item("onion", "Produce", true), item("milk", "Dairy & Eggs", true)))
-        assertEquals(
-            emptyList<Pair<String, List<String>>>() to listOf("onion", "milk"),
-            view.names(),
-        )
-        assertEquals(2, view.total)
+            assertEquals(case.items.size, view.total, case.about)
+        }
     }
 
     @Test
