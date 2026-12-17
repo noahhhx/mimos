@@ -2,10 +2,7 @@ import type { FuelSex, IntervalsIcuConnection, IntervalsIcuHints } from "@mimos/
 
 /** Where the Fuel page's intervals.icu section stands; `off` when this instance does not offer it (a 404). */
 export type ConnectionLoad =
-  | { state: "loading" }
-  | { state: "off" }
-  | { state: "error" }
-  | { state: "ok"; data: IntervalsIcuConnection };
+  { state: "loading" } | { state: "off" } | { state: "error" } | { state: "ok"; data: IntervalsIcuConnection };
 
 export const INTERVALS_ICU_FAILURES = {
   load: "Could not load your intervals.icu connection.",

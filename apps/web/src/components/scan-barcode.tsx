@@ -14,9 +14,7 @@ import { lookupFailure, parseBarcode } from "@/lib/barcode";
  * result can be looked up.
  */
 type Camera =
-  | { state: "checking" }
-  | { state: "none" }
-  | { state: "scanning" | "stopped"; detector: FoodBarcodeDetector };
+  { state: "checking" } | { state: "none" } | { state: "scanning" | "stopped"; detector: FoodBarcodeDetector };
 
 type Lookup = { state: "idle" } | { state: "looking" } | { state: "failed"; message: string };
 

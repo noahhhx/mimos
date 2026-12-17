@@ -51,10 +51,7 @@ export async function latestSourceChange(
 }
 
 export type Freshness =
-  | { kind: "no-image" }
-  | { kind: "undated" }
-  | { kind: "fresh" }
-  | { kind: "stale"; change: SourceChange };
+  { kind: "no-image" } | { kind: "undated" } | { kind: "fresh" } | { kind: "stale"; change: SourceChange };
 
 /**
  * Images built with SOURCE_DATE_EPOCH set (a Nix shell exports 1980-01-01)

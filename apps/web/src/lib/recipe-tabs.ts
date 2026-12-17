@@ -3,10 +3,7 @@ import type { RecipeCollection, RecipeCollectionInput } from "@mimos/api-client"
 import type { PictureResult, PreparedPicture } from "./recipe-pictures.ts";
 
 export type RecipeTab =
-  | { kind: "gallery" }
-  | { kind: "mine" }
-  | { kind: "library" }
-  | { kind: "collection"; id: string };
+  { kind: "gallery" } | { kind: "mine" } | { kind: "library" } | { kind: "collection"; id: string };
 
 type Listed = Pick<RecipeCollection, "id" | "isDefault">;
 
@@ -87,9 +84,7 @@ export const MAX_TAGS = 12;
 export const MAX_TAG = 30;
 
 export type CoverDraft =
-  | { kind: "none" }
-  | { kind: "saved"; pictureId: string }
-  | { kind: "new"; prepared: PreparedPicture };
+  { kind: "none" } | { kind: "saved"; pictureId: string } | { kind: "new"; prepared: PreparedPicture };
 
 export type TabDraft = {
   name: string;

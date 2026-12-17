@@ -13,8 +13,7 @@ export const QUALITY_STEPS = [0.85, 0.75, 0.6, 0.45] as const;
 export type PreparedPicture = { blob: Blob };
 
 export type PictureSlot =
-  | { kind: "saved"; picture: RecipePicture }
-  | { kind: "new"; key: string; prepared: PreparedPicture };
+  { kind: "saved"; picture: RecipePicture } | { kind: "new"; key: string; prepared: PreparedPicture };
 
 /**
  * What the recipe form shows (slots, in order) and the saved pictures the
