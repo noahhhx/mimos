@@ -16,6 +16,7 @@ Versions follow [Semantic Versioning](https://semver.org).
   the numbers in the log.
 - Buttons and menus in the web app respond to touch and press, and the browser
   bar matches the theme.
+- Fix: an ingredient's note shows as you wrote it, without an added comma.
 - Fix: the Tonight panel keeps its shape while it loads.
 - Fix: saving a recipe with many ingredients no longer slows down.
 - Security: update `semver` to 7.8.6 (GHSA-rfgr-cjwv-66j6).

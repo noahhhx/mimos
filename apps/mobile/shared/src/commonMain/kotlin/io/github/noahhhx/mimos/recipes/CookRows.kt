@@ -47,7 +47,7 @@ fun IngredientRow(
         )
     val color = if (checked) colors.muted else colors.fg
     val quantity = scaleQuantity(ingredient.quantity, factor)
-    val note = ingredient.note?.takeIf { it.isNotEmpty() }?.let { ", $it" } ?: ""
+    val note = ingredient.note?.takeIf { it.isNotEmpty() }?.let { " $it" } ?: ""
     Row(
         Modifier.fillMaxWidth()
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() })

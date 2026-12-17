@@ -84,6 +84,6 @@ test("calculates a recipe's nutrition from its ingredients", async ({ loggedInPa
     await expect(recipe.getByRole("heading", { name: title, level: 1 })).toBeVisible();
     await expect(recipe.locator(".per-serving")).toContainText("527 kcal");
     await expect(recipe.getByText("Calculated from the ingredients.")).toBeVisible();
-    await expect(recipe).toContainText("garlic cloves, sliced");
+    await expect(recipe).toContainText("garlic cloves sliced");
   });
 });
