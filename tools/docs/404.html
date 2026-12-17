@@ -1,0 +1,34 @@
+<!doctype html>
+<!--
+  The root 404 page of the gh-pages branch, written there by docs.yml next to
+  mike's versions. Links from before the site was versioned, such as
+  /mimos/self-hosting/#why-https in released Android apps, lack a version:
+  send them to the same page of the default version. A path that names a
+  version is a page that does not exist.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Page not found - Mimos</title>
+    <script>
+      (async () => {
+        const base = "/mimos/";
+        const rest = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : "";
+        let names = new Set();
+        let target = "latest";
+        try {
+          const versions = await (await fetch(base + "versions.json")).json();
+          names = new Set(versions.flatMap((v) => [v.version, ...v.aliases]));
+          if (!names.has(target) && versions.length > 0) target = versions[0].version;
+        } catch {}
+        if (names.size > 0 && !names.has(rest.split("/")[0])) {
+          location.replace(base + target + "/" + rest + location.search + location.hash);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <h1>Page not found</h1>
+    <p><a href="/mimos/">Mimos guide</a></p>
+  </body>
+</html>

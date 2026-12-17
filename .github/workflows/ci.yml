@@ -34,9 +34,7 @@ jobs:
     name: Docs
     uses: ./.github/workflows/docs.yml
     permissions:
-      contents: read
-      pages: write
-      id-token: write
+      contents: write
 
   dependency-graph:
     name: Dependency graph
@@ -92,3 +90,14 @@ jobs:
     permissions:
       contents: write
       packages: write
+
+  # A release's guide, once the release is out (docs.yml).
+  docs-release:
+    name: Release docs
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [release]
+    uses: ./.github/workflows/docs.yml
+    with:
+      tag: ${{ github.ref_name }}
+    permissions:
+      contents: write

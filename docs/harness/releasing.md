@@ -104,6 +104,9 @@ A leaked key is the same: rotate it, and tell people to reinstall.
 
 ## Cutting a release
 
+First, in a pull request, rename `## Unreleased` in `CHANGELOG.md` to
+`## [0.1.0] - YYYY-MM-DD`, add its release link at the bottom, and start
+an empty `## Unreleased` above it.
 Tag the commit on main and push the tag: `git tag v0.1.0 && git push
 origin v0.1.0` (or `v0.1.0-rc.1` for a candidate). The tagged commit's
 `pom.xml` may still say `0.1.0-SNAPSHOT`; the tag decides. Then raise
@@ -130,6 +133,18 @@ other jobs pass. Main and the pull requests that touch what the flows run
 still run them. Use it only when the app's code has passed them already (a
 green run on the same tree), and delete the variable afterwards: `gh
 variable delete RELEASE_WITHOUT_ANDROID_FLOWS`.
+
+Once the release is out, `docs-release` publishes the user guide for
+that version. The guide is versioned with mike on the `gh-pages` branch,
+which Pages serves (its `github-pages` environment must allow the
+`gh-pages` branch): a push to main deploys `dev`, and a `v1.2.3` tag
+deploys `1.2.3` with the aliases `1.2` and `latest`, the default, and
+hides the older `1.2.x` from the version menu while keeping their URLs.
+An older tag redeploys without moving an alias. A candidate deploys no
+docs. `tools/docs/404.html` sends a link without a version, such as one
+from before the guide was versioned, to the same page of `latest`. To
+redeploy a release's guide, run `gh workflow run docs.yml -f
+tag=v1.2.3`. Never deploy to `gh-pages` by hand.
 
 Raise `MIN_APP_VERSION` in `PublicInstanceController` only for a change an
 older app cannot survive.
