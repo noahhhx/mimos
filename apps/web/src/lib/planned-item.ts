@@ -103,6 +103,18 @@ export function newFoodEntry(
   return { food: { catalogSlug: food.slug, ...(unit === "" ? {} : { unit }) }, servings };
 }
 
+/** A food planned at a typed amount and unit ("" counts pieces); nothing when the amount is not one the API takes. */
+export function foodAmountEntry(
+  slug: string,
+  text: string,
+  unit: UnitSymbol,
+): Pick<MealPlanEntryInput, "food" | "servings"> | undefined {
+  const servings = parseFoodAmount(text);
+  return servings === undefined
+    ? undefined
+    : { food: { catalogSlug: slug, ...(unit === "" ? {} : { unit }) }, servings };
+}
+
 /**
  * The ingredient a scanned product becomes, when Open Food Facts gave all
  * four values; a product missing one needs the person to fill it in first.

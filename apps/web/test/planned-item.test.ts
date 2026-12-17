@@ -9,6 +9,7 @@ import {
   entryLabel,
   entryName,
   existingIngredient,
+  foodAmountEntry,
   foodLogBody,
   plannedWhat,
   productIngredient,
@@ -109,6 +110,22 @@ describe("user-facing copy", () => {
     ];
     for (const sample of samples) {
       assert.ok(!sample.includes("\u2014"), sample);
+    }
+  });
+});
+
+describe("foodAmountEntry", () => {
+  it("plans a typed amount in the chosen unit", () => {
+    assert.deepEqual(foodAmountEntry("bagel-x", "85", "g"), {
+      food: { catalogSlug: "bagel-x", unit: "g" },
+      servings: 85,
+    });
+    assert.deepEqual(foodAmountEntry("banana", "1.5", ""), { food: { catalogSlug: "banana" }, servings: 1.5 });
+  });
+
+  it("plans nothing for an amount the API refuses", () => {
+    for (const text of ["", "0", "-1", "abc", "10001"]) {
+      assert.equal(foodAmountEntry("banana", text, ""), undefined, text);
     }
   });
 });
