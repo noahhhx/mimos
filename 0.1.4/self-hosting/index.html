@@ -1,0 +1,1813 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The Mimos user guide: a free recipe library, your own recipes, meal planning, shopping lists, and a food log. Use it, or host it yourself.">
+      
+      
+      
+        <link rel="canonical" href="https://noahhhx.github.io/mimos/0.1.4/self-hosting/">
+      
+      
+        <link rel="prev" href="../guide/android-app/">
+      
+      
+        <link rel="next" href="../plugins/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Self-hosting - Mimos</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/mimos.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#self-hosting" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Mimos" class="md-header__button md-logo" aria-label="Mimos" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Mimos
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Self-hosting
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 2a8 8 0 0 1 8 8 8 8 0 0 1-8 8z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 2a8 8 0 0 1 8 8 8 8 0 0 1-8 8z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/noahhhx/mimos" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    noahhhx/mimos
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../guide/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Using Mimos
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Self-hosting
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../plugins/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Writing a plugin
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Mimos" class="md-nav__button md-logo" aria-label="Mimos" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Mimos
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/noahhhx/mimos" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    noahhhx/mimos
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guide/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using Mimos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Using Mimos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/recipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planning a week
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/shopping-list/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shopping list
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/log/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Food log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/fuel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fuel targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/household/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Household
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/your-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/android-app/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android app
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What runs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#set-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Set up
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Set up">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-https" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why HTTPS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reverse-proxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reverse proxy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#first-sign-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First sign-in
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-long-people-stay-signed-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How long people stay signed in
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changing-urls-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changing URLs later
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#upgrades-and-backups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrades and backups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plugins
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Plugins">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adding-a-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a plugin
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#without-plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Without plugins
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#intervalsicu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        intervals.icu
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-food-facts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open Food Facts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ai-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AI agents
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="AI agents">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#add-the-agent-client-to-an-existing-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add the agent client to an existing server
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-android-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Android app
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The Android app">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#add-the-android-app-client-to-an-existing-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add the Android app client to an existing server
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../plugins/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a plugin
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Writing a plugin
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/country-week/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Country of the Week
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What runs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#set-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Set up
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Set up">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-https" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why HTTPS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reverse-proxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reverse proxy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#first-sign-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First sign-in
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-long-people-stay-signed-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How long people stay signed in
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changing-urls-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changing URLs later
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#upgrades-and-backups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrades and backups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plugins
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Plugins">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adding-a-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a plugin
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#without-plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Without plugins
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#intervalsicu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        intervals.icu
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-food-facts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open Food Facts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ai-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AI agents
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="AI agents">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#add-the-agent-client-to-an-existing-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add the agent client to an existing server
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-android-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Android app
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The Android app">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#add-the-android-app-client-to-an-existing-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add the Android app client to an existing server
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/noahhhx/mimos/edit/main/docs/self-hosting.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.06 9 .94.94L5.92 19H5v-.92zm3.6-6c-.25 0-.51.1-.7.29l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.2-.2-.45-.29-.71-.29m-3.6 3.19L3 17.25V21h3.75L17.81 9.94z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="self-hosting">Self-hosting<a class="headerlink" href="#self-hosting" title="Permanent link">&para;</a></h1>
+<p>Run Mimos on your own server from the published images. You need Docker
+with Compose 2.23.1 or later and a reverse proxy that serves HTTPS. No
+build is needed.</p>
+<h2 id="what-runs">What runs<a class="headerlink" href="#what-runs" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Image</th>
+<th>Port (default)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>web</code></td>
+<td><code>ghcr.io/noahhhx/mimos-web</code></td>
+<td><code>127.0.0.1:3000</code></td>
+</tr>
+<tr>
+<td><code>api</code></td>
+<td><code>ghcr.io/noahhhx/mimos-api</code></td>
+<td><code>127.0.0.1:8080</code></td>
+</tr>
+<tr>
+<td><code>keycloak</code></td>
+<td><code>ghcr.io/noahhhx/mimos-keycloak</code></td>
+<td><code>127.0.0.1:8081</code></td>
+</tr>
+<tr>
+<td><code>country-week</code></td>
+<td><code>ghcr.io/noahhhx/mimos-country-week</code></td>
+<td>internal only</td>
+</tr>
+<tr>
+<td><code>postgres</code></td>
+<td><code>postgres:18</code> (databases <code>mimos</code>, <code>keycloak</code>)</td>
+<td>internal only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tags">Tags<a class="headerlink" href="#tags" title="Permanent link">&para;</a></h2>
+<p>Images are published only for releases. A release tag <code>v1.2.3</code> publishes:</p>
+<ul>
+<li><code>latest</code>, the newest release. This is the default.</li>
+<li><code>1.2</code>, the newest release in that minor line.</li>
+<li><code>1.2.3</code>, that exact release.</li>
+</ul>
+<p>Set the tag with <code>MIMOS_VERSION</code> in <code>.env</code>.</p>
+<h2 id="set-up">Set up<a class="headerlink" href="#set-up" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Get <code>deploy/selfhost/compose.yml</code> and <code>deploy/selfhost/.env.example</code>
+   into a directory on the server, and copy <code>.env.example</code> to <code>.env</code>.</li>
+<li>
+<p>Choose three HTTPS URLs and set them in <code>.env</code>. Subdomains are the
+   simplest:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Example</th>
+<th>Proxies to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WEB_ORIGIN</code></td>
+<td><code>https://mimos.example.home</code></td>
+<td><code>WEB_PORT</code></td>
+</tr>
+<tr>
+<td><code>API_PUBLIC_URL</code></td>
+<td><code>https://api.mimos.example.home</code></td>
+<td><code>API_PORT</code></td>
+</tr>
+<tr>
+<td><code>KEYCLOAK_PUBLIC_URL</code></td>
+<td><code>https://auth.mimos.example.home</code></td>
+<td><code>KEYCLOAK_PORT</code></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p>Generate <code>POSTGRES_PASSWORD</code> and <code>KEYCLOAK_ADMIN_PASSWORD</code>, for example
+   with <code>openssl rand -base64 24</code>, and <code>MIMOS_SECRET_KEY</code> with
+   <code>openssl rand -base64 32</code>. <code>MIMOS_SECRET_KEY</code> encrypts intervals.icu
+   API keys. Keep it: if it changes, each person enters their key again.
+   Leave it empty to turn intervals.icu off. A value that isn't 32 bytes
+   in base64 stops the API from starting.</p>
+</li>
+<li>If the packages are private, log in once with a GitHub token that has
+   <code>read:packages</code>: <code>docker login ghcr.io -u &lt;github-user&gt;</code>.</li>
+<li>Start it: <code>docker compose up -d --wait</code>.</li>
+</ol>
+<h3 id="why-https">Why HTTPS<a class="headerlink" href="#why-https" title="Permanent link">&para;</a></h3>
+<p>Sign-in uses PKCE, which needs the Web Crypto API, and browsers offer it
+only on <code>https://</code> pages and <code>http://localhost</code>. A page at
+<code>http://192.168.1.10:3000</code> cannot sign in. A certificate from your
+proxy's internal CA works if your devices trust that CA. The Log page's
+barcode scanner needs <code>https://</code> for the camera too.</p>
+<h3 id="reverse-proxy">Reverse proxy<a class="headerlink" href="#reverse-proxy" title="Permanent link">&para;</a></h3>
+<p>Forward each URL to its port and send <code>X-Forwarded-For</code>,
+<code>X-Forwarded-Proto</code> and <code>X-Forwarded-Host</code>. Keycloak builds its URLs from
+them, and so does the API when it tells AI agents where to sign in. The
+API trusts them only from private-network and loopback addresses. Ports
+bind to <code>127.0.0.1</code>, which suits a proxy on the same host; for a proxy on
+another machine, set <code>BIND_ADDRESS=0.0.0.0</code>. A Caddy example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mimos.example.home {
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    reverse_proxy 127.0.0.1:3000
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>}
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>api.mimos.example.home {
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    reverse_proxy 127.0.0.1:8080
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>}
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>auth.mimos.example.home {
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    reverse_proxy 127.0.0.1:8081
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>}
+</span></code></pre></div>
+<h2 id="first-sign-in">First sign-in<a class="headerlink" href="#first-sign-in" title="Permanent link">&para;</a></h2>
+<p>The realm ships with no users. Self-registration is on, so the first
+person can choose <strong>Create account</strong> on the home page. Or create users in
+the Keycloak admin console at <code>KEYCLOAK_PUBLIC_URL/admin</code> as <code>admin</code> with
+<code>KEYCLOAK_ADMIN_PASSWORD</code>. That admin is a temporary bootstrap account:
+create a permanent one in the <code>master</code> realm and delete it.</p>
+<p>To close sign-up, do both of these:</p>
+<ol>
+<li>Turn off <strong>User registration</strong> in the <code>mimos</code> realm's <strong>Realm settings →
+   Login</strong>. This is what stops new accounts.</li>
+<li>Set <code>SIGNUP=closed</code> in <code>.env</code> and run <code>docker compose up -d</code>. This hides
+   <strong>Create account</strong>, which would otherwise lead to Keycloak's
+   "Registration not allowed" page.</li>
+</ol>
+<h2 id="how-long-people-stay-signed-in">How long people stay signed in<a class="headerlink" href="#how-long-people-stay-signed-in" title="Permanent link">&para;</a></h2>
+<p>A session lasts 30 days without use and a year at most, so people sign in
+once per device. To change that, set <strong>SSO Session Idle</strong> and <strong>SSO
+Session Max</strong> in the <code>mimos</code> realm's <strong>Realm settings → Sessions</strong>.</p>
+<p>Keycloak imports the realm only on the first start. A server set up
+before these values existed keeps Keycloak's defaults of 30 minutes and 10
+hours, so people sign in on almost every visit. Set them by hand: 30 days
+and 365 days match a new server. Everyone then signs in once more and
+stays signed in.</p>
+<h2 id="changing-urls-later">Changing URLs later<a class="headerlink" href="#changing-urls-later" title="Permanent link">&para;</a></h2>
+<p>The web app and API read their URLs at start, so edit <code>.env</code> and run
+<code>docker compose up -d</code>. Keycloak imports the realm only on the first
+start, so also update the <code>mimos-web</code> client's <strong>Valid redirect URIs</strong> and
+<strong>Web origins</strong> in the admin console, and the link in the <code>mimos</code> realm's
+<strong>HTML Display name</strong> (<strong>Realm settings → General</strong>).</p>
+<p>The display name is the Mimos brand above the sign-in and register forms,
+linked to the web app's home page. A server set up before the link existed
+shows plain text. To add it, set <strong>HTML Display name</strong> to
+<code>&lt;a href="WEB_ORIGIN/"&gt;Mimos&lt;/a&gt;</code>, with your own <code>WEB_ORIGIN</code>.</p>
+<h2 id="upgrades-and-backups">Upgrades and backups<a class="headerlink" href="#upgrades-and-backups" title="Permanent link">&para;</a></h2>
+<p><code>docker compose pull &amp;&amp; docker compose up -d --wait</code> upgrades. Migrations
+run on start and only go forward.</p>
+<p>Everything is in the <code>postgres-data</code> volume, in two databases. Recipe
+pictures are in the <code>mimos</code> database, so it and its dumps grow with them:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>postgres<span class="w"> </span>pg_dump<span class="w"> </span>-U<span class="w"> </span>mimos<span class="w"> </span>mimos<span class="w"> </span>&gt;<span class="w"> </span>mimos.sql
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>postgres<span class="w"> </span>pg_dump<span class="w"> </span>-U<span class="w"> </span>mimos<span class="w"> </span>keycloak<span class="w"> </span>&gt;<span class="w"> </span>keycloak.sql
+</span></code></pre></div>
+<p>Country of the Week keeps each household's wheel in an SQLite file on the
+<code>country-week-data</code> volume. Copy it out while the plugin runs:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>cp<span class="w"> </span>country-week:/data/country-week.db<span class="w"> </span>country-week.db
+</span></code></pre></div>
+<p>Each user can also export their own data (see
+<a href="../guide/your-data/">Your data</a>).</p>
+<h2 id="plugins">Plugins<a class="headerlink" href="#plugins" title="Permanent link">&para;</a></h2>
+<p>The stack registers the reference plugin, Country of the Week. A
+registered plugin is only <em>available</em>: a household turns it on in the
+Plugins page before it sees their week or suggests anything (see
+<a href="../guide/plugins/">Plugins</a>).</p>
+<h3 id="adding-a-plugin">Adding a plugin<a class="headerlink" href="#adding-a-plugin" title="Permanent link">&para;</a></h3>
+<p>Run the plugin as another service in <code>compose.yml</code>, then register it on
+the <code>api</code> service with the next free index:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="w">      </span><span class="nt">MIMOS_PLUGINS_1_ID</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-plugin</span><span class="w">              </span><span class="c1"># optional; must match its manifest</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">      </span><span class="nt">MIMOS_PLUGINS_1_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://my-plugin:8080</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">      </span><span class="nt">MIMOS_PLUGINS_1_TIMEOUT</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2s</span><span class="w">                </span><span class="c1"># optional, default 2s</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">      </span><span class="nt">MIMOS_PLUGINS_1_SHAREDSECRET</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span><span class="w">          </span><span class="c1"># optional, for plugins off this host</span>
+</span></code></pre></div>
+<p>Registrations take effect on <code>docker compose up -d</code>. A misconfigured
+registration, such as two plugins with the same id, stops the API from
+starting. A plugin that is down or slow never does: it logs a warning and
+contributes nothing until it's back.</p>
+<h3 id="without-plugins">Without plugins<a class="headerlink" href="#without-plugins" title="Permanent link">&para;</a></h3>
+<p>Delete the <code>country-week</code> service, its <code>country-week-data</code> volume, and
+the two <code>MIMOS_PLUGINS_0_*</code> lines from <code>compose.yml</code>.</p>
+<h2 id="intervalsicu">intervals.icu<a class="headerlink" href="#intervalsicu" title="Permanent link">&para;</a></h2>
+<p>People can connect their own intervals.icu account on the Fuel page, so
+their workouts and activities feed their fuel targets (see
+<a href="../guide/fuel/#bring-in-training-from-intervalsicu">Bring in training from intervals.icu</a>).
+Each person uses a personal API key, so there is no app to register. The
+server needs outbound HTTPS to <code>https://intervals.icu</code>.</p>
+<ul>
+<li><strong>Turning it on.</strong> It is on whenever <code>MIMOS_SECRET_KEY</code> is set. Leave
+  the key empty, or add <code>MIMOS_INTERVALSICU_ENABLED: "false"</code> to the <code>api</code>
+  service, and the Fuel page offers hand-entered training only.</li>
+<li><strong>The key.</strong> <code>MIMOS_SECRET_KEY</code> encrypts each API key (AES-256-GCM).
+  Generate it once with <code>openssl rand -base64 32</code> and back it up with your
+  <code>.env</code>. If it changes, no stored key opens: each person re-enters theirs
+  on the Fuel page. Training already synced stays until then.</li>
+<li><strong>How often it syncs.</strong> Every 30 minutes, each connected person in
+  turn; <strong>Refresh</strong> syncs at once. Set <code>MIMOS_INTERVALSICU_SYNCINTERVAL</code> on
+  the <code>api</code> service (such as <code>15m</code>, at least <code>1m</code>) to change it. A sync
+  makes four requests, well inside the 5,000 a day intervals.icu allows
+  each key. When intervals.icu asks Mimos to slow down, Mimos waits as long
+  as it says.</li>
+</ul>
+<h2 id="open-food-facts">Open Food Facts<a class="headerlink" href="#open-food-facts" title="Permanent link">&para;</a></h2>
+<p>Mimos looks packaged food up by barcode in
+<a href="https://world.openfoodfacts.org">Open Food Facts</a>, the open product
+database. It needs no key or account. The API makes the request, not the
+browser, and sends the barcode and nothing else: not who asked, not their
+address. Nothing it answers is stored. The server needs outbound HTTPS to
+<code>world.openfoodfacts.org</code>.</p>
+<ul>
+<li><strong>Turning it off.</strong> It is on by default. Set
+  <code>MIMOS_OPENFOODFACTS_ENABLED=false</code> in <code>.env</code> and every lookup answers
+  "not found" without leaving your server.</li>
+<li><strong>Limits.</strong> Open Food Facts allows 100 lookups a minute from one
+  address. Past that, or while it is down, a lookup fails and can be
+  retried.</li>
+<li><strong>Scanning.</strong> Browsers without a barcode reader (Safari, Firefox) use
+  one the web image serves itself, so scanning calls no outside service.
+  Only the lookup leaves your server.</li>
+</ul>
+<h2 id="ai-agents">AI agents<a class="headerlink" href="#ai-agents" title="Permanent link">&para;</a></h2>
+<p>Users can connect AI agents such as Claude Code over MCP, at your API URL
+plus <code>/mcp</code> (see <a href="../guide/agents/">Use Mimos from an AI agent</a>). Agents
+sign in through Keycloak as the <code>mimos-agent</code> client, which the realm
+includes. Claude on claude.ai connects from Anthropic's servers, so it
+needs the API and Keycloak on public HTTPS URLs; Claude Code does not.</p>
+<h3 id="add-the-agent-client-to-an-existing-server">Add the agent client to an existing server<a class="headerlink" href="#add-the-agent-client-to-an-existing-server" title="Permanent link">&para;</a></h3>
+<p>Keycloak imports the realm only on the first start, so a server set up
+before agent support has no <code>mimos-agent</code> client. Add it in the admin
+console:</p>
+<ol>
+<li>Open <code>KEYCLOAK_PUBLIC_URL/admin</code>, sign in as an admin, and switch to the
+   <code>mimos</code> realm.</li>
+<li>Go to <strong>Clients</strong> and choose <strong>Create client</strong>.</li>
+<li>Set <strong>Client ID</strong> to <code>mimos-agent</code> and choose <strong>Next</strong>.</li>
+<li>Leave <strong>Client authentication</strong> off. Under <strong>Authentication flow</strong>,
+   tick only <strong>Standard flow</strong>, then choose <strong>Next</strong>.</li>
+<li>Add these four <strong>Valid redirect URIs</strong>, then choose <strong>Save</strong>:<ul>
+<li><code>http://localhost/callback</code></li>
+<li><code>http://127.0.0.1/callback</code></li>
+<li><code>http://[::1]/callback</code></li>
+<li><code>https://claude.ai/api/mcp/auth_callback</code></li>
+</ul>
+</li>
+<li>Open the client's <strong>Advanced</strong> tab. Under <strong>Advanced settings</strong>, set
+   <strong>Proof Key for Code Exchange Code Challenge Method</strong> to <code>S256</code> and
+   choose <strong>Save</strong>.</li>
+</ol>
+<p>The loopback redirect URIs have no port on purpose: Keycloak then accepts
+any port, and agents pick one at random.</p>
+<h2 id="the-android-app">The Android app<a class="headerlink" href="#the-android-app" title="Permanent link">&para;</a></h2>
+<p>People type your web address, the one they use in a browser, and sign in
+through Keycloak in their phone's browser as the <code>mimos-mobile</code> client,
+which the realm includes. The app needs your web, API, and Keycloak on
+HTTPS URLs (see <a href="#why-https">Why HTTPS</a>).</p>
+<p>The app reads <code>/runtime-config.json</code> at your web address, which names
+<code>MIMOS_API_URL</code> and <code>MIMOS_OIDC_AUTHORITY</code>. Both must be addresses the
+phone can reach, the same ones a browser uses, never an internal host name
+such as <code>api</code>. A phone on mobile data reaches only public addresses.</p>
+<h3 id="add-the-android-app-client-to-an-existing-server">Add the Android app client to an existing server<a class="headerlink" href="#add-the-android-app-client-to-an-existing-server" title="Permanent link">&para;</a></h3>
+<p>Keycloak imports the realm only on the first start, so a server set up
+before the app has no <code>mimos-mobile</code> client. Add it in the admin console:</p>
+<ol>
+<li>Open <code>KEYCLOAK_PUBLIC_URL/admin</code>, sign in as an admin, and switch to the
+   <code>mimos</code> realm.</li>
+<li>Go to <strong>Clients</strong> and choose <strong>Create client</strong>.</li>
+<li>Set <strong>Client ID</strong> to <code>mimos-mobile</code> and choose <strong>Next</strong>.</li>
+<li>Leave <strong>Client authentication</strong> off. Under <strong>Authentication flow</strong>,
+   tick only <strong>Standard flow</strong>, then choose <strong>Next</strong>.</li>
+<li>Set <strong>Valid redirect URIs</strong> to
+   <code>io.github.noahhhx.mimos.oauth:/oauth2redirect</code>, then choose <strong>Save</strong>.
+   Open the client's <strong>Settings</strong> tab again and, under <strong>Logout
+   settings</strong>, set <strong>Valid post logout redirect URIs</strong> to the same value
+   and choose <strong>Save</strong>.</li>
+<li>Open the client's <strong>Advanced</strong> tab. Under <strong>Advanced settings</strong>, set
+   <strong>Proof Key for Code Exchange Code Challenge Method</strong> to <code>S256</code> and
+   choose <strong>Save</strong>.</li>
+</ol>
+<p>The redirect URI is the app's own, not a web address: Android hands it to
+the app. Leave <strong>Web origins</strong> empty.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../guide/android-app/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Android app">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Android app
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../plugins/" class="md-footer__link md-footer__link--next" aria-label="Next: Writing a Mimos plugin">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Writing a Mimos plugin
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Mimos is free software under the GNU GPL v3.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.footer", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
