@@ -15,9 +15,7 @@ import { appBaseUrl } from "@/lib/config";
 import { appJoinLink, householdName, listNames } from "@/lib/household";
 
 type Preview =
-  | { state: "loading" }
-  | { state: "invalid"; message: string }
-  | { state: "ok"; data: HouseholdInvitePreview };
+  { state: "loading" } | { state: "invalid"; message: string } | { state: "ok"; data: HouseholdInvitePreview };
 
 const INVALID = "Invalid invite link. Ask for a new one.";
 
