@@ -10,6 +10,8 @@ Versions follow [Semantic Versioning](https://semver.org).
 - The web app asks for an amount when you plan a single food.
 - Quantities show as fractions where a cook would write them, such as 1/2 cup.
 - Android: show and edit plan notes.
+- The web app's back link on a recipe returns to the recipe list with your
+  tab, tags, and search, and shows the trail of recipes you followed.
 - The web app groups thousands in calorie and macro figures and right-aligns
   the numbers in the log.
 - Buttons and menus in the web app respond to touch and press, and the browser
