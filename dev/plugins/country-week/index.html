@@ -1,0 +1,1819 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The Mimos user guide: a free recipe library, your own recipes, meal planning, shopping lists, and a food log. Use it, or host it yourself.">
+      
+      
+      
+        <link rel="canonical" href="https://noahhhx.github.io/mimos/dev/plugins/country-week/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../../changelog/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Country of the Week - Mimos</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/mimos.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#country-of-the-week" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Mimos" class="md-header__button md-logo" aria-label="Mimos" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Mimos
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Country of the Week
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 2a8 8 0 0 1 8 8 8 8 0 0 1-8 8z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 2a8 8 0 0 1 8 8 8 8 0 0 1-8 8z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/noahhhx/mimos" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    noahhhx/mimos
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guide/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Using Mimos
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../self-hosting/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Self-hosting
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Writing a plugin
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../changelog/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Mimos" class="md-nav__button md-logo" aria-label="Mimos" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Mimos
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/noahhhx/mimos" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    noahhhx/mimos
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using Mimos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Using Mimos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/recipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planning a week
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/shopping-list/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shopping list
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/log/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Food log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/fuel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fuel targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/household/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Household
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/your-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/android-app/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android app
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a plugin
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Writing a plugin
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Country of the Week
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Country of the Week
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-code-is-laid-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the code is laid out
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The manifest
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#remembering-each-household" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Remembering each household
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-wheel-as-a-state-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The wheel as a state machine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#which-countries-a-spin-can-land-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which countries a spin can land on
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#randomness-comes-from-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Randomness comes from the server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-panel-for-each-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The panel for each state
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#suggestions-follow-the-chosen-country" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suggestions follow the chosen country
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rejecting-bad-input" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rejecting bad input
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-and-testing-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running and testing it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-container-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The container image
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#starting-your-own-plugin-from-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Starting your own plugin from it
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-code-is-laid-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the code is laid out
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The manifest
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#remembering-each-household" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Remembering each household
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-wheel-as-a-state-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The wheel as a state machine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#which-countries-a-spin-can-land-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which countries a spin can land on
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#randomness-comes-from-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Randomness comes from the server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-panel-for-each-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The panel for each state
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#suggestions-follow-the-chosen-country" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suggestions follow the chosen country
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rejecting-bad-input" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rejecting bad input
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-and-testing-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running and testing it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-container-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The container image
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#starting-your-own-plugin-from-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Starting your own plugin from it
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/noahhhx/mimos/edit/main/docs/plugins/country-week.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.06 9 .94.94L5.92 19H5v-.92zm3.6-6c-.25 0-.51.1-.7.29l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.2-.2-.45-.29-.71-.29m-3.6 3.19L3 17.25V21h3.75L17.81 9.94z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="country-of-the-week">Country of the Week<a class="headerlink" href="#country-of-the-week" title="Permanent link">&para;</a></h1>
+<p>Country of the Week is the reference plugin. It ships with Mimos, and the
+Docker stacks register it. It uses both capabilities and keeps its own
+data about each household, so it shows every part of the contract. Its
+source is in
+<a href="https://github.com/noahhhx/mimos/tree/main/plugins/country-week"><code>plugins/country-week</code></a>.</p>
+<p>This page walks through how it works. For the rules every plugin
+follows, see <a href="../">Writing a plugin</a>. The design behind week panels
+and the <code>subject</code> pseudonym is
+<a href="https://github.com/noahhhx/mimos/blob/main/docs/decisions/adr-0017-plugin-week-panels.md">ADR-0017</a>.</p>
+<h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
+<p>Each week on the plan page gets a Country of the Week panel. The user
+spins a wheel of countries, and it stops on one. The user can:</p>
+<ul>
+<li><strong>choose</strong> it, which locks it to the week and shows its flag,</li>
+<li><strong>skip</strong> it, which spins again and keeps the country for later weeks, or</li>
+<li><strong>remove</strong> it from the wheel for good, which spins again.</li>
+</ul>
+<p>The wheel holds 197 countries: the 193 UN members plus Vatican City,
+Palestine, Taiwan, and Kosovo. A country chosen for a week never comes up
+again. A spin never lands on the continent of the last country chosen.</p>
+<p>Choosing adds no meals. Once a week has a country, the Suggestions panel
+offers library dinners from its cuisine, and the user decides whether to
+add them.</p>
+<h2 id="how-the-code-is-laid-out">How the code is laid out<a class="headerlink" href="#how-the-code-is-laid-out" title="Permanent link">&para;</a></h2>
+<p>The plugin is plain TypeScript on <code>node:http</code> and <code>node:sqlite</code>, with no
+runtime dependencies. Node 22.18 or later runs the source directly, so
+there is no build step.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/server.ts</code></td>
+<td>The HTTP server: the manifest, routing, input checks, and the random source.</td>
+</tr>
+<tr>
+<td><code>src/wheel.ts</code></td>
+<td>The wheel, as pure functions of one household's saved choices.</td>
+</tr>
+<tr>
+<td><code>src/store.ts</code></td>
+<td>The SQLite store that keeps each household's choices and removals.</td>
+</tr>
+<tr>
+<td><code>src/country-week.ts</code></td>
+<td>The suggestion card for a week's chosen country.</td>
+</tr>
+<tr>
+<td><code>src/countries.ts</code></td>
+<td>The 197 countries, their continents, and the tags that match them.</td>
+</tr>
+<tr>
+<td><code>src/*.test.ts</code></td>
+<td>Tests for each file above.</td>
+</tr>
+<tr>
+<td><code>Dockerfile</code></td>
+<td>The container image.</td>
+</tr>
+</tbody>
+</table>
+<p>The types come from
+<a href="https://github.com/noahhhx/mimos/tree/main/libraries/plugin-sdk"><code>@mimos/plugin-sdk</code></a>,
+generated from the plugin contract. The plugin needs it only to
+type-check.</p>
+<p>Only <code>server.ts</code> and <code>store.ts</code> touch the outside world. The wheel and
+the card are pure functions, so their tests need no server or database.</p>
+<h2 id="the-manifest">The manifest<a class="headerlink" href="#the-manifest" title="Permanent link">&para;</a></h2>
+<p><code>GET /manifest</code> returns a fixed object. Mimos reads it when the API
+starts:</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"schema"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mimos.plugin.manifest/v1"</span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"country-week"</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Country of the Week"</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0.2.0"</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">"apiVersions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"1"</span><span class="p">],</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">"capabilities"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"plan-suggestions"</span><span class="p">,</span><span class="w"> </span><span class="s2">"week-panel"</span><span class="p">],</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nt">"homepageUrl"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://github.com/noahhhx/mimos"</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">}</span>
+</span></code></pre></div>
+<p><code>week-panel</code> gives the plugin a panel for each week. <code>plan-suggestions</code>
+lets it offer recipe cards. Users see the <code>name</code> on the Plugins page, the
+panel, and every card. The <code>homepageUrl</code> becomes the <strong>About</strong> link.</p>
+<h2 id="remembering-each-household">Remembering each household<a class="headerlink" href="#remembering-each-household" title="Permanent link">&para;</a></h2>
+<p>The wheel must know which countries a household has chosen and removed.
+Mimos never says who anyone is. It sends a <code>subject</code> instead: a random
+UUID for this household and this plugin. A household shares one wheel. The
+<code>subject</code> differs per plugin and survives turning the plugin off and on.
+See <a href="../">Writing a plugin</a> for what it is and is not.</p>
+<p>Country of the Week keys all its data on the <code>subject</code>. <code>store.ts</code> keeps
+two tables in SQLite:</p>
+<ul>
+<li><code>choices</code> holds one row for each week a household locked to a country.
+  A week has one country, and a country one week. Rows keep their order,
+  because the continent rule needs the latest choice.</li>
+<li><code>removed</code> holds the countries a household took off the wheel.</li>
+</ul>
+<p><code>ledger(subject)</code> reads one household's choices and removals.
+<code>apply(subject, week, effect)</code> makes one write. Every write uses <code>ON
+CONFLICT DO NOTHING</code> or a <code>DELETE</code>, so a repeat changes nothing. A country
+code the plugin no longer knows is skipped on read.</p>
+<p><code>node:sqlite</code> is built into Node, so the plugin has no npm dependencies
+and the image needs no native build. Its calls are synchronous, so one
+request's read and write never interleave with another's. Node 22 marks
+it experimental, so the scripts and image run Node with
+<code>--disable-warning=ExperimentalWarning</code>.</p>
+<p><code>COUNTRY_WEEK_DB</code> names the database file. The image sets it to
+<code>/data/country-week.db</code>, and both compose stacks mount the
+<code>country-week-data</code> volume at <code>/data</code>. Without it, the plugin keeps data
+in memory and logs that choices last until it stops.</p>
+<p>The data belongs to the plugin. Mimos neither exports nor deletes it.
+Losing the volume forgets every user's wheel, and nothing else.</p>
+<h2 id="the-wheel-as-a-state-machine">The wheel as a state machine<a class="headerlink" href="#the-wheel-as-a-state-machine" title="Permanent link">&para;</a></h2>
+<p><code>wheel.ts</code> models one week as one of four states:</p>
+<div class="language-ts highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">export</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="nx">WeekState</span><span class="w"> </span><span class="o">=</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">kind</span><span class="o">:</span><span class="w"> </span><span class="s2">"ready"</span><span class="p">;</span><span class="w"> </span><span class="nx">pool</span><span class="o">:</span><span class="w"> </span><span class="kt">Pool</span><span class="p">;</span><span class="w"> </span><span class="nx">segments</span><span class="o">:</span><span class="w"> </span><span class="kt">readonly</span><span class="w"> </span><span class="nx">Country</span><span class="p">[]</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">kind</span><span class="o">:</span><span class="w"> </span><span class="s2">"landed"</span><span class="p">;</span><span class="w"> </span><span class="nx">spin</span><span class="o">:</span><span class="w"> </span><span class="kt">Spin</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">kind</span><span class="o">:</span><span class="w"> </span><span class="s2">"locked"</span><span class="p">;</span><span class="w"> </span><span class="nx">country</span><span class="o">:</span><span class="w"> </span><span class="kt">Country</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">kind</span><span class="o">:</span><span class="w"> </span><span class="s2">"exhausted"</span><span class="p">;</span><span class="w"> </span><span class="nx">removed</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="w"> </span><span class="p">};</span>
+</span></code></pre></div>
+<ul>
+<li><strong>ready</strong>: the week has no country, and there is something to spin.</li>
+<li><strong>landed</strong>: the wheel just stopped on a country. Nothing is saved yet.</li>
+<li><strong>locked</strong>: the user chose a country for this week.</li>
+<li><strong>exhausted</strong>: no country is left to spin.</li>
+</ul>
+<p><code>step(ledger, week, action, rng)</code> takes the household's saved data and
+the button pressed, and returns the next state and at most one <code>Effect</code>,
+the write the action implies. <code>step</code> writes nothing itself. The server
+reads the ledger, calls <code>step</code>, and hands the effect to the store:</p>
+<div class="language-ts highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kd">function</span><span class="w"> </span><span class="nx">weekPanel</span><span class="p">(</span><span class="nx">store</span><span class="o">:</span><span class="w"> </span><span class="kt">Store</span><span class="p">,</span><span class="w"> </span><span class="nx">rng</span><span class="o">:</span><span class="w"> </span><span class="kt">Rng</span><span class="p">,</span><span class="w"> </span><span class="nx">request</span><span class="o">:</span><span class="w"> </span><span class="kt">WeekPanelRequest</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">WeekPanel</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">effect</span><span class="p">,</span><span class="w"> </span><span class="nx">state</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">step</span><span class="p">(</span><span class="nx">store</span><span class="p">.</span><span class="nx">ledger</span><span class="p">(</span><span class="nx">request</span><span class="p">.</span><span class="nx">subject</span><span class="p">),</span><span class="w"> </span><span class="nx">request</span><span class="p">.</span><span class="nx">weekStartDate</span><span class="p">,</span><span class="w"> </span><span class="nx">request</span><span class="p">.</span><span class="nx">action</span><span class="p">,</span><span class="w"> </span><span class="nx">rng</span><span class="p">);</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">effect</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nx">store</span><span class="p">.</span><span class="nx">apply</span><span class="p">(</span><span class="nx">request</span><span class="p">.</span><span class="nx">subject</span><span class="p">,</span><span class="w"> </span><span class="nx">request</span><span class="p">.</span><span class="nx">weekStartDate</span><span class="p">,</span><span class="w"> </span><span class="nx">effect</span><span class="p">);</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">panel</span><span class="p">(</span><span class="nx">state</span><span class="p">);</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>Each action maps to one effect:</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>When it applies</th>
+<th>Effect</th>
+<th>Next state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>none</td>
+<td>Always</td>
+<td>None</td>
+<td>The week as it stands</td>
+</tr>
+<tr>
+<td><code>spin</code></td>
+<td>The week has no country</td>
+<td>None</td>
+<td><code>landed</code></td>
+</tr>
+<tr>
+<td><code>skip</code></td>
+<td>The week has no country</td>
+<td>None</td>
+<td><code>landed</code>, on another country</td>
+</tr>
+<tr>
+<td><code>choose</code></td>
+<td>The week has no country, and the country can come up</td>
+<td><code>choose</code></td>
+<td><code>locked</code></td>
+</tr>
+<tr>
+<td><code>remove</code></td>
+<td>The week has no country, and the country is still on the wheel</td>
+<td><code>remove</code></td>
+<td><code>landed</code></td>
+</tr>
+<tr>
+<td><code>change</code></td>
+<td>The week is locked</td>
+<td><code>unchoose</code></td>
+<td><code>ready</code></td>
+</tr>
+<tr>
+<td><code>restore</code></td>
+<td>The user removed countries</td>
+<td><code>restore</code></td>
+<td>The week as it stands</td>
+</tr>
+</tbody>
+</table>
+<p>A request without an action renders the week and writes nothing. Mimos
+sends one each time the plan page loads, so a reload never changes a
+wheel.</p>
+<p>Action ids and values pass through the user's browser, so they are
+untrusted. An action that doesn't fit the ledger writes nothing and
+renders the week again, such as a <code>choose</code> for a country that can't come
+up, a <code>change</code> on a week with no country, or an unknown id. The tests
+check each.</p>
+<p>A spin is not saved. Only <code>choose</code>, <code>remove</code>, <code>change</code>, and <code>restore</code>
+write, so a reload after a spin returns the week to <code>ready</code>.</p>
+<h2 id="which-countries-a-spin-can-land-on">Which countries a spin can land on<a class="headerlink" href="#which-countries-a-spin-can-land-on" title="Permanent link">&para;</a></h2>
+<p><code>poolOf(ledger)</code> decides which countries a spin can land on:</p>
+<ol>
+<li>A country chosen for any week is out.</li>
+<li>A removed country is out.</li>
+<li>The continent of the most recent choice sits out. "Most recent" means
+   the last choice made, not the latest week.</li>
+<li>If every remaining country is on that continent, it stays in.</li>
+</ol>
+<p>When nothing is left, the week is <code>exhausted</code>.</p>
+<p>A <code>skip</code> spins again without the skipped country, unless it is the only
+one left.</p>
+<p>A wheel shows at most 24 segments. <code>sample</code> draws them at random from the
+countries that can come up, and <code>spin</code> lands on one at random. Every such
+country is equally likely, including those not drawn into the 24.</p>
+<h2 id="randomness-comes-from-the-server">Randomness comes from the server<a class="headerlink" href="#randomness-comes-from-the-server" title="Permanent link">&para;</a></h2>
+<p>Functions in <code>wheel.ts</code> that need randomness take an <code>rng</code> argument, a
+function returning a number in <code>[0, 1)</code>. The server passes <code>Math.random</code>.
+Tests pass a seeded generator, so every spin repeats:</p>
+<div class="language-ts highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nx">createPluginServer</span><span class="p">(</span><span class="nx">openStore</span><span class="p">(</span><span class="nx">path</span><span class="p">),</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">random</span><span class="p">)</span>
+</span></code></pre></div>
+<p>The plugin decides where the wheel stops. The web app only animates to
+the <code>landing</code> index.</p>
+<h2 id="the-panel-for-each-state">The panel for each state<a class="headerlink" href="#the-panel-for-each-state" title="Permanent link">&para;</a></h2>
+<p><code>panel(state)</code> turns a state into a declarative panel. The blocks and
+their limits are in <a href="../#week-panels">Week panels</a>.</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Blocks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ready</code></td>
+<td><code>text</code> with the count of countries left and the continent rule, a still <code>wheel</code>, and a <strong>Spin</strong> button.</td>
+</tr>
+<tr>
+<td><code>landed</code></td>
+<td>A <code>wheel</code> with <code>landing</code>, a <code>highlight</code> with the country, and <strong>Choose</strong>, <strong>Skip</strong>, and <strong>Remove from wheel</strong> buttons.</td>
+</tr>
+<tr>
+<td><code>locked</code></td>
+<td>A <code>summary</code> with the flag, a <code>highlight</code> with the country, <code>text</code> that points to Suggestions, and a <strong>Change country</strong> button.</td>
+</tr>
+<tr>
+<td><code>exhausted</code></td>
+<td><code>text</code>, and a <strong>Put removed countries back</strong> button when the user removed any.</td>
+</tr>
+</tbody>
+</table>
+<p>A <code>wheel</code> block needs at least two segments. With one country left, the
+panel has no wheel. Each segment's icon is the country's flag emoji.</p>
+<p>When the user presses <strong>Choose Peru</strong>, Mimos sends this request:</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"subject"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6f1c1d2e-0000-4000-8000-000000000001"</span><span class="p">,</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">"weekStartDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-10-05"</span><span class="p">,</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nt">"action"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"choose"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PE"</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The plugin saves the choice and answers with the <code>locked</code> panel:</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"summary"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"icon"</span><span class="p">:</span><span class="w"> </span><span class="s2">"🇵🇪"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Peru"</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">"blocks"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"highlight"</span><span class="p">,</span><span class="w"> </span><span class="nt">"icon"</span><span class="p">:</span><span class="w"> </span><span class="s2">"🇵🇪"</span><span class="p">,</span><span class="w"> </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Peru"</span><span class="p">,</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"South America"</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="p">{</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">      </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Peruvian library recipes appear under Suggestions."</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"actions"</span><span class="p">,</span><span class="w"> </span><span class="nt">"actions"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"change"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Change country"</span><span class="w"> </span><span class="p">}]</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The <code>summary</code> shows while the panel is collapsed. Only a locked week sends
+one, so a flag appears only after a country is chosen.</p>
+<h2 id="suggestions-follow-the-chosen-country">Suggestions follow the chosen country<a class="headerlink" href="#suggestions-follow-the-chosen-country" title="Permanent link">&para;</a></h2>
+<p>Mimos sends <code>POST /v1/plan-suggestions</code> with the <code>subject</code>, the week, its
+planned slots, and the library catalog. The plugin looks up the week's
+country. With no country or no <code>subject</code>, it returns no cards.</p>
+<p>With a country, <code>buildCard</code> in <code>country-week.ts</code> builds one card:</p>
+<ul>
+<li>A recipe matches by a tag or a word in its title. Six countries have
+  hand-tuned matchers for the seeded library; Italy matches the <code>italian</code>
+  tag and titles with <code>risotto</code>. Others match their cuisine as a tag, such
+  as <code>peruvian</code>.</li>
+<li>The card fills the week's empty dinner slots, Monday first, with one
+  matching recipe each, at 2 servings. It never suggests a planned slot.</li>
+<li>With no match, or every dinner planned, there is no card.</li>
+</ul>
+<p>The title is <code>Peru week</code> and the icon is the flag. Mimos checks every
+card against the request before a user sees it.</p>
+<h2 id="rejecting-bad-input">Rejecting bad input<a class="headerlink" href="#rejecting-bad-input" title="Permanent link">&para;</a></h2>
+<p>The server checks every request before it runs any logic:</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Any method or path other than the three endpoints</td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td>A body that is not <code>application/json</code></td>
+<td><code>415</code></td>
+</tr>
+<tr>
+<td>Bad JSON, a missing field, or an invalid date</td>
+<td><code>400</code></td>
+</tr>
+<tr>
+<td>A <code>subject</code> that is not a UUID</td>
+<td><code>400</code></td>
+</tr>
+<tr>
+<td>An action whose <code>id</code> or <code>value</code> breaks the contract's limits</td>
+<td><code>400</code></td>
+</tr>
+<tr>
+<td>A body over 1 MiB</td>
+<td><code>400</code></td>
+</tr>
+<tr>
+<td>An error while handling a valid request</td>
+<td><code>500</code></td>
+</tr>
+</tbody>
+</table>
+<p>A failed suggestion request means no suggestions, and a failed panel
+render means no panel. When a button press fails, Mimos tells the user
+nothing happened.</p>
+<p>The plugin checks no shared secret, because it runs on the stack's
+internal network. A plugin on another host should. Mimos sends it as
+<code>Authorization: Bearer &lt;secret&gt;</code>.</p>
+<h2 id="running-and-testing-it">Running and testing it<a class="headerlink" href="#running-and-testing-it" title="Permanent link">&para;</a></h2>
+<p>From the repository root, with Node 22.18 or later:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>npm<span class="w"> </span>ci
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-w<span class="w"> </span>@mimos/country-week
+</span></code></pre></div>
+<p>Tests run on <code>node --test</code>. Server and store tests use an in-memory
+database, and one store test writes a file to check that data survives a
+restart.</p>
+<p><code>npm start</code> runs the server on port 8080, or on <code>PORT</code>. Set
+<code>COUNTRY_WEEK_DB</code> to keep choices across restarts:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nv">PORT</span><span class="o">=</span><span class="m">18080</span><span class="w"> </span><span class="nv">COUNTRY_WEEK_DB</span><span class="o">=</span>/tmp/country-week.db<span class="w"> </span>npm<span class="w"> </span>start<span class="w"> </span>-w<span class="w"> </span>@mimos/country-week
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>localhost:18080/manifest
+</span></code></pre></div>
+<p>To render a week, send any UUID as the <code>subject</code>:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>localhost:18080/v1/week-panel<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"subject":"6f1c1d2e-0000-4000-8000-000000000001","weekStartDate":"2026-10-05","action":{"id":"spin"}}'</span>
+</span></code></pre></div>
+<p>In <code>deploy/docker</code>, the <code>country-week</code> service builds the plugin from
+source and mounts the <code>country-week-data</code> volume. The <code>api</code> service
+registers it with <code>MIMOS_PLUGINS_0_ID</code> and <code>MIMOS_PLUGINS_0_URL</code>.</p>
+<h2 id="the-container-image">The container image<a class="headerlink" href="#the-container-image" title="Permanent link">&para;</a></h2>
+<p>The <code>Dockerfile</code> has two stages. The first installs the workspace and
+type-checks the plugin. The second copies only <code>src/</code> into a plain
+<code>node:22-alpine</code> image and runs <code>node src/server.ts</code> as a non-root user on
+port 8080, with <code>/data</code> for the database and
+<code>COUNTRY_WEEK_DB=/data/country-week.db</code>. The published image is
+<code>ghcr.io/noahhhx/mimos-country-week</code>.</p>
+<h2 id="starting-your-own-plugin-from-it">Starting your own plugin from it<a class="headerlink" href="#starting-your-own-plugin-from-it" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Copy <code>plugins/country-week</code> to a new directory and change the package
+   name.</li>
+<li>Give the manifest a new <code>id</code>, <code>name</code>, and <code>homepageUrl</code>. List only the
+   capabilities you serve.</li>
+<li>Replace <code>wheel.ts</code> and <code>country-week.ts</code> with your own logic. Keep it
+   pure: take the stored data, the request, and any random source as
+   arguments, and return the state and the write to make.</li>
+<li>Keep the store the only code that writes, and key its rows on
+   <code>subject</code>. If your plugin keeps no data, delete <code>store.ts</code>.</li>
+<li>Keep the input checks in <code>server.ts</code>, and add a shared-secret check if
+   your plugin will run off the server's network.</li>
+<li>If your plugin keeps data, give it a volume, and tell the server
+   owner that losing it loses what your plugin remembers.</li>
+<li>Register it as shown in
+   <a href="../../self-hosting/#adding-a-plugin">Adding a plugin</a>.</li>
+</ol>
+<p>Any language and storage works. Only the HTTP contract matters.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Writing a Mimos plugin">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Writing a Mimos plugin
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../changelog/" class="md-footer__link md-footer__link--next" aria-label="Next: Changelog">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Changelog
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Mimos is free software under the GNU GPL v3.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.footer", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
