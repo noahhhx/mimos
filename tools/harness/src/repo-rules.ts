@@ -24,7 +24,7 @@ const USER_FACING_COPY = [
   /^deploy\/keycloak\/themes\/.*\.(css|js|ftl|properties)$/,
 ];
 
-const USER_DOCS = /^docs\/((index|self-hosting)\.md|(guide|plugins)\/.*\.md)$/;
+const USER_DOCS = /^(CHANGELOG\.md|docs\/((index|self-hosting)\.md|(guide|plugins)\/.*\.md))$/;
 
 /**
  * The blocks that may transition or animate (ADR-0017, ADR-0040): the wheel,

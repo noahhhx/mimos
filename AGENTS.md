@@ -25,6 +25,8 @@ nothing else), so their commits land on main as they are:
   with conventional subjects: `git rebase -i --autosquash origin/main`, no
   `fixup!`, `wip`, or merge commits. CI's commit check fails otherwise.
 - Write the description from `.github/pull_request_template.md`.
+- A change a user or self-hoster notices adds a line under `## Unreleased`
+  in `CHANGELOG.md`, which the guide publishes as its Changelog page.
 - A change a user sees (web, Android, Keycloak theme) shows it in the
   description: screenshots or a video from the running app, via the
   `verify-mimos` skill. Otherwise say `No visible change: <why>`. CI's

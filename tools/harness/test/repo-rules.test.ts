@@ -24,6 +24,7 @@ test("an em-dash in a comment, a developer doc, or a test passes, and in the use
   assert.deepEqual(rulesBroken("docs/decisions/adr-0001-backend-module-layout.md", "a — b"), []);
   assert.deepEqual(rulesBroken("plugins/country-week/src/wheel.test.ts", '"a — b"'), []);
   assert.deepEqual(rulesBroken("docs/guide/index.md", "a — b"), ["no em-dash in user-facing copy at 1"]);
+  assert.deepEqual(rulesBroken("CHANGELOG.md", "a — b"), ["no em-dash in user-facing copy at 1"]);
 });
 
 test("a curly quote or quote entity in copy or the guide fails, and a straight one passes", () => {
