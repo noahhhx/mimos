@@ -13,6 +13,9 @@ export const WEB_ONLY_BY_DESIGN: Readonly<Record<string, string>> = {
     "a share link is a web URL, so the person imports through it and the copy then appears in the app (ADR-0037)",
   replaceIngredient: "the app only adds ingredients, from a recipe; it has no Ingredients page yet (ADR-0016)",
   deleteIngredient: "the app only adds ingredients, from a recipe; it has no Ingredients page yet (ADR-0016)",
+  editShoppingListItem:
+    "the app's list only ticks, adds, and removes items; changing one is web only for now (ADR-0042)",
+  restoreShoppingListItem: "the app does not list removed items, so it cannot put one back (ADR-0042)",
 };
 
 const HTTP_METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"];

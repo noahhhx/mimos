@@ -5,11 +5,14 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import {
   addShoppingListItem,
+  editShoppingListItem,
   generateShoppingList,
   getShoppingList,
   removeShoppingListItem,
+  restoreShoppingListItem,
   updateShoppingListItem,
   type ShoppingList,
+  type ShoppingListItem,
 } from "@mimos/api-client";
 
 import { BusyLabel } from "@/components/busy-label";
@@ -20,14 +23,23 @@ import { apiClient } from "@/lib/api";
 import { Quantity } from "@/components/quantity";
 import { Tick } from "@/components/tick";
 import { addDays, countedName, dayLabel, mondayOf, whenText } from "@/lib/format";
-import { ADD_ITEM_UNITS, addedItem, aislesToShop, type AddItemFields } from "@/lib/shopping";
+import {
+  ADD_ITEM_UNITS,
+  aislesToShop,
+  fieldsOf,
+  itemInput,
+  plannedItemInput,
+  unitChoices,
+  type AddItemFields,
+} from "@/lib/shopping";
 
 const NO_FIELDS: AddItemFields = { name: "", quantity: "", unit: "" };
 
 /**
  * The week's shopping list, grouped by aisle and checkable with one thumb
  * in the store, with what's still to buy on top. Regenerating keeps what
- * you've already ticked off, and anything you added by hand (ADR-0027).
+ * you've already ticked off, anything you added by hand (ADR-0027), and
+ * what you changed or removed (ADR-0042).
  */
 export default function ShoppingListPage() {
   const { user } = useAuth();
@@ -38,6 +50,8 @@ export default function ShoppingListPage() {
   const [generating, setGenerating] = useState(false);
   const [fields, setFields] = useState<AddItemFields>(NO_FIELDS);
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<{ id: string; fields: AddItemFields; error?: string } | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     // Honor ?week= from the plan page's cross-link. Read from the URL in an
@@ -114,7 +128,7 @@ export default function ShoppingListPage() {
 
   const add = async (event: FormEvent) => {
     event.preventDefault();
-    const parsed = addedItem(fields);
+    const parsed = itemInput(fields);
     if ("error" in parsed) {
       setError(parsed.error);
       return;
@@ -136,18 +150,83 @@ export default function ShoppingListPage() {
     await reload();
   };
 
-  const remove = async (itemId: string) => {
+  const save = async (item: ShoppingListItem, event: FormEvent) => {
+    event.preventDefault();
+    if (!editing) {
+      return;
+    }
+    const parsed = item.added
+      ? itemInput(editing.fields, unitChoices(item.unit))
+      : plannedItemInput(item, editing.fields.quantity);
+    if ("error" in parsed) {
+      // Shown on the row being edited, which may be far down the list.
+      setEditing({ ...editing, error: parsed.error });
+      return;
+    }
+    setSaving(true);
+    const result = await editShoppingListItem({
+      client: apiClient,
+      path: { startDate: weekStart, itemId: item.id },
+      body: parsed.input,
+    });
+    setSaving(false);
+    setEditing(null);
+    const changed = result.data;
+    if (result.error || !changed) {
+      setError("Could not change the item. Refreshing.");
+      await reload();
+      return;
+    }
+    setError(null);
     setList((current) =>
-      current ? { ...current, items: current.items.filter((item) => item.id !== itemId) } : current,
+      current ? { ...current, items: current.items.map((each) => (each.id === item.id ? changed : each)) } : current,
     );
-    const result = await removeShoppingListItem({ client: apiClient, path: { startDate: weekStart, itemId } });
+  };
+
+  const remove = async (item: ShoppingListItem) => {
+    setEditing((current) => (current?.id === item.id ? null : current));
+    // A planned item can be put back, so it moves to Removed; an added one is gone.
+    setList((current) =>
+      current
+        ? {
+            ...current,
+            items: current.items.filter((each) => each.id !== item.id),
+            removedItems: item.added ? current.removedItems : [...(current.removedItems ?? []), item],
+          }
+        : current,
+    );
+    const result = await removeShoppingListItem({
+      client: apiClient,
+      path: { startDate: weekStart, itemId: item.id },
+    });
     if (result.error) {
       setError("Could not remove the item. Refreshing.");
       await reload();
     }
   };
 
+  const putBack = async (itemId: string) => {
+    const result = await restoreShoppingListItem({ client: apiClient, path: { startDate: weekStart, itemId } });
+    const restored = result.data;
+    if (result.error || !restored) {
+      setError("Could not put the item back. Refreshing.");
+      await reload();
+      return;
+    }
+    setError(null);
+    setList((current) =>
+      current
+        ? {
+            ...current,
+            items: [...current.items, restored],
+            removedItems: (current.removedItems ?? []).filter((item) => item.id !== itemId),
+          }
+        : current,
+    );
+  };
+
   const aisles = aislesToShop(list?.items ?? []);
+  const removedItems = list?.removedItems ?? [];
 
   return (
     <>
@@ -181,7 +260,7 @@ export default function ShoppingListPage() {
         {neverGenerated
           ? "No list yet."
           : list
-            ? `Generated ${whenText(list.generatedAt)}. Regenerating keeps checked and added items.`
+            ? `Generated ${whenText(list.generatedAt)}. Regenerating keeps your ticks and changes.`
             : ""}
       </p>
 
@@ -239,30 +318,124 @@ export default function ShoppingListPage() {
         <section key={category} className="aisle">
           <h2>{category}</h2>
           <ul className="shopping-items">
-            {items.map((item) => (
-              <li key={item.id}>
-                <Tick checked={item.checked} onChange={(checked) => void toggle(item.id, checked)}>
-                  <Quantity quantity={item.quantity} unit={item.unit} />{" "}
-                  {countedName(item.name, item.quantity, item.unit)}
-                </Tick>
-                {item.added && (
-                  <>
-                    <span className="tag">Added</span>
+            {items.map((item) =>
+              editing?.id === item.id ? (
+                <li key={item.id} className="editing">
+                  <form className="edit-item" onSubmit={(event) => void save(item, event)}>
+                    {item.added ? (
+                      <input
+                        type="text"
+                        aria-label="Item"
+                        className="edit-item-name"
+                        maxLength={200}
+                        value={editing.fields.name}
+                        onChange={(e) =>
+                          setEditing({ ...editing, fields: { ...editing.fields, name: e.target.value } })
+                        }
+                      />
+                    ) : (
+                      <span className="edit-item-name">{item.name}</span>
+                    )}
+                    <input
+                      type="number"
+                      aria-label="Amount"
+                      className="edit-item-amount"
+                      min={0}
+                      step="any"
+                      value={editing.fields.quantity}
+                      onChange={(e) =>
+                        setEditing({ ...editing, fields: { ...editing.fields, quantity: e.target.value } })
+                      }
+                    />
+                    {item.added ? (
+                      <select
+                        aria-label="Unit"
+                        className="edit-item-unit"
+                        value={editing.fields.unit}
+                        onChange={(e) =>
+                          setEditing({ ...editing, fields: { ...editing.fields, unit: e.target.value } })
+                        }
+                      >
+                        {unitChoices(item.unit).map((unit) => (
+                          <option key={unit} value={unit}>
+                            {unit || "pieces"}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      item.unit && <span>{item.unit}</span>
+                    )}
+                    <button type="submit" className="button small" disabled={saving}>
+                      <BusyLabel busy={saving} working="Saving…" idle="Save" />
+                    </button>
+                    <button type="button" className="button secondary small" onClick={() => setEditing(null)}>
+                      Cancel
+                    </button>
+                    {editing.error && (
+                      <p className="error-text edit-item-error" role="alert">
+                        {editing.error}
+                      </p>
+                    )}
+                  </form>
+                </li>
+              ) : (
+                <li key={item.id}>
+                  <Tick checked={item.checked} onChange={(checked) => void toggle(item.id, checked)}>
+                    <Quantity quantity={item.quantity} unit={item.unit} />{" "}
+                    {countedName(item.name, item.quantity, item.unit)}
+                  </Tick>
+                  {item.added && <span className="tag">Added</span>}
+                  {item.edited && <span className="tag">Changed</span>}
+                  <span className="item-actions">
+                    <button
+                      type="button"
+                      className="button secondary small"
+                      aria-label={`Edit ${item.name}`}
+                      onClick={() => setEditing({ id: item.id, fields: fieldsOf(item) })}
+                    >
+                      Edit
+                    </button>
                     <button
                       type="button"
                       className="button secondary small"
                       aria-label={`Remove ${item.name}`}
-                      onClick={() => void remove(item.id)}
+                      onClick={() => void remove(item)}
                     >
                       Remove
                     </button>
-                  </>
-                )}
+                  </span>
+                </li>
+              ),
+            )}
+          </ul>
+        </section>
+      ))}
+
+      {removedItems.length > 0 && (
+        <section className="aisle removed-items">
+          <h2>Removed</h2>
+          <ul className="shopping-items">
+            {removedItems.map((item) => (
+              <li key={item.id}>
+                <span>
+                  <Quantity quantity={item.quantity} unit={item.unit} />{" "}
+                  {countedName(item.name, item.quantity, item.unit)}
+                </span>
+                <span className="item-actions">
+                  <button
+                    type="button"
+                    className="button secondary small"
+                    aria-label={`Put back ${item.name}`}
+                    onClick={() => void putBack(item.id)}
+                  >
+                    Put back
+                  </button>
+                </span>
               </li>
             ))}
           </ul>
         </section>
-      ))}
+      )}
     </>
   );
 }
