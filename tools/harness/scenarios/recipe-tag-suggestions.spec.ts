@@ -28,6 +28,7 @@ test("suggests existing tags in the recipe form", async ({ loggedInPage: page })
   await test.step("typing part of it suggests it", async () => {
     await page.getByRole("navigation", { name: "App" }).getByRole("link", { name: "Recipes" }).click();
     await page.getByRole("link", { name: "+ New recipe" }).click();
+    await expect(page.getByRole("heading", { name: "New recipe" })).toBeVisible();
     await page.getByLabel("Title").fill(title);
     await page.getByLabel("Description").fill("Picks a suggested tag.");
     await tags.fill(`dinner, ${stamp}`);
