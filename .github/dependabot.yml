@@ -55,7 +55,14 @@ updates:
       # and Node 22. Move them together on purpose, not from a weekly bump.
       - dependency-name: eclipse-temurin
         update-types: ["version-update:semver-major"]
+      # Dependabot reads 3.9-eclipse-temurin-21 as version 3.9.21, so a JDK
+      # 25 tag would be a patch bump. Ignore every tag change; the digest
+      # still moves. Change the tag by hand with the Java toolchain.
       - dependency-name: maven
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
       - dependency-name: node
         update-types: ["version-update:semver-major"]
     groups:
