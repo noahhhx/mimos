@@ -2628,8 +2628,43 @@ button.ledger-day,
   gap: 10px;
 }
 
-.shopping-items li .button {
+.shopping-items li {
+  flex-wrap: wrap;
+}
+
+.item-actions {
+  display: flex;
+  gap: 8px;
   margin-left: auto;
+}
+
+/* An item's fields in place of its row; on a phone the name takes a line of its own. */
+.edit-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.edit-item input,
+.edit-item select {
+  margin-top: 0;
+}
+
+.edit-item-error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.edit-item-name {
+  flex: 3 1 12rem;
+}
+
+.edit-item input.edit-item-amount,
+.edit-item select.edit-item-unit {
+  flex: 0 1 6.5rem;
+  width: auto;
 }
 
 .generate {
@@ -2660,6 +2695,11 @@ button.ledger-day,
 
 .aisle h2 {
   margin: 0 0 8px;
+}
+
+/* Planned items a person removed (ADR-0042): quieter than the aisles, each with a way back. */
+.removed-items .shopping-items li {
+  color: var(--muted);
 }
 
 .totals {

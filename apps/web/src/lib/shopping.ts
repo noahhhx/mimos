@@ -33,24 +33,41 @@ export function aislesToShop(items: ShoppingListItem[]): Aisle[] {
   return aisles.sort((a, b) => Number(done(a)) - Number(done(b)) || rank(a.category) - rank(b.category));
 }
 
-/** The units the add-an-item form offers: a recipe's metric units, with "" for pieces. */
+/** The units the item forms offer: a recipe's metric units, with "" for pieces. */
 export const ADD_ITEM_UNITS = UNITS;
 
-/** The add-an-item form as typed: every field a string, as inputs give them. */
+/** An item form as typed: every field a string, as inputs give them. */
 export interface AddItemFields {
   name: string;
   quantity: string;
   unit: string;
 }
 
-/** The most a hand-added item can be, as the API allows. */
+/** The most an item's amount can be, as the API allows. */
 const MAX_QUANTITY = 10_000;
 
+/** A typed amount as a number: none when left empty, or what to fix. */
+function typedQuantity(typed: string): { quantity?: number } | { error: string } {
+  const trimmed = typed.trim();
+  if (!trimmed) {
+    return {};
+  }
+  const quantity = Number(trimmed);
+  if (!Number.isFinite(quantity) || quantity <= 0 || quantity > MAX_QUANTITY) {
+    return { error: `The amount must be more than 0 and at most ${MAX_QUANTITY}.` };
+  }
+  return { quantity };
+}
+
 /**
- * The form's fields as an item to add, or what to fix first. Only a name
- * is needed; an amount is optional, and a unit needs an amount.
+ * The form's fields as an item to add or to replace an added item with, or
+ * what to fix first. Only a name is needed; an amount is optional, and a
+ * unit needs an amount.
  */
-export function addedItem(fields: AddItemFields): { input: ShoppingListItemInput } | { error: string } {
+export function itemInput(
+  fields: AddItemFields,
+  units: string[] = ADD_ITEM_UNITS,
+): { input: ShoppingListItemInput } | { error: string } {
   const name = fields.name.trim();
   if (!name) {
     return { error: "Say what to buy." };
@@ -59,16 +76,51 @@ export function addedItem(fields: AddItemFields): { input: ShoppingListItemInput
     return { error: "Keep the name to 200 characters." };
   }
   const unit = fields.unit.trim();
-  if (!ADD_ITEM_UNITS.includes(unit)) {
+  if (!units.includes(unit)) {
     return { error: "Choose a unit from the list." };
   }
-  const typed = fields.quantity.trim();
-  if (!typed) {
+  const typed = typedQuantity(fields.quantity);
+  if ("error" in typed) {
+    return typed;
+  }
+  if (typed.quantity === undefined) {
     return unit ? { error: "Give an amount for the unit, or choose pieces." } : { input: { name } };
   }
-  const quantity = Number(typed);
-  if (!Number.isFinite(quantity) || quantity <= 0 || quantity > MAX_QUANTITY) {
-    return { error: `The amount must be more than 0 and at most ${MAX_QUANTITY}.` };
+  return { input: unit ? { name, quantity: typed.quantity, unit } : { name, quantity: typed.quantity } };
+}
+
+/**
+ * A new amount for a generated item as an edit of it, or what to fix first.
+ * Its name and unit are the plan's, so they go back as they are. A unit
+ * needs an amount.
+ */
+export function plannedItemInput(
+  item: Pick<ShoppingListItem, "name" | "unit">,
+  quantity: string,
+): { input: ShoppingListItemInput } | { error: string } {
+  const typed = typedQuantity(quantity);
+  if ("error" in typed) {
+    return typed;
   }
-  return { input: unit ? { name, quantity, unit } : { name, quantity } };
+  if (typed.quantity === undefined) {
+    return item.unit ? { error: "Give an amount." } : { input: { name: item.name } };
+  }
+  return {
+    input: item.unit
+      ? { name: item.name, quantity: typed.quantity, unit: item.unit }
+      : { name: item.name, quantity: typed.quantity },
+  };
+}
+
+/**
+ * The units an item's edit form offers: the usual ones, and the item's own
+ * when an agent gave it free text such as "pack" (the API takes any).
+ */
+export function unitChoices(unit: string | undefined): string[] {
+  return unit && !ADD_ITEM_UNITS.includes(unit) ? [...ADD_ITEM_UNITS, unit] : ADD_ITEM_UNITS;
+}
+
+/** What an item's edit form starts with: the item as it shows. */
+export function fieldsOf(item: ShoppingListItem): AddItemFields {
+  return { name: item.name, quantity: item.quantity === undefined ? "" : String(item.quantity), unit: item.unit ?? "" };
 }
