@@ -16,7 +16,7 @@ Choose **Generate**. Items are grouped by aisle, such as produce and
 pantry.
 
 The list doesn't follow plan changes. After editing the week, choose
-**Regenerate**. Ticked items stay ticked.
+**Regenerate**. Ticked items stay ticked, and so do your changes.
 
 ## Adding your own items
 
@@ -26,8 +26,20 @@ or leave pieces to count (2 lemons). It goes in the aisle its name
 suggests, marked **Added**.
 
 Regenerating keeps your added items and never merges them with the plan's.
-**Remove** takes one off. Plan items can't be removed; change the plan and
-regenerate, or tick them off.
+
+## Changing and removing items
+
+**Edit** on any item opens it in place. For an item you added, change the
+name, amount, or unit. For one from the plan, change the amount; it is then
+marked **Changed**. **Remove** takes any item off.
+
+A removed plan item waits under **Removed**; choose **Put back** to
+return it with the plan's amount. Setting an amount back to the plan's
+clears **Changed**.
+
+Regenerating keeps your changes while the plan still wants the same amount
+of that item. When the plan changes it, the item comes back as the plan
+says.
 
 Adding an item to a week with no list makes one from the plan first.
 
