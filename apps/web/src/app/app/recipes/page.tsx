@@ -29,6 +29,7 @@ import {
   recipeTags,
   type RecipeSort,
 } from "@/lib/recipe-order";
+import { listHref, listLabel, rememberList } from "@/lib/recipe-list-view";
 import {
   filterTagsFor,
   parseHiddenTabs,
@@ -41,8 +42,8 @@ import {
 
 /**
  * The recipe book: your own recipes and the curated library side by side,
- * both searchable. Personal recipes are edited here; library recipes link
- * to their public pages.
+ * both searchable. Personal recipes are edited on their page; library
+ * recipes open there read-only.
  */
 export default function RecipesPage() {
   // useSearchParams needs a boundary, or the build cannot prerender the page.
@@ -59,17 +60,22 @@ function RecipeBook() {
 
   const { user } = useAuth();
   const router = useRouter();
-  const param = useSearchParams().get("tab");
+  const search = useSearchParams();
+  const param = search.get("tab");
+  const urlQuery = search.get("q") ?? "";
+  const urlTags = search.getAll("tag");
+  const urlTagsKey = urlTags.join("\n");
   const [collections, setCollections] = useState<RecipeCollection[] | null>(null);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(urlQuery);
   const [mine, setMine] = useState<RecipeSummary[] | null>(null);
   const [library, setLibrary] = useState<RecipeSummary[] | null>(null);
   const [members, setMembers] = useState<{ key: string; recipes: RecipeSummary[] } | null>(null);
   const [sort, setSort] = useState<RecipeSort>(DEFAULT_RECIPE_SORT);
-  const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set());
   const [hidden, setHidden] = useState<Set<string> | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const selectedTags = new Set(urlTags);
 
   const tab: RecipeTab | null =
     collections === null || hidden === null ? null : tabFromParam(param, collections, hidden);
@@ -91,6 +97,33 @@ function RecipeBook() {
       setHidden(new Set());
     }
   }, []);
+
+  // The search lives in the URL too, so a recipe's back link can return to it.
+  // Only typing syncs; a changed URL is not copied back into the box.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only typing should run this.
+  useEffect(() => {
+    if (query !== urlQuery) {
+      router.replace(listHref({ tab: param ?? undefined, q: query, tags: urlTags }), { scroll: false });
+    }
+  }, [query]);
+
+  const shownTab = tab === null ? null : tabParam(tab);
+  const shownName = tab?.kind === "collection" ? collections?.find((each) => each.id === tab.id)?.name : undefined;
+  useEffect(() => {
+    if (shownTab === null) {
+      return;
+    }
+    const view = { tab: shownTab, q: query, tags: urlTagsKey === "" ? [] : urlTagsKey.split("\n") };
+    try {
+      rememberList(window.sessionStorage, {
+        href: listHref(view),
+        label: listLabel({ ...view, tabName: shownName }),
+        filtered: Boolean(shownName) || view.q !== "" || view.tags.length > 0,
+      });
+    } catch {
+      // Storage unavailable: the back link goes to the plain list.
+    }
+  }, [shownTab, shownName, query, urlTagsKey]);
 
   const toggleHidden = (target: RecipeTab) => {
     const next = toggleHiddenTab(hidden ?? new Set(), target);
@@ -191,7 +224,7 @@ function RecipeBook() {
     );
   }
 
-  const open = (next: RecipeTab) => router.push(`/app/recipes?tab=${tabParam(next)}`, { scroll: false });
+  const open = (next: RecipeTab) => router.push(listHref({ tab: tabParam(next), q: query }), { scroll: false });
   const opened = openId === undefined ? undefined : collections?.find((collection) => collection.id === openId);
 
   const toggleDefault = async (collection: RecipeCollection) => {
@@ -230,16 +263,15 @@ function RecipeBook() {
   const activeTags = new Set([...selectedTags].filter((tag) => availableTags.includes(tag)));
   const displayedRecipes = tabRecipes === null ? null : orderRecipes(tabRecipes, sort, activeTags);
 
+  const chooseTags = (next: Set<string>) =>
+    router.replace(listHref({ tab: param ?? undefined, q: query, tags: [...next] }), { scroll: false });
+
   const toggleTag = (tag: string) => {
-    setSelectedTags((current) => {
-      const next = new Set(current);
-      if (next.has(tag)) {
-        next.delete(tag);
-      } else {
-        next.add(tag);
-      }
-      return next;
-    });
+    const next = new Set(selectedTags);
+    if (!next.delete(tag)) {
+      next.add(tag);
+    }
+    chooseTags(next);
   };
 
   const existing = new Set(["mine", "library", ...(collections ?? []).map((collection) => collection.id)]);
@@ -382,7 +414,7 @@ function RecipeBook() {
                 );
               })}
               {activeTags.size > 0 && (
-                <button type="button" className="button secondary small" onClick={() => setSelectedTags(new Set())}>
+                <button type="button" className="button secondary small" onClick={() => chooseTags(new Set())}>
                   Clear tags
                 </button>
               )}
@@ -396,10 +428,7 @@ function RecipeBook() {
               <p>{emptyCopy}</p>
             </div>
           ) : (
-            <RecipeList
-              recipes={displayedRecipes}
-              hrefOf={(recipe) => (recipe.slug ? `/recipes/${recipe.slug}` : `/app/recipes/${recipe.id}`)}
-            />
+            <RecipeList recipes={displayedRecipes} hrefOf={(recipe) => `/app/recipes/${recipe.id}`} />
           )}
         </>
       )}
