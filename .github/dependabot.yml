@@ -51,12 +51,12 @@ updates:
     schedule:
       interval: weekly
     ignore:
-      # Image runtimes track the toolchain CI builds with: Java 21 (ADR-0001)
+      # Image runtimes track the toolchain CI builds with: Java 25 (ADR-0041)
       # and Node 22. Move them together on purpose, not from a weekly bump.
       - dependency-name: eclipse-temurin
         update-types: ["version-update:semver-major"]
-      # Dependabot reads 3.9-eclipse-temurin-21 as version 3.9.21, so a JDK
-      # 25 tag would be a patch bump. Ignore every tag change; the digest
+      # Dependabot reads 3.9-eclipse-temurin-25 as version 3.9.25, so a JDK
+      # 26 tag would be a patch bump. Ignore every tag change; the digest
       # still moves. Change the tag by hand with the Java toolchain.
       - dependency-name: maven
         update-types:
