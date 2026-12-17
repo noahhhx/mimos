@@ -7,6 +7,8 @@ Versions follow [Semantic Versioning](https://semver.org).
 - Change and remove items on the shopping list, including the ones Mimos
   generated from your plan. The web app marks items you added with a tag.
 - The shopping list says in words when it was generated.
+- The web shopping list gathers ticked items in one basket at the bottom, as
+  the Android app does.
 - The web app asks for an amount when you plan a single food.
 - Quantities show as fractions where a cook would write them, such as 1/2 cup.
 - Android: show and edit plan notes.

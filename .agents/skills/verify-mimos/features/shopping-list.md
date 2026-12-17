@@ -9,6 +9,7 @@ generates or regenerates it, ticks items off, adds items no meal needs
 - `shopping-generate`: `Generate` builds the list from the plan, and `Regenerate` rebuilds it.
 - `shopping-added`: the `Item`, `Amount`, and `Unit` fields with the `Add` button add your own item, marked `Added`.
 - `shopping-tick`: an item's checkbox keeps its tick across regeneration.
+- `shopping-basket`: a ticked item leaves its aisle for `In the basket`, the last section of the list.
 - `shopping-remove`: only added items have `Remove <name>`.
 - `shopping-week-nav`: `← Previous`, `Next →`, and `This week` move the `Week of <date>` eyebrow.
 
@@ -34,6 +35,11 @@ Preconditions:
   shopping_list_item where name in ('bin bags','milk') order by name"
   --run latest`. `milk` is `added = t`. `bin bags` is gone unless an
   earlier run left one.
+- **Basket.** `$S/harness ui shopping-basket --run latest`. Ticking
+  `Banana` (Produce, the first aisle) moves it below `bin bags` into `In
+  the basket`, and the `Produce` heading goes. It stays there after a
+  reload, and unticking puts it back. The run keeps `before.png` and
+  `ticked.png`.
 - **Week navigation.** `$S/harness ui shopping-week-nav --run latest`.
 - **From the plan.** `plan-food`'s step `the shopping list has the
   banana` covers `Generate` from a planned food.

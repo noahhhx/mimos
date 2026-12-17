@@ -7,6 +7,7 @@ import type { ShoppingListItem, ShoppingListItemInput } from "@mimos/api-client"
 import {
   ADD_ITEM_UNITS,
   aislesToShop,
+  basketView,
   fieldsOf,
   itemInput,
   plannedItemInput,
@@ -22,6 +23,12 @@ const cases = JSON.parse(
     about: string;
     items: { name: string; category: string; checked?: boolean }[];
     expected: { category: string; names: string[] }[];
+  }[];
+  basketCases: {
+    about: string;
+    items: { name: string; category: string; checked?: boolean }[];
+    aisles: { category: string; names: string[] }[];
+    basket: string[];
   }[];
   units: string[];
   addedItemCases: { fields: AddItemFields; input?: ShoppingListItemInput; error?: string }[];
@@ -45,6 +52,21 @@ describe("aislesToShop", () => {
           names: aisle.items.map((i) => i.name),
         })),
         each.expected,
+      );
+    });
+  }
+});
+
+describe("basketView", () => {
+  for (const each of cases.basketCases) {
+    it(each.about, () => {
+      const view = basketView(each.items.map(item));
+      assert.deepEqual(
+        {
+          aisles: view.aisles.map((aisle) => ({ category: aisle.category, names: aisle.items.map((i) => i.name) })),
+          basket: view.basket.map((i) => i.name),
+        },
+        { aisles: each.aisles, basket: each.basket },
       );
     });
   }
