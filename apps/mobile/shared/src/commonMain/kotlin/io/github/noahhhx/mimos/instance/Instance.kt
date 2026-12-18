@@ -16,6 +16,8 @@ data class InstanceConfig(
     val oidcAuthority: String,
     val oidcClientId: String,
     val signup: SignupPolicy,
+    /** Where this instance's operator wants error reports sent, when they set one (ADR-0043). */
+    val sentryDsn: String? = null,
 )
 
 data class Instance(val config: InstanceConfig, val serverVersion: Version)
@@ -36,6 +38,7 @@ private data class RuntimeConfig(
     val oidcAuthority: String,
     val oidcClientId: String,
     val signup: String? = null,
+    val sentryDsn: String? = null,
 )
 
 /**
@@ -55,7 +58,21 @@ internal fun parseInstanceConfig(webUrl: WebAddress, body: String): InstanceConf
         oidcAuthority = read.oidcAuthority,
         oidcClientId = read.oidcClientId,
         signup = signupPolicy(read.signup),
+        sentryDsn = read.sentryDsn?.trim()?.ifEmpty { null },
     )
+}
+
+private val dsnKey = Regex("""^([A-Za-z][A-Za-z0-9+.-]*://)[^/@]*@""")
+
+/**
+ * The error-report address an instance published, when the app may send to it: HTTPS like every
+ * other address an instance names (ADR-0030), and `http://` only for localhost when
+ * [allowLocalhostHttp]. Anything else reads as none.
+ */
+internal fun usableSentryDsn(dsn: String?, allowLocalhostHttp: Boolean): String? {
+    val text = dsn?.trim().orEmpty()
+    val withoutKey = text.replace(dsnKey, "$1")
+    return text.takeIf { withoutKey != text && isSecureUrl(withoutKey, allowLocalhostHttp) }
 }
 
 private fun signupPolicy(value: String?): SignupPolicy {
@@ -72,6 +89,7 @@ private data class StoredInstance(
     val oidcClientId: String,
     val signup: SignupPolicy,
     val serverVersion: String,
+    val sentryDsn: String? = null,
 )
 
 fun Instance.encode(): String =
@@ -83,6 +101,7 @@ fun Instance.encode(): String =
             oidcClientId = config.oidcClientId,
             signup = config.signup,
             serverVersion = serverVersion.toString(),
+            sentryDsn = config.sentryDsn,
         )
     )
 
@@ -100,6 +119,7 @@ fun decodeInstance(text: String): Instance? {
                 oidcAuthority = stored.oidcAuthority,
                 oidcClientId = stored.oidcClientId,
                 signup = stored.signup,
+                sentryDsn = stored.sentryDsn,
             ),
         serverVersion = Version.parse(stored.serverVersion) ?: return null,
     )

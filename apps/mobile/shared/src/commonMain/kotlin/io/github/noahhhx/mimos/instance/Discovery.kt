@@ -58,7 +58,9 @@ suspend fun discover(
         fetchText(engine, "${webUrl.origin}/runtime-config.json") ?: return Discovery.Unreachable
     if (status.value >= 500) return Discovery.Unreachable
     if (!status.isSuccess()) return Discovery.NotMimos
-    val config = parseInstanceConfig(webUrl, body) ?: return Discovery.NotMimos
+    val published = parseInstanceConfig(webUrl, body) ?: return Discovery.NotMimos
+    val config =
+        published.copy(sentryDsn = usableSentryDsn(published.sentryDsn, allowLocalhostHttp))
     if (!isSecureUrl(config.apiUrl, allowLocalhostHttp)) return Discovery.InsecureServer
     val served =
         try {

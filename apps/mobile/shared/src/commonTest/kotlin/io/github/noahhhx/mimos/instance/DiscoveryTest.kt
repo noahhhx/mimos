@@ -12,6 +12,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
@@ -153,6 +154,68 @@ class DiscoveryTest {
             outcome,
         )
     }
+
+    @Test
+    fun `an instance's error-report address is read, and absent when the operator set none`() =
+        runTest {
+            val dsn = "https://publickey@errors.example.com/7"
+            val withDsn =
+                """{"apiUrl":"$API","oidcAuthority":"https://id.mimos.example.com/realms/mimos",
+                |"oidcClientId":"mimos-web","sentryDsn":" $dsn "}"""
+                    .trimMargin()
+            val connected =
+                discoverInRelease(WEB, site(runtimeConfig = { json(withDsn) }))
+                    as Discovery.Connected
+            assertEquals(dsn, connected.instance.config.sentryDsn)
+            assertNull(
+                (discoverInRelease(WEB, site()) as Discovery.Connected).instance.config.sentryDsn
+            )
+            for (blank in listOf("", "  ", "null")) {
+                val body = withDsn.replace(" $dsn ", blank)
+                val outcome = discoverInRelease(WEB, site(runtimeConfig = { json(body) }))
+                assertNull((outcome as Discovery.Connected).instance.config.sentryDsn, blank)
+            }
+        }
+
+    @Test
+    fun `an error-report address the app may not use reads as none`() = runTest {
+        val insecure =
+            listOf(
+                "http://key@errors.example.com/1",
+                "https://errors.example.com/1",
+                "key@errors.example.com/1",
+                "not an address",
+            )
+        for (dsn in insecure) {
+            val body =
+                """{"apiUrl":"$API","oidcAuthority":"https://id.mimos.example.com/realms/mimos",
+                |"oidcClientId":"mimos-web","sentryDsn":"$dsn"}"""
+                    .trimMargin()
+            val outcome = discoverInRelease(WEB, site(runtimeConfig = { json(body) }))
+            assertNull((outcome as Discovery.Connected).instance.config.sentryDsn, dsn)
+        }
+    }
+
+    @Test
+    fun `the local stack may report to a local tracker over plain http in a debug build`() =
+        runTest {
+            val engine = MockEngine { request ->
+                when (request.url.toString()) {
+                    "http://localhost:3000/runtime-config.json" ->
+                        json(
+                            """{"apiUrl":"http://localhost:8080","oidcAuthority":"http://localhost:8081/realms/mimos",
+                               "oidcClientId":"mimos-web","sentryDsn":"http://key@localhost:9000/1"}"""
+                        )
+                    "http://localhost:8080/api/v1/public/instance" -> json(instanceJson())
+                    else -> respondError(HttpStatusCode.NotFound)
+                }
+            }
+            val outcome = discover("http://localhost:3000", engine, allowLocalhostHttp = true)
+            assertEquals(
+                "http://key@localhost:9000/1",
+                (outcome as Discovery.Connected).instance.config.sentryDsn,
+            )
+        }
 
     @Test
     fun `an HTML page is not Mimos`() = runTest {

@@ -23,6 +23,7 @@ appauth = "0.11.1"
 datastore = "1.3.0"
 camerax = "1.7.0"
 zxingCpp = "3.2.2"
+sentry = "8.69.0"
 
 [libraries]
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
@@ -36,6 +37,7 @@ appauth = { module = "net.openid:appauth", version.ref = "appauth" }
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
 androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
+sentry-android = { module = "io.sentry:sentry-android-core", version.ref = "sentry" }
 zxing-cpp = { module = "io.github.zxing-cpp:android", version.ref = "zxingCpp" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }

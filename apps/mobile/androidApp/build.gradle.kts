@@ -114,6 +114,9 @@ dependencies {
     implementation(libs.ktor.client.okhttp)
     implementation(libs.appauth)
     implementation(libs.androidx.datastore.preferences)
+    // Error reports to the operator's own tracker, started only when the connected instance names
+    // one (ADR-0043). The core module: no NDK, no session replay.
+    implementation(libs.sentry.android)
     implementation(libs.androidx.lifecycle.viewmodel)
     // Newer than activity-compose brings: 2.9's lint checks fail to load in this
     // lint (ObsoleteLintCustomCheck).
