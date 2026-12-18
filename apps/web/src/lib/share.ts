@@ -18,7 +18,11 @@ export function shareLink(appUrl: string, token: string): string {
   return `${appUrl.replace(/\/+$/, "")}${sharedPath(token)}`;
 }
 
-/** A request URL with a share token replaced, for logs: the token is the whole credential of its link. */
+/**
+ * A request URL with a share token replaced, for logs and traces: the token is
+ * the whole credential of its link. Covers the API's `/shared-recipes/<token>`
+ * and the web's own `/shared/<token>` and `/app/shared/<token>`.
+ */
 export function redactShareToken(url: string): string {
-  return url.replace(/(\/shared-recipes\/)[^/?#]+/, "$1{token}");
+  return url.replace(/(\/(?:shared-recipes|shared)\/)[^/?#\s]+/g, "$1{token}");
 }

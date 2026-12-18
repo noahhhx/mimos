@@ -28,6 +28,16 @@ describe("share paths", () => {
     assert.equal(redactShareToken(`${api}/public/recipes/soup?q=a`), `${api}/public/recipes/soup?q=a`);
   });
 
+  it("redacts the token from the web's own share addresses too", () => {
+    assert.equal(redactShareToken(`/shared/${TOKEN}`), "/shared/{token}");
+    assert.equal(
+      redactShareToken(`GET /shared/${TOKEN}/recipes/${RECIPE}?x=1`),
+      `GET /shared/{token}/recipes/${RECIPE}?x=1`,
+    );
+    assert.equal(redactShareToken(`/app/shared/${TOKEN}`), "/app/shared/{token}");
+    assert.equal(redactShareToken("GET /shared/[token]"), "GET /shared/{token}");
+  });
+
   it("imports from a page sign-in can return to", () => {
     assert.equal(returnPath({ returnTo: importPath(TOKEN) }), `/app/shared/${TOKEN}`);
   });
