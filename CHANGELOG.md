@@ -16,6 +16,7 @@ Versions follow [Semantic Versioning](https://semver.org).
   page fails.
 - Android: when your server's admin set up error reports, the app sends
   crashes to their tracker.
+- Search your ingredients by name on the web app's Ingredients page.
 
 ## [0.1.5] - 2026-12-18
 

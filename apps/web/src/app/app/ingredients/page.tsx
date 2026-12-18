@@ -9,6 +9,7 @@ import { NewIngredient } from "@/components/new-ingredient";
 import { PageHeader } from "@/components/page-header";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { apiClient } from "@/lib/api";
+import { containsAtWordStart } from "@/lib/catalog-match";
 
 type Load<T> = { state: "loading" } | { state: "error" } | { state: "ok"; data: T };
 
@@ -29,6 +30,7 @@ export default function IngredientsPage() {
   const [ingredients, setIngredients] = useState<Load<CatalogIngredient[]>>({ state: "loading" });
   const [open, setOpen] = useState<null | "new" | string>(null);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
 
   const subject = user?.profile.sub ?? null;
   useEffect(() => {
@@ -64,6 +66,10 @@ export default function IngredientsPage() {
         : current,
     );
     setOpen(null);
+    // A search that would hide what was just saved makes it look lost.
+    if (!containsAtWordStart(entry.name, query)) {
+      setQuery("");
+    }
   };
 
   const remove = async (entry: CatalogIngredient) => {
@@ -81,6 +87,14 @@ export default function IngredientsPage() {
     );
     setOpen((current) => (current === entry.slug ? null : current));
   };
+
+  // The row being edited stays, even when its new name no longer matches.
+  const shown =
+    ingredients.state === "ok"
+      ? ingredients.data.filter(
+          (entry) => query.trim() === "" || open === entry.slug || containsAtWordStart(entry.name, query),
+        )
+      : [];
 
   return (
     <>
@@ -111,8 +125,20 @@ export default function IngredientsPage() {
         </p>
       )}
       {ingredients.state === "ok" && ingredients.data.length > 0 && (
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search by name…"
+          aria-label="Search ingredients"
+        />
+      )}
+      {ingredients.state === "ok" && ingredients.data.length > 0 && shown.length === 0 && (
+        <p className="muted">Nothing matches "{query.trim()}".</p>
+      )}
+      {shown.length > 0 && (
         <ul className="ingredient-list">
-          {ingredients.data.map((entry) =>
+          {shown.map((entry) =>
             open === entry.slug ? (
               <li key={entry.slug}>
                 <NewIngredient
