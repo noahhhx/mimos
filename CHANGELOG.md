@@ -4,6 +4,19 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+- Self-hosting: send metrics, traces, errors, and logs to your own tools
+  (Prometheus, any OTLP collector, Sentry or GlitchTip), all off until you
+  set `OTEL_EXPORTER_OTLP_ENDPOINT` or `SENTRY_DSN`. Read
+  [Monitoring](monitoring.md).
+- Self-hosting: the API's Prometheus metrics are on port 8082, which the
+  stack doesn't publish. Health stays at `/actuator/health` on the API's
+  port.
+- Self-hosting: the stack logs one JSON object per line, with trace IDs.
+- The web app shows a short error page, with a way to try again, when a
+  page fails.
+- Android: when your server's admin set up error reports, the app sends
+  crashes to their tracker.
+
 ## [0.1.5] - 2026-12-18
 
 - Change and remove items on the shopping list, including the ones Mimos

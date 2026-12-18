@@ -140,6 +140,13 @@ docker compose cp country-week:/data/country-week.db country-week.db
 Each user can also export their own data (see
 [Your data](guide/your-data.md)).
 
+## Monitoring
+
+Metrics, traces, errors, and logs can go to your own tools. Nothing is sent
+unless you set a variable (see [Monitoring](monitoring.md)). The API logs
+JSON lines, and its metrics are on port 8082, which the stack doesn't
+publish.
+
 ## Plugins
 
 The stack registers the reference plugin, Country of the Week. A

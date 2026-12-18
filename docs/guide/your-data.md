@@ -19,6 +19,14 @@ and your own log.
 It leaves out which [plugins](plugins.md) are on, since those depend on
 the server. Turn them on again after you import.
 
+## Error reports
+
+Your server's admin may collect error reports in a tracker of their own.
+A report holds the error and where in the code it happened. It leaves out
+who you are and the page you were on. An error message can still quote
+what the server was working on, such as a value a failed save rejected.
+The Android app does the same. Mimos sends nothing to its authors.
+
 ## Importing
 
 **Import** restores an export into your account, on this server or another.
