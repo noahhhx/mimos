@@ -1,0 +1,1773 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The Mimos user guide: a free recipe library, your own recipes, meal planning, shopping lists, and a food log. Use it, or host it yourself.">
+      
+      
+      
+        <link rel="canonical" href="https://noahhhx.github.io/mimos/0.1.5/guide/recipes/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../planning/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Recipes - Mimos</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/mimos.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#recipes" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Mimos" class="md-header__button md-logo" aria-label="Mimos" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Mimos
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Recipes
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 2a8 8 0 0 1 8 8 8 8 0 0 1-8 8z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 2a8 8 0 0 1 8 8 8 8 0 0 1-8 8z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/noahhhx/mimos" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    noahhhx/mimos
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Using Mimos
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../self-hosting/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Self-hosting
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../plugins/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Writing a plugin
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../changelog/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Mimos" class="md-nav__button md-logo" aria-label="Mimos" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Mimos
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/noahhhx/mimos" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    noahhhx/mimos
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using Mimos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Using Mimos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipes
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#tabs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tabs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tabs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#making-a-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Making a tab
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-gallery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The gallery
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#opening-recipes-on-a-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Opening Recipes on a tab
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#editing-and-deleting-a-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editing and deleting a tab
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tabs-in-the-android-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tabs in the Android app
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hiding-a-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hiding a tab
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cooking-from-a-recipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cooking from a recipe
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#writing-your-own-recipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Writing your own recipe
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Writing your own recipe">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-nutrition-is-calculated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How nutrition is calculated
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#your-ingredients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Your ingredients
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#using-one-of-your-recipes-as-an-ingredient" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using one of your recipes as an ingredient
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pictures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pictures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rating-a-recipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rating a recipe
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#editing-and-deleting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editing and deleting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sharing-a-recipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sharing a recipe
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sharing-the-library" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sharing the library
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planning a week
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shopping-list/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shopping list
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../log/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Food log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fuel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fuel targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../household/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Household
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../your-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../android-app/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android app
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../plugins/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a plugin
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Writing a plugin
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plugins/country-week/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Country of the Week
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#tabs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tabs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tabs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#making-a-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Making a tab
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-gallery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The gallery
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#opening-recipes-on-a-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Opening Recipes on a tab
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#editing-and-deleting-a-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editing and deleting a tab
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tabs-in-the-android-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tabs in the Android app
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hiding-a-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hiding a tab
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cooking-from-a-recipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cooking from a recipe
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#writing-your-own-recipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Writing your own recipe
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Writing your own recipe">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-nutrition-is-calculated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How nutrition is calculated
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#your-ingredients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Your ingredients
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#using-one-of-your-recipes-as-an-ingredient" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using one of your recipes as an ingredient
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pictures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pictures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rating-a-recipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rating a recipe
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#editing-and-deleting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editing and deleting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sharing-a-recipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sharing a recipe
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sharing-the-library" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sharing the library
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/noahhhx/mimos/edit/main/docs/guide/recipes.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.06 9 .94.94L5.92 19H5v-.92zm3.6-6c-.25 0-.51.1-.7.29l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.2-.2-.45-.29-.71-.29m-3.6 3.19L3 17.25V21h3.75L17.81 9.94z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="recipes">Recipes<a class="headerlink" href="#recipes" title="Permanent link">&para;</a></h1>
+<p>Open <strong>Recipes</strong> for your recipe book. It has two tabs, plus any
+<a href="#tabs">tabs you add</a>:</p>
+<ul>
+<li><strong>My recipes</strong>: recipes you and your <a href="../household/">household</a> wrote.
+  Only your household sees them. A recipe someone else added says <strong>Added
+  by</strong> them.</li>
+<li><strong>Library</strong>: free recipes for everyone on this server, signed in or not.</li>
+</ul>
+<p>Search looks through titles, descriptions, tags, and ingredient names in
+the current tab, so "beef" also finds a chili made with beef mince.
+<strong>Sort by</strong> orders by title (the default), date added, or date edited.</p>
+<p>Tag buttons show every tag in the current tab. Press one to show only
+recipes with that tag; press more to narrow further, since a recipe must
+have every chosen tag. Press a tag again, or <strong>Clear tags</strong>, to widen the
+list. Tab counts stay totals. A tab can offer only some of its tags; see
+<a href="#making-a-tab">Making a tab</a>.</p>
+<p><img alt="The recipe book, showing the Library tab" src="../../assets/screenshots/recipes.png" /></p>
+<h2 id="tabs">Tabs<a class="headerlink" href="#tabs" title="Permanent link">&para;</a></h2>
+<p>Add tabs to sort recipes the way you cook, like "Weekend brunch" or
+"Soups and stews". A tab holds:</p>
+<ul>
+<li>recipes you pick for it, from yours and the library, and</li>
+<li>every recipe with any of the tab's tags, including ones you tag later.</li>
+</ul>
+<p>A recipe can be in several tabs. Tabs belong to your
+<a href="../household/">household</a>: everyone in it sees and edits the same tabs.</p>
+<h3 id="making-a-tab">Making a tab<a class="headerlink" href="#making-a-tab" title="Permanent link">&para;</a></h3>
+<ol>
+<li>In <strong>Recipes</strong>, choose <strong>+ New tab</strong>.</li>
+<li>Give it a name. Two tabs in a household can't share a name.</li>
+<li>Optional: under <strong>Picture</strong>, choose <strong>Choose picture</strong> for a gallery
+   cover. Mimos shrinks it like <a href="#pictures">recipe pictures</a>.</li>
+<li>Under <strong>Tags</strong>, press the tags the tab gathers by. To use a tag no
+   recipe has yet, type it in <strong>New tag</strong> and choose <strong>Add tag</strong>.</li>
+<li>Optional: under <strong>Filters</strong>, press the tags this tab offers as tag
+   buttons. Choose none to show every tag. A chosen tag that no recipe in
+   the tab has isn't shown.</li>
+<li>Under <strong>Recipes</strong>, tick recipes to keep in the tab whatever their tags.
+   Search to find one.</li>
+<li>Optional: tick <strong>Open Recipes on this tab</strong>.</li>
+<li>Choose <strong>Create tab</strong>.</li>
+</ol>
+<p><img alt="The tab form, with a cover, a tag, and two picked recipes" src="../../assets/screenshots/recipe-tabs-form.png" /></p>
+<p>A tab can start empty and be filled later.</p>
+<h3 id="the-gallery">The gallery<a class="headerlink" href="#the-gallery" title="Permanent link">&para;</a></h3>
+<p>With tabs, Recipes opens on a gallery of them, and the tab bar gains
+<strong>Tabs</strong> to bring it back. Each tile shows the tab's cover, name, and
+recipe count. The last tile, <strong>New tab</strong>, makes another.</p>
+<p><img alt="The gallery of tabs, one marked Default" src="../../assets/screenshots/recipe-tabs-gallery.png" /></p>
+<p>Choose a tile or the tab's name to open it. Its recipes are listed like
+<strong>My recipes</strong>, with the same search, sort, and tags.</p>
+<p><img alt="A tab open, listing its recipes" src="../../assets/screenshots/recipe-tab.png" /></p>
+<h3 id="opening-recipes-on-a-tab">Opening Recipes on a tab<a class="headerlink" href="#opening-recipes-on-a-tab" title="Permanent link">&para;</a></h3>
+<p>To skip the gallery, open a tab and choose <strong>Open by default</strong>, or tick
+<strong>Open Recipes on this tab</strong> in its form. The gallery marks that tile
+<strong>Default</strong>. Choose <strong>Open by default</strong> again to undo it. The default is
+yours: others in your household can pick a different one.</p>
+<h3 id="editing-and-deleting-a-tab">Editing and deleting a tab<a class="headerlink" href="#editing-and-deleting-a-tab" title="Permanent link">&para;</a></h3>
+<p>Open the tab and choose <strong>Edit tab</strong>, change what you like, and choose
+<strong>Save</strong>. For the cover, choose <strong>Replace picture</strong> or <strong>Remove
+picture</strong>. If something can't be saved, the form stays open and says why.</p>
+<p><strong>Delete tab</strong> in its form leaves its recipes alone. With no tabs left,
+Recipes opens on <strong>My recipes</strong> again.</p>
+<p>Tabs travel with your recipes in <a href="../your-data/">your export</a>.</p>
+<h3 id="tabs-in-the-android-app">Tabs in the Android app<a class="headerlink" href="#tabs-in-the-android-app" title="Permanent link">&para;</a></h3>
+<p>Tap <strong>+ New tab</strong> beside <strong>+ New recipe</strong>, name the tab, and pick a cover
+from your photos or the camera. The tab bar scrolls sideways past <strong>My
+recipes</strong> and <strong>Library</strong>.</p>
+<p><img alt="The app's Recipes tab, showing the gallery of two tabs with covers" src="../../assets/screenshots/android-recipe-tabs.png" /></p>
+<h3 id="hiding-a-tab">Hiding a tab<a class="headerlink" href="#hiding-a-tab" title="Permanent link">&para;</a></h3>
+<p>Open a tab and press <strong>Hide tab</strong> to drop it from the tab bar, even
+<strong>Library</strong>. The bar then ends with <strong>Show hidden</strong>, which lists hidden tabs
+again, dimmed; <strong>Hide again</strong> puts them away. To bring a tab back, open
+it and press <strong>Hide tab</strong> again. Hiding is per browser, and <strong>Tabs</strong> can't
+be hidden. If <strong>My recipes</strong> is hidden, Recipes opens on <strong>Library</strong>.</p>
+<h2 id="cooking-from-a-recipe">Cooking from a recipe<a class="headerlink" href="#cooking-from-a-recipe" title="Permanent link">&para;</a></h2>
+<p>Open a recipe to cook from it: ingredients on the left, method on the
+right, and servings, times, tags, and nutrition per serving at the top.</p>
+<p><img alt="A recipe open for cooking, with ingredients beside the method" src="../../assets/screenshots/recipe.png" /></p>
+<p>Tap an ingredient or step to tick it off. Ticks last until you close the
+browser tab.</p>
+<p>To cook for more or fewer people, use <strong>−</strong> and <strong>+</strong> above the
+ingredients. A recipe for 4 shows half the amounts at 2 servings.
+Ingredients without an amount stay as they are, and nutrition stays per
+serving. <strong>Reset</strong> goes back to the recipe's servings. Scaling changes
+only this view. The Android app has the same control on the Ingredients
+tab.</p>
+<p><img alt="A recipe for 4 scaled to 5 servings, with the amounts raised to match" src="../../assets/screenshots/recipe-scaled.png" /></p>
+<p><a href="#pictures">Pictures</a> show in a row above the description. Scroll it
+sideways.</p>
+<p><img alt="A recipe with three pictures above its description" src="../../assets/screenshots/recipe-pictures.png" /></p>
+<h2 id="writing-your-own-recipe">Writing your own recipe<a class="headerlink" href="#writing-your-own-recipe" title="Permanent link">&para;</a></h2>
+<ol>
+<li>In <strong>Recipes</strong>, choose <strong>+ New recipe</strong>.</li>
+<li>Give it a title, a short description, and servings. Prep and cook
+   minutes and tags are optional; separate tags with commas.</li>
+<li>Add ingredients, one per line. Type a name and pick it from the list;
+   put how it's prepared, like "minced", in <strong>Note</strong>. Give an amount and
+   pick a unit. Leave the amount blank for things you don't measure, like
+   "salt, to taste", and use <strong>pieces</strong> for things you count, like "2
+   eggs".</li>
+<li>If an ingredient isn't listed, choose <strong>+ Add "…" as a new
+   ingredient</strong> and copy its calories, protein, carbs, and fat from the
+   label. Only your household sees it, and any of your recipes can use it.
+   Mimos says what each ingredient matched; choose <strong>Don't count it</strong> if
+   the match is wrong. <strong>Up</strong>, <strong>Down</strong>, and <strong>Remove</strong> reorder or delete a
+   line.</li>
+<li>Under <strong>Nutrition per serving</strong>, keep <strong>Calculate from ingredients</strong>
+   or choose <strong>Enter it myself</strong> to type it. Your <a href="../log/">food log</a> uses
+   it.</li>
+<li>Add the steps in order, then choose <strong>Create recipe</strong>.</li>
+</ol>
+<p><img alt="The new recipe form" src="../../assets/screenshots/recipe-new.png" /></p>
+<h3 id="how-nutrition-is-calculated">How nutrition is calculated<a class="headerlink" href="#how-nutrition-is-calculated" title="Permanent link">&para;</a></h3>
+<p>Mimos keeps a shared list of common ingredients with their calories,
+protein, carbs, and fat, next to the ones you add. An ingredient counts
+when it matches one and uses a unit that ingredient allows:</p>
+<table>
+<thead>
+<tr>
+<th>The ingredient is measured by</th>
+<th>Use these units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Weight</td>
+<td><code>g</code>, <code>kg</code></td>
+</tr>
+<tr>
+<td>Volume</td>
+<td><code>ml</code>, <code>l</code>, <code>tsp</code> (5 ml), <code>tbsp</code> (15 ml)</td>
+</tr>
+<tr>
+<td>Count</td>
+<td><code>pieces</code>, like "2 eggs"</td>
+</tr>
+</tbody>
+</table>
+<p>Units are metric only: write "250 g flour", not "2 cups flour". A recipe
+written earlier keeps its old unit, and that line doesn't count until you
+change it. The form says which lines don't count, which units would, and
+how many ingredients are counted. Ingredients without an amount add
+nothing.</p>
+<p>Nutrition is calculated each time the recipe is shown, so better
+ingredient data improves your recipes. Meals you already logged keep their
+nutrition. Library recipes work the same way.</p>
+<p>Your recipes can be planned, shopped for, and logged like library
+recipes.</p>
+<h3 id="your-ingredients">Your ingredients<a class="headerlink" href="#your-ingredients" title="Permanent link">&para;</a></h3>
+<p>Open <strong>Ingredients</strong> to see the ingredients you added, beyond the shared
+ones. Choose <strong>Add ingredient</strong>, then give its name, what its nutrition is
+for (100 g, 100 ml, or one piece), and the four values from its label. Use
+<strong>Edit</strong> to change one and <strong>Delete</strong> to remove it. Recipe lines that use a
+deleted ingredient stay, but stop counting toward nutrition. Your household
+shares these ingredients.</p>
+<p>You can also add one from a recipe's ingredient search.</p>
+<h3 id="using-one-of-your-recipes-as-an-ingredient">Using one of your recipes as an ingredient<a class="headerlink" href="#using-one-of-your-recipes-as-an-ingredient" title="Permanent link">&para;</a></h3>
+<p>A recipe can use another of yours, like a sandwich made with your
+focaccia. Type the recipe's name in an ingredient line. Your recipes
+appear marked <strong>Your recipe</strong>, with calories per serving. Pick one, then
+give the amount in <strong>servings</strong> ("2 servings focaccia") or <strong>recipe</strong>,
+all of it: "1 recipe" of a focaccia that makes 6 servings is 6 servings.
+The recipe page shows a whole-recipe line as "1x Focaccia".</p>
+<p><img alt="A sandwich recipe using the whole focaccia recipe" src="../../assets/screenshots/recipe-uses-recipe.png" /></p>
+<p>The line counts the other recipe's current nutrition per serving, so
+changing the focaccia changes the sandwich. A line doesn't count when:</p>
+<ul>
+<li>its unit is anything but servings or recipe, or</li>
+<li>the other recipe's nutrition isn't known yet, because you left some of
+  it blank or none of its ingredients count.</li>
+</ul>
+<p>The ingredient links to the recipe it uses, and a trail above the recipe
+shows the way you came, like "Recipes › Sandwich › Focaccia". Choose a
+recipe in the trail to go back, with its ticks as you left them. If you
+delete the used recipe, the line stays but no longer counts. A recipe
+can't use itself, or one that already uses it. Your shopping list shows
+the line as written ("2 servings focaccia"), not the focaccia's
+ingredients.</p>
+<h2 id="pictures">Pictures<a class="headerlink" href="#pictures" title="Permanent link">&para;</a></h2>
+<p>Your recipes can have up to 8 pictures. Library recipes have none.</p>
+<ol>
+<li>Open the recipe and choose <strong>Edit</strong>, or start a new recipe.</li>
+<li>Under <strong>Pictures</strong>, choose <strong>Add pictures</strong> and pick JPEG, PNG, or
+   WebP files.</li>
+<li>Choose <strong>Save</strong>, or <strong>Create recipe</strong> for a new one.</li>
+</ol>
+<p><img alt="The Pictures section of the recipe form" src="../../assets/screenshots/recipe-pictures-form.png" /></p>
+<p>Mimos shrinks each picture to at most 1600 pixels on its longest side and
+saves it as a JPEG. That also strips what the camera wrote into the file,
+like where the photo was taken. A new picture says <strong>Not saved yet</strong> until
+you save the recipe. A file the browser can't open, like an iPhone HEIC
+photo on Windows or Linux, is refused; save it as a JPEG first.</p>
+<p>Choose <strong>Remove</strong> under a picture, then save, to take it out. Pictures
+keep the order you added them. Nothing changes until you save; <strong>Cancel</strong>
+keeps them as they were. If one can't be saved, the form stays open and
+says why.</p>
+<p>Your <a href="../household/">household</a> sees the pictures, and they travel with the
+recipe in <a href="../your-data/">your export</a>.</p>
+<h2 id="rating-a-recipe">Rating a recipe<a class="headerlink" href="#rating-a-recipe" title="Permanent link">&para;</a></h2>
+<p>Open one of your recipes and choose a star, one to five. Choose another
+to change it, or the same one to clear it. Library recipes can't be
+rated.</p>
+<p><img alt="A recipe rated four stars out of five" src="../../assets/screenshots/recipe-rating.png" /></p>
+<p>A rating belongs to your <a href="../household/">household</a>: everyone sees the same
+stars, and the last rating wins. Stars show in your recipe list. Editing a
+recipe keeps its rating, and the rating travels in
+<a href="../your-data/">your export</a>.</p>
+<h2 id="editing-and-deleting">Editing and deleting<a class="headerlink" href="#editing-and-deleting" title="Permanent link">&para;</a></h2>
+<p>Open one of your recipes and choose <strong>Edit</strong> to change it, or <strong>Delete</strong> to
+remove it. Library recipes are read-only.</p>
+<h2 id="sharing-a-recipe">Sharing a recipe<a class="headerlink" href="#sharing-a-recipe" title="Permanent link">&para;</a></h2>
+<p>Open one of your recipes, choose <strong>Share by link</strong>, then <strong>Copy link</strong>. In
+the Android app, choose <strong>Share</strong> for your phone's share sheet.</p>
+<p>Anyone with the link can read the recipe without an account, including
+the recipes it uses from your <a href="../household/">household</a>, which they can
+follow. They see nothing else of your household, and not your rating.</p>
+<p>Edits show the next time someone opens the link. <strong>Stop sharing</strong> ends it
+at once, as does deleting the recipe; sharing again makes a new link.
+Anyone in your household can share or stop. Library recipes are already
+public.</p>
+<p>A signed-in friend can choose <strong>Add it to your recipes</strong> on the shared
+page; others are asked to sign in or create an account first. Mimos
+copies the recipe, the household recipes it uses, and the ingredients you
+added, with steps, tags, nutrition, and pictures. Your rating and tabs stay
+with you. The copy is theirs and doesn't follow your later changes.
+Adding again makes another copy.</p>
+<p>The Android app shares links but doesn't open them. Your friend adds the
+recipe in a browser, and it shows up in their app.</p>
+<h2 id="sharing-the-library">Sharing the library<a class="headerlink" href="#sharing-the-library" title="Permanent link">&para;</a></h2>
+<p>Every library recipe has a public page, found through <strong>Library</strong> at the
+top of any page. Send the link to anyone. Your own recipes are never
+public unless you <a href="#sharing-a-recipe">share one by link</a>.</p>
+<p><img alt="The public library" src="../../assets/screenshots/library.png" /></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Getting started">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Getting started
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../planning/" class="md-footer__link md-footer__link--next" aria-label="Next: Planning a week">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Planning a week
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Mimos is free software under the GNU GPL v3.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.footer", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
