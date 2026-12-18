@@ -58,6 +58,29 @@ narrowing the recipe 415.
 | `harness reset` | `compose down -v --remove-orphans`, which wipes the database. |
 | `harness status` | Each service's state and health, and whether its image is `fresh` or `stale` (with the changed file named). It only prints, without a run folder. |
 
+### Metrics and traces — [ADR-0043](../decisions/adr-0043-observability.md)
+
+The API's health and Prometheus metrics are on its management port, which
+the dev stack publishes on `127.0.0.1:8082` (`API_MANAGEMENT_PORT`), so
+`harness diag` and `harness loglevel` reach the actuator there, and
+`curl localhost:8082/actuator/prometheus` shows the metrics.
+
+To see traces and metrics as an operator would, add the observability
+overlay, `deploy/docker/compose.observability.yml`. It runs Grafana's
+`otel-lgtm` (Grafana, Tempo, Loki, Prometheus), sets
+`OTEL_EXPORTER_OTLP_ENDPOINT` on the API and web, and has Prometheus scrape
+`api:8082`. The harness does not add it, so use compose directly, with a
+project name of your own if another stack runs:
+
+```bash
+docker compose -f deploy/docker/compose.yml -f deploy/docker/compose.observability.yml up -d --wait
+```
+
+Open Grafana at <http://localhost:3001> (`GRAFANA_PORT`, no sign-in):
+Explore with Tempo for traces (a page's trace spans `mimos-web` and
+`mimos-api`) and with Prometheus for metrics. To try error reports, set
+`SENTRY_DSN` on the API or web to a tracker or a local listener.
+
 ### Driving the app — steps [1](step-1-stack-and-api.md) and [2](step-2-browser.md)
 
 | Command | What it does |

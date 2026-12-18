@@ -65,7 +65,7 @@ async function stackPart(run: Run, now: Date): Promise<Part> {
 async function apiPart(run: Run): Promise<Part> {
   const problems: string[] = [];
   const skipped: string[] = [];
-  const health = await send("GET", new URL("/actuator/health", endpoints().api), { Accept: "application/json" });
+  const health = await send("GET", new URL("/actuator/health", endpoints().management), { Accept: "application/json" });
   writeRunFile(run, "diag/actuator/health.json", json(redactJson(JSON.parse(health.body))));
   const status = (JSON.parse(health.body) as { status?: string }).status ?? `HTTP ${health.status}`;
   if (status !== "UP")

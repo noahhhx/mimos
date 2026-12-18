@@ -21,10 +21,10 @@ services:
       # default stack keeps human-readable logs.
       LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
       # Diagnostics for `harness diag` and `harness loglevel`. Every actuator
-      # endpoint but health already requires a bearer token (SecurityConfig);
-      # any valid token will do here. heapdump is deliberately left out: it
-      # holds secrets and is large.
-      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,mappings,env,configprops,loggers,metrics,threaddump,flyway
+      # endpoint but health and prometheus already requires a bearer token
+      # (SecurityConfig); any valid token will do here. heapdump is
+      # deliberately left out: it holds secrets and is large.
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,prometheus,info,mappings,env,configprops,loggers,metrics,threaddump,flyway
       # Boot masks every env/configprops value by default, which leaves
       # nothing to diagnose; the harness redacts secret-named keys before
       # writing the snapshot instead.
