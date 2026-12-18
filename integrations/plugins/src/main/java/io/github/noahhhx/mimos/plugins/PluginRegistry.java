@@ -1,5 +1,6 @@
 package io.github.noahhhx.mimos.plugins;
 
+import io.micrometer.observation.ObservationRegistry;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -24,9 +25,9 @@ public class PluginRegistry implements ApplicationRunner {
 
     private final List<Plugin> plugins;
 
-    public PluginRegistry(PluginsProperties properties) {
+    public PluginRegistry(PluginsProperties properties, ObservationRegistry observations) {
         this.plugins = properties.plugins().stream()
-                .map(registration -> new Plugin(new PluginClient(registration)))
+                .map(registration -> new Plugin(new PluginClient(registration, observations)))
                 .toList();
     }
 

@@ -3,6 +3,7 @@ package io.github.noahhhx.mimos.intervalsicu;
 import io.github.noahhhx.mimos.fueling.TrainingSession;
 import io.github.noahhhx.mimos.intervalsicu.IntervalsIcuConnections.Outcome;
 import io.github.noahhhx.mimos.intervalsicu.IntervalsIcuConnections.SyncClaim;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -52,11 +53,14 @@ public class IntervalsIcuSync {
     private final IntervalsIcuConnections connections;
     private final IntervalsIcuClient client;
     private final Clock clock;
+    private final MeterRegistry meters;
 
-    IntervalsIcuSync(IntervalsIcuConnections connections, IntervalsIcuClient client, Clock clock) {
+    IntervalsIcuSync(
+            IntervalsIcuConnections connections, IntervalsIcuClient client, Clock clock, MeterRegistry meters) {
         this.connections = connections;
         this.client = client;
         this.clock = clock;
+        this.meters = meters;
     }
 
     /**
@@ -71,6 +75,7 @@ public class IntervalsIcuSync {
 
     private void run(UUID profileId, SyncClaim claim) {
         Outcome outcome = fetch(profileId, claim.credentials());
+        meters.counter("mimos.intervals.sync", "outcome", outcomeName(outcome)).increment();
         try {
             connections.record(profileId, claim, outcome, clock.instant());
         } catch (DataAccessException e) {
@@ -109,6 +114,14 @@ public class IntervalsIcuSync {
                 .forEach(session -> sessions.putIfAbsent(session.id(), session));
         return new Outcome.Synced(
                 from, to, List.copyOf(sessions.values()), IntervalsIcuTranslator.hints(records, record));
+    }
+
+    private static String outcomeName(Outcome outcome) {
+        return switch (outcome) {
+            case Outcome.Synced synced -> "synced";
+            case Outcome.Refused refused -> "refused";
+            case Outcome.Failed failed -> failed.retryAt() == null ? "failed" : "rate_limited";
+        };
     }
 
     private Outcome failure(IcuResult<?> result) {

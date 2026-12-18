@@ -100,15 +100,51 @@ server:
 logging:
   pattern:
     # Every line logged while a request runs carries its X-Request-Id
-    # (RequestLoggingFilter puts it in the MDC); structured formats
-    # (LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs) get it as a requestId field.
-    correlation: "%correlationId{requestId(36)}"
+    # (RequestLoggingFilter puts it in the MDC) and the trace and span IDs of
+    # the request's trace; structured formats
+    # (LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs) get them as fields.
+    correlation: "%correlationId{requestId(36),traceId(32),spanId(16)}"
 
+# Observability (ADR-0043). Metrics, traces and errors leave only when the
+# operator sets the variable that points them at a backend.
 management:
+  server:
+    # Metrics and the health details live on their own port, which the
+    # selfhost compose file does not publish: the API's own port sits on a
+    # public hostname. 8081 is Keycloak's.
+    port: 8082
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,prometheus
   endpoint:
     health:
       show-details: always
+      group:
+        # The API's own port keeps answering /actuator/health with a bare
+        # status, so a compose file that probes it there keeps working.
+        probe:
+          include: "*"
+          show-details: never
+          additional-path: "server:/actuator/health"
+  tracing:
+    sampling:
+      probability: 1.0
+  # Traces go out over OTLP when OTEL_EXPORTER_OTLP_ENDPOINT is set. Spring
+  # Boot maps that variable to the tracing exporter; metrics and logs have
+  # their own paths (Prometheus, stdout), so their OTLP exporters stay off.
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  logging:
+    export:
+      otlp:
+        enabled: false
+
+# Errors reach any Sentry-protocol tracker when SENTRY_DSN is set; an empty
+# DSN keeps the SDK off. No personal data, and no Sentry tracing.
+sentry:
+  dsn: ${SENTRY_DSN:}
+  release: "@project.version@"
+  send-default-pii: false

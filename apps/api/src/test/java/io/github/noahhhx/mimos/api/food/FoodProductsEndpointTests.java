@@ -65,6 +65,16 @@ class FoodProductsEndpointTests extends ApiIntegrationTestSupport {
     }
 
     @Test
+    void theLookupSendsNoTraceHeadersToOpenFoodFacts() {
+        product("3017620422003");
+
+        assertThat(openFoodFacts.paths()).isNotEmpty();
+        assertThat(openFoodFacts.traceHeaders())
+                .as("a third party gets no trace context (ADR-0043)")
+                .isEmpty();
+    }
+
+    @Test
     void aSolidComesBackPer100Grams() {
         JsonNode nutella = product("3017620422003");
 

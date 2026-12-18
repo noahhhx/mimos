@@ -38,7 +38,7 @@ public final class RequestLoggingFilter extends OncePerRequestFilter {
     public static final String MDC_KEY = "requestId";
 
     private static final Pattern VALID_ID = Pattern.compile("[A-Za-z0-9._-]{1,64}");
-    /** A share token is the whole credential of its link, so it never reaches the log. */
+    /** A share token is the whole credential of its link, so it never reaches the log or a trace. */
     private static final Pattern SHARE_TOKEN = Pattern.compile("(/shared-recipes/)[^/?]+");
 
     private static final String FAILURE_ATTRIBUTE = RequestLoggingFilter.class.getName() + ".FAILURE";
@@ -58,6 +58,11 @@ public final class RequestLoggingFilter extends OncePerRequestFilter {
      */
     public static void recordFailure(HttpServletRequest request, Exception exception) {
         request.setAttribute(FAILURE_ATTRIBUTE, exception);
+    }
+
+    /** Replaces a share link's token, wherever the text names one, with a placeholder. */
+    static String redactShareToken(String text) {
+        return SHARE_TOKEN.matcher(text).replaceFirst("$1{token}");
     }
 
     static boolean isValid(@Nullable String id) {
@@ -99,7 +104,7 @@ public final class RequestLoggingFilter extends OncePerRequestFilter {
 
     private static void logAccess(
             HttpServletRequest request, int status, long durationMs, @Nullable Exception failure) {
-        String uri = SHARE_TOKEN.matcher(request.getRequestURI()).replaceFirst("$1{token}");
+        String uri = redactShareToken(request.getRequestURI());
         String path = request.getQueryString() == null ? uri : uri + "?" + request.getQueryString();
         String contentType = orNone(request.getContentType());
         String accept = orNone(request.getHeader("Accept"));
