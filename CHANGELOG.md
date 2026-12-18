@@ -4,6 +4,8 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+## [0.1.5] - 2026-12-18
+
 - Change and remove items on the shopping list, including the ones Mimos
   generated from your plan. The web app marks items you added with a tag.
 - The shopping list says in words when it was generated.
@@ -86,6 +88,7 @@ you eat.
 - The Android app (#2): sign in to your server and use Mimos on your phone.
 - Self-host Mimos with its own sign-in server.
 
+[0.1.5]: https://github.com/noahhhx/mimos/releases/tag/v0.1.5
 [0.1.4]: https://github.com/noahhhx/mimos/releases/tag/v0.1.4
 [0.1.3]: https://github.com/noahhhx/mimos/releases/tag/v0.1.3
 [0.1.2]: https://github.com/noahhhx/mimos/releases/tag/v0.1.2
