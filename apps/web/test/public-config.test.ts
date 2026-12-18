@@ -36,6 +36,14 @@ describe("publicConfigFromEnv", () => {
     });
   });
 
+  it("publishes the error-report address only when SENTRY_DSN is set", () => {
+    assert.ok(!("sentryDsn" in publicConfigFromEnv({ SENTRY_DSN: "  " })));
+    assert.equal(
+      publicConfigFromEnv({ SENTRY_DSN: " https://key@errors.example.home/1 " }).sentryDsn,
+      "https://key@errors.example.home/1",
+    );
+  });
+
   it("offers sign-up when MIMOS_SIGNUP is unset, blank, or open in any case", () => {
     for (const value of [undefined, "", "  ", "open", " OPEN ", "Open"]) {
       assert.equal(

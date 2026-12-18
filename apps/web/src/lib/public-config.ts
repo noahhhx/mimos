@@ -19,6 +19,12 @@ export type PublicConfig = {
   appUrl: string;
   /** Whether the web offers Create account. Keycloak's realm decides whether registration works. */
   signup: SignupPolicy;
+  /**
+   * Where the browser and the Android app send their error reports (the
+   * operator's SENTRY_DSN). Absent when the operator set none, and then
+   * nothing is loaded or sent (ADR-0043).
+   */
+  sentryDsn?: string;
 };
 
 /** The global `/runtime-config.js` sets in the browser. */
@@ -34,12 +40,14 @@ export const DEFAULT_PUBLIC_CONFIG: PublicConfig = {
 };
 
 export function publicConfigFromEnv(env: Record<string, string | undefined>): PublicConfig {
+  const sentryDsn = env.SENTRY_DSN?.trim();
   return {
     apiUrl: url(env.MIMOS_API_URL) ?? DEFAULT_PUBLIC_CONFIG.apiUrl,
     oidcAuthority: url(env.MIMOS_OIDC_AUTHORITY) ?? DEFAULT_PUBLIC_CONFIG.oidcAuthority,
     oidcClientId: env.MIMOS_OIDC_CLIENT_ID?.trim() || DEFAULT_PUBLIC_CONFIG.oidcClientId,
     appUrl: url(env.MIMOS_APP_URL) ?? DEFAULT_PUBLIC_CONFIG.appUrl,
     signup: signupPolicy(env.MIMOS_SIGNUP),
+    ...(sentryDsn ? { sentryDsn } : {}),
   };
 }
 

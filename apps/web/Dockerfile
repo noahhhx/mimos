@@ -31,7 +31,12 @@ FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f
 RUN addgroup --system --gid 1001 mimos \
  && adduser --system --uid 1001 --ingroup mimos --home /app mimos
 
+# A release tag's version (CI's publish job), named in error reports
+# (ADR-0043). Empty for a local build.
+ARG MIMOS_VERSION=
+
 WORKDIR /app
+ENV SENTRY_RELEASE=$MIMOS_VERSION
 ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0

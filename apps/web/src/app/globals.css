@@ -473,6 +473,10 @@ main.wrap {
   margin: 0 0 32px;
 }
 
+.card + .cta {
+  margin-top: 24px;
+}
+
 /* ---------- Split page: rail + main (components/split-page.tsx) ---------- */
 
 .split {

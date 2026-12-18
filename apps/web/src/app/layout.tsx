@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import Script from "next/script";
 
 import { AuthProvider } from "@/components/auth-provider";
+import { ErrorReporting } from "@/components/error-reporting";
 import { SiteHeader } from "@/components/site-header";
 
 import "./globals.css";
@@ -97,6 +98,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {/* Site-wide so the header's profile menu sees who is signed in. */}
+        <ErrorReporting />
         <AuthProvider>
           <SiteHeader />
           <main className="wrap">{children}</main>
