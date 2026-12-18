@@ -2,6 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-11-16
+- Amended by ADR-0043: crash reports may go to a tracker the server's operator
+  names
 
 ## Context
 

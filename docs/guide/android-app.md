@@ -43,6 +43,10 @@ Three tabs are laid out for one-handed use:
 ![The app's Log tab on today, with two entries and the Log something else and Scan buttons along the bottom](../assets/screenshots/android-log.png){ width="300" }
 ![A recipe in the app, showing its ingredients with the feta ticked](../assets/screenshots/android-recipe.png){ width="300" }
 
+If your server's admin collects error reports, the app sends them to
+their tracker when it crashes. It sends no usage data, and no details
+about you.
+
 **Settings** has no web match. It holds light or dark, your server and
 its version, **Change server**, and the app's version and licences.
 

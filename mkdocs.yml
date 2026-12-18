@@ -108,7 +108,9 @@ nav:
       - AI agents: guide/agents.md
       - Your data: guide/your-data.md
       - Android app: guide/android-app.md
-  - Self-hosting: self-hosting.md
+  - Self-hosting:
+      - self-hosting.md
+      - Monitoring: monitoring.md
   - Writing a plugin:
       - plugins/index.md
       - Country of the Week: plugins/country-week.md
