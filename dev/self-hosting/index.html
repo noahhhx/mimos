@@ -16,7 +16,7 @@
         <link rel="prev" href="../guide/android-app/">
       
       
-        <link rel="next" href="../plugins/">
+        <link rel="next" href="../monitoring/">
       
       
         
@@ -267,17 +267,20 @@
     
   
   
-    <li class="md-tabs__item md-tabs__item--active">
-      <a href="./" class="md-tabs__link">
-        
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
   
   
     
   
   Self-hosting
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -776,6 +779,69 @@
   
   
   
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Self-hosting
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
     <li class="md-nav__item md-nav__item--active">
       
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
@@ -940,6 +1006,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitoring
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#plugins" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1059,6 +1136,42 @@
     </ul>
   
 </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monitoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
       
     </li>
   
@@ -1320,6 +1433,17 @@
     <span class="md-ellipsis">
       
         Upgrades and backups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitoring
       
     </span>
   </a>
@@ -1633,6 +1757,11 @@ pictures are in the <code>mimos</code> database, so it and its dumps grow with t
 </span></code></pre></div>
 <p>Each user can also export their own data (see
 <a href="../guide/your-data/">Your data</a>).</p>
+<h2 id="monitoring">Monitoring<a class="headerlink" href="#monitoring" title="Permanent link">&para;</a></h2>
+<p>Metrics, traces, errors, and logs can go to your own tools. Nothing is sent
+unless you set a variable (see <a href="../monitoring/">Monitoring</a>). The API logs
+JSON lines, and its metrics are on port 8082, which the stack doesn't
+publish.</p>
 <h2 id="plugins">Plugins<a class="headerlink" href="#plugins" title="Permanent link">&para;</a></h2>
 <p>The stack registers the reference plugin, Country of the Week. A
 registered plugin is only <em>available</em>: a household turns it on in the
@@ -1806,13 +1935,13 @@ the app. Leave <strong>Web origins</strong> empty.</p>
         
         
           
-          <a href="../plugins/" class="md-footer__link md-footer__link--next" aria-label="Next: Writing a Mimos plugin">
+          <a href="../monitoring/" class="md-footer__link md-footer__link--next" aria-label="Next: Monitoring">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Writing a Mimos plugin
+                Monitoring
               </div>
             </div>
             <div class="md-footer__button md-icon">
