@@ -1,5 +1,6 @@
 package io.github.noahhhx.mimos.plugins;
 
+import io.micrometer.observation.ObservationRegistry;
 import java.net.http.HttpClient;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -26,7 +27,7 @@ final class PluginClient {
     private final PluginRegistration registration;
     private final RestClient restClient;
 
-    PluginClient(PluginRegistration registration) {
+    PluginClient(PluginRegistration registration, ObservationRegistry observations) {
         this.registration = registration;
         // Per-plugin timeout (default 2s): a slow plugin contributes
         // nothing rather than stalling the request (ADR-0006).
@@ -38,6 +39,7 @@ final class PluginClient {
         this.restClient = RestClient.builder()
                 .baseUrl(registration.url())
                 .requestFactory(requestFactory)
+                .observationRegistry(observations)
                 .build();
     }
 

@@ -3,7 +3,10 @@ package io.github.noahhhx.mimos.api.mcp;
 import static java.util.Objects.requireNonNull;
 
 import io.github.noahhhx.mimos.api.support.RequestLoggingFilter;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.observation.ObservationRegistry;
 import io.modelcontextprotocol.spec.McpSchema.CallToolResult;
+import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -13,6 +16,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.env.Environment;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -37,16 +41,25 @@ public final class ToolDispatcher {
     private final RestClient http;
     private final ObjectMapper objectMapper;
     private final Environment environment;
+    private final MeterRegistry meters;
 
-    public ToolDispatcher(ObjectMapper objectMapper, Environment environment) {
+    public ToolDispatcher(
+            ObjectMapper objectMapper,
+            Environment environment,
+            MeterRegistry meters,
+            ObservationRegistry observations) {
         // The JDK client: HttpURLConnection, the other built-in, cannot send PATCH.
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory();
         // The outer /mcp request holds a server thread while the inner one needs another;
         // with the pool exhausted, a bounded wait fails the call instead of hanging it.
         requestFactory.setReadTimeout(READ_TIMEOUT);
-        this.http = RestClient.builder().requestFactory(requestFactory).build();
+        this.http = RestClient.builder()
+                .requestFactory(requestFactory)
+                .observationRegistry(observations)
+                .build();
         this.objectMapper = objectMapper;
         this.environment = environment;
+        this.meters = meters;
     }
 
     public CallToolResult call(ToolOperation tool, Caller caller, @Nullable Map<String, Object> arguments) {
@@ -65,19 +78,33 @@ public final class ToolDispatcher {
         if (tool.hasBody() && body != null) {
             request.contentType(MediaType.APPLICATION_JSON).body(objectMapper.writeValueAsString(body));
         }
-        return request.exchange((req, response) -> {
-            int status = response.getStatusCode().value();
-            String text = new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8);
-            if (status >= 400) {
-                return CallToolResult.builder()
-                        .isError(true)
-                        .addTextContent(text.isBlank() ? "HTTP " + status : text)
-                        .build();
-            }
+        try {
+            return request.exchange((req, response) -> result(tool, response));
+        } catch (RuntimeException e) {
+            // A read timeout or an exhausted pool never gets a status to count.
+            count(tool, "error");
+            throw e;
+        }
+    }
+
+    private CallToolResult result(ToolOperation tool, ClientHttpResponse response) throws IOException {
+        int status = response.getStatusCode().value();
+        String text = new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8);
+        count(tool, status >= 400 ? "error" : "ok");
+        if (status >= 400) {
             return CallToolResult.builder()
-                    .addTextContent(text.isBlank() ? "Done." : text)
+                    .isError(true)
+                    .addTextContent(text.isBlank() ? "HTTP " + status : text)
                     .build();
-        });
+        }
+        return CallToolResult.builder()
+                .addTextContent(text.isBlank() ? "Done." : text)
+                .build();
+    }
+
+    private void count(ToolOperation tool, String outcome) {
+        meters.counter("mimos.mcp.tool.calls", "tool", tool.name(), "outcome", outcome)
+                .increment();
     }
 
     private URI uri(ToolOperation tool, Map<String, Object> args) {

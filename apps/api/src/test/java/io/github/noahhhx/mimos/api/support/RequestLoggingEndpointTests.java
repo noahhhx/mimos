@@ -77,6 +77,21 @@ class RequestLoggingEndpointTests extends ApiIntegrationTestSupport {
     }
 
     @Test
+    void anIncomingTraceContinuesIntoTheAccessLine(CapturedOutput output) {
+        String id = "traced-" + UUID.randomUUID();
+        String traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
+
+        api().get()
+                .uri("/api/v1/me")
+                .header(RequestLoggingFilter.HEADER, id)
+                .header("traceparent", "00-" + traceId + "-00f067aa0ba902b7-01")
+                .exchange((req, res) -> null);
+
+        assertThat(output.getOut().lines().filter(line -> line.contains(id)))
+                .anySatisfy(line -> assertThat(line).contains(traceId).contains("GET /api/v1/me -> 401"));
+    }
+
+    @Test
     void securityChainRejectionsAreLoggedWithTheirCause(CapturedOutput output) {
         String id = "anonymous-" + UUID.randomUUID();
 

@@ -41,6 +41,9 @@ public abstract class ApiIntegrationTestSupport {
 
     @DynamicPropertySource
     static void containerProperties(DynamicPropertyRegistry registry) {
+        // The management server's fixed port (8081) would clash between test
+        // contexts and with whatever runs on the machine.
+        registry.add("management.server.port", () -> "0");
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);

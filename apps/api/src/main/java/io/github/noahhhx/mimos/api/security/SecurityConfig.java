@@ -4,6 +4,7 @@ import io.github.noahhhx.mimos.api.support.RequestLoggingFilter;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -16,9 +17,10 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Stateless OIDC resource server. Health and the public read-only library
- * stay unauthenticated (compose probes, SEO pages), as does the protected
- * resource metadata MCP clients sign in with; everything else, including
+ * Stateless OIDC resource server. The public read-only library stays
+ * unauthenticated (SEO pages), as does the protected resource metadata MCP
+ * clients sign in with, and so do health (compose probes) and, on the
+ * management port, Prometheus metrics (scrapers); everything else, including
  * {@code /mcp} and the actuator's other endpoints, requires a bearer token.
  */
 @Configuration
@@ -48,6 +50,8 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth.requestMatchers("/actuator/health")
+                        .permitAll()
+                        .requestMatchers(EndpointRequest.to("prometheus"))
                         .permitAll()
                         // Public, read-only library access backing the SEO
                         // recipe pages (ADR-0005). A personal recipe is exposed

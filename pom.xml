@@ -38,6 +38,7 @@
         <testcontainers-keycloak.version>4.4.1</testcontainers-keycloak.version>
         <spring-ai.version>2.1.0</spring-ai.version>
         <archunit.version>1.5.1</archunit.version>
+        <sentry.version>8.69.0</sentry.version>
     </properties>
 
     <dependencyManagement>
@@ -46,6 +47,13 @@
                 <groupId>org.springframework.ai</groupId>
                 <artifactId>spring-ai-bom</artifactId>
                 <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.sentry</groupId>
+                <artifactId>sentry-bom</artifactId>
+                <version>${sentry.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>

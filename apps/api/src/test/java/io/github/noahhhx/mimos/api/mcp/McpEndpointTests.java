@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.noahhhx.mimos.api.support.ApiIntegrationTestSupport;
 import io.github.noahhhx.mimos.api.support.RequestLoggingFilter;
+import io.micrometer.core.instrument.MeterRegistry;
 import io.modelcontextprotocol.client.McpClient;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
@@ -71,6 +73,9 @@ class McpEndpointTests extends ApiIntegrationTestSupport {
 
     @Autowired
     ObjectMapper objectMapper;
+
+    @Autowired
+    MeterRegistry meters;
 
     @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
     String issuer;
@@ -254,6 +259,32 @@ class McpEndpointTests extends ApiIntegrationTestSupport {
                 output.getOut().lines().filter(line -> line.contains(id)).toList();
         assertThat(lines).anySatisfy(line -> assertThat(line).contains("POST /mcp -> 200"));
         assertThat(lines).anySatisfy(line -> assertThat(line).contains("GET /api/v1/recipes/library -> 200"));
+    }
+
+    @Test
+    void theInnerApiRequestJoinsTheMcpRequestsTraceAndToolCallsAreCounted(CapturedOutput output) {
+        String id = "mcp-trace-" + UUID.randomUUID();
+        double before = meters.counter("mimos.mcp.tool.calls", "tool", "listLibraryRecipes", "outcome", "ok")
+                .count();
+
+        try (McpSyncClient client = client(accessToken(), id)) {
+            client.callTool(new McpSchema.CallToolRequest("listLibraryRecipes", Map.of()));
+        }
+
+        Pattern trace = Pattern.compile("\\[" + id + "-([0-9a-f]{32})-");
+        Function<String, List<String>> tracesOf = marker -> output.getOut()
+                .lines()
+                .filter(line -> line.contains(marker))
+                .map(trace::matcher)
+                .filter(Matcher::find)
+                .map(matcher -> matcher.group(1))
+                .toList();
+        assertThat(tracesOf.apply("GET /api/v1/recipes/library -> 200")).hasSize(1);
+        assertThat(tracesOf.apply("POST /mcp -> 200"))
+                .contains(tracesOf.apply("GET /api/v1/recipes/library -> 200").get(0));
+        assertThat(meters.counter("mimos.mcp.tool.calls", "tool", "listLibraryRecipes", "outcome", "ok")
+                        .count())
+                .isEqualTo(before + 1);
     }
 
     @Test

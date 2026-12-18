@@ -6,6 +6,7 @@ import com.sun.net.httpserver.HttpServer;
 import io.github.noahhhx.mimos.api.support.ApiIntegrationTestSupport;
 import io.github.noahhhx.mimos.api.support.MutableClock;
 import io.github.noahhhx.mimos.api.support.TestUser;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
@@ -63,6 +64,7 @@ class IntervalsIcuSyncEndpointTests extends ApiIntegrationTestSupport {
     private static volatile int forcedStatus;
     private static volatile @Nullable String retryAfter;
     private static final List<String> requests = new CopyOnWriteArrayList<>();
+    private static final List<String> traceHeaders = new CopyOnWriteArrayList<>();
 
     /** While set, an events read waits for it, after counting down {@link #held}. */
     private static volatile @Nullable CountDownLatch hold;
@@ -79,6 +81,11 @@ class IntervalsIcuSyncEndpointTests extends ApiIntegrationTestSupport {
         stub.createContext("/api/v1/athlete/", exchange -> {
             String path = exchange.getRequestURI().getPath();
             requests.add(path + "?" + exchange.getRequestURI().getQuery());
+            for (String name : List.of("traceparent", "tracestate", "baggage")) {
+                if (exchange.getRequestHeaders().containsKey(name)) {
+                    traceHeaders.add(name);
+                }
+            }
             CountDownLatch release = hold;
             if (release != null && path.endsWith("/events")) {
                 held.countDown();
@@ -136,6 +143,9 @@ class IntervalsIcuSyncEndpointTests extends ApiIntegrationTestSupport {
     @Autowired
     MutableClock clock;
 
+    @Autowired
+    MeterRegistry meters;
+
     @AfterEach
     void reset() {
         events = "[]";
@@ -145,6 +155,7 @@ class IntervalsIcuSyncEndpointTests extends ApiIntegrationTestSupport {
         forcedStatus = 0;
         retryAfter = null;
         requests.clear();
+        traceHeaders.clear();
         release();
     }
 
@@ -171,6 +182,19 @@ class IntervalsIcuSyncEndpointTests extends ApiIntegrationTestSupport {
                 .containsExactlyInAnyOrder(
                         today() + " PLANNED RIDE 60 900.0 101",
                         today().minusDays(1) + " COMPLETED RIDE 90 1500.0 i201");
+    }
+
+    @Test
+    void theSyncSendsNoTraceHeadersToIntervalsIcu() {
+        TestUser user = connected();
+        requests.clear();
+
+        user.ok(HttpMethod.POST, SYNC, null);
+
+        assertThat(requests).isNotEmpty();
+        assertThat(traceHeaders)
+                .as("a third party gets no trace context (ADR-0043)")
+                .isEmpty();
     }
 
     @Test
@@ -449,13 +473,19 @@ class IntervalsIcuSyncEndpointTests extends ApiIntegrationTestSupport {
         TestUser user = connected();
         synced(user, today(), "kept");
         forcedStatus = 503;
+        double before = failedSyncs();
 
         JsonNode failed = user.ok(HttpMethod.POST, SYNC, null);
 
         assertThat(failed.get("status").asText()).isEqualTo("CONNECTED");
         assertThat(failed.get("lastError").asText()).contains("could not be reached");
+        assertThat(failedSyncs()).as("failed syncs are counted for scraping").isEqualTo(before + 1);
         assertThat(failed.has("retryAt")).isFalse();
         assertThat(externalIds(user)).containsExactly("kept");
+    }
+
+    private double failedSyncs() {
+        return meters.counter("mimos.intervals.sync", "outcome", "failed").count();
     }
 
     @Test

@@ -49,6 +49,7 @@ final class StubOpenFoodFacts {
     private final HttpServer server;
     private final AtomicInteger forcedStatus = new AtomicInteger();
     private final List<String> paths = new CopyOnWriteArrayList<>();
+    private final List<String> traceHeaders = new CopyOnWriteArrayList<>();
 
     StubOpenFoodFacts() {
         try {
@@ -59,6 +60,11 @@ final class StubOpenFoodFacts {
         server.createContext("/", exchange -> {
             String path = exchange.getRequestURI().getPath();
             paths.add(path);
+            for (String name : List.of("traceparent", "tracestate", "baggage")) {
+                if (exchange.getRequestHeaders().containsKey(name)) {
+                    traceHeaders.add(name);
+                }
+            }
             String barcode = path.substring(path.lastIndexOf('/') + 1);
             String product = PRODUCTS.get(barcode);
             int status = forcedStatus.get() != 0 ? forcedStatus.get() : product == null ? 404 : 200;
@@ -90,8 +96,14 @@ final class StubOpenFoodFacts {
         return List.copyOf(paths);
     }
 
+    /** The names of the trace-context headers any request carried. */
+    List<String> traceHeaders() {
+        return List.copyOf(traceHeaders);
+    }
+
     void reset() {
         forcedStatus.set(0);
         paths.clear();
+        traceHeaders.clear();
     }
 }

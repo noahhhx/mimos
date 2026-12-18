@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.micrometer.observation.ObservationRegistry;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
@@ -19,6 +20,10 @@ import org.junit.jupiter.api.Timeout;
  */
 class PluginRegistryTests {
 
+    private static PluginRegistry registry(PluginsProperties properties) {
+        return new PluginRegistry(properties, ObservationRegistry.NOOP);
+    }
+
     private static final String MANIFEST = """
             {"schema":"mimos.plugin.manifest/v1","id":"stub-plugin","name":"Stub Plugin",\
             "version":"1.0.0","apiVersions":["1"],"capabilities":["plan-suggestions"]}\
@@ -29,7 +34,7 @@ class PluginRegistryTests {
     void duplicateIdsFailStartup() throws IOException {
         try (StubPluginServer first = StubPluginServer.start(MANIFEST, "{\"suggestions\":[]}");
                 StubPluginServer second = StubPluginServer.start(MANIFEST, "{\"suggestions\":[]}")) {
-            PluginRegistry registry = new PluginRegistry(new PluginsProperties(List.of(
+            PluginRegistry registry = registry(new PluginsProperties(List.of(
                     new PluginRegistration("stub-plugin", first.url(), null, Duration.ofMillis(500)),
                     new PluginRegistration(null, second.url(), null, Duration.ofMillis(500)))));
             assertThatThrownBy(registry::warmUp)
@@ -42,7 +47,7 @@ class PluginRegistryTests {
     @Timeout(10)
     void configuredIdMismatchFailsStartup() throws IOException {
         try (StubPluginServer stub = StubPluginServer.start(MANIFEST, "{\"suggestions\":[]}")) {
-            PluginRegistry registry = new PluginRegistry(new PluginsProperties(
+            PluginRegistry registry = registry(new PluginsProperties(
                     List.of(new PluginRegistration("other-plugin", stub.url(), null, Duration.ofMillis(500)))));
             assertThatThrownBy(registry::warmUp)
                     .isInstanceOf(IllegalStateException.class)
@@ -55,7 +60,7 @@ class PluginRegistryTests {
     void unreachablePluginsNeverFailStartup() throws IOException {
         try (StubPluginServer stub = StubPluginServer.start(MANIFEST, "{\"suggestions\":[]}")) {
             // localhost:1 has no listener: connection refused, immediately.
-            PluginRegistry registry = new PluginRegistry(new PluginsProperties(List.of(
+            PluginRegistry registry = registry(new PluginsProperties(List.of(
                     new PluginRegistration("stub-plugin", stub.url(), null, Duration.ofMillis(500)),
                     new PluginRegistration("dead", "http://localhost:1", null, Duration.ofMillis(500)))));
             assertThatCode(registry::warmUp).doesNotThrowAnyException();
@@ -81,7 +86,7 @@ class PluginRegistryTests {
                 StubPluginServer old = StubPluginServer.start(oldApiVersions, "{\"suggestions\":[]}")) {
             // "other" declares the capability plus unknown ones (ignored
             // with a warning) and speaks v1; "old" does not speak v1.
-            PluginRegistry registry = new PluginRegistry(new PluginsProperties(List.of(
+            PluginRegistry registry = registry(new PluginsProperties(List.of(
                     new PluginRegistration(null, other.url(), null, Duration.ofMillis(500)),
                     new PluginRegistration(null, old.url(), null, Duration.ofMillis(500)))));
             registry.warmUp();
@@ -108,7 +113,7 @@ class PluginRegistryTests {
                 StubPluginServer panelOnly = StubPluginServer.start(onlyWeekPanel, "{\"suggestions\":[]}")) {
             // Listed (ADR-0013): resolved, speaking v1, calling a capability
             // this Mimos knows. Not listed: unreachable, or nothing to call.
-            PluginRegistry registry = new PluginRegistry(new PluginsProperties(List.of(
+            PluginRegistry registry = registry(new PluginsProperties(List.of(
                     new PluginRegistration(null, "http://localhost:1", null, Duration.ofMillis(500)),
                     new PluginRegistration(null, future.url(), null, Duration.ofMillis(500)),
                     new PluginRegistration(null, stub.url(), null, Duration.ofMillis(500)),
@@ -126,7 +131,7 @@ class PluginRegistryTests {
         // Created (bound) but not serving: connections hang until timeout —
         // exactly a plugin container that has not finished starting.
         try (StubPluginServer stub = StubPluginServer.create(MANIFEST, "{\"suggestions\":[]}")) {
-            PluginRegistry registry = new PluginRegistry(new PluginsProperties(
+            PluginRegistry registry = registry(new PluginsProperties(
                     List.of(new PluginRegistration(null, stub.url(), null, Duration.ofMillis(500)))));
             // Warm-up finds nothing (unreachable) — never fatal.
             assertThatCode(registry::warmUp).doesNotThrowAnyException();
