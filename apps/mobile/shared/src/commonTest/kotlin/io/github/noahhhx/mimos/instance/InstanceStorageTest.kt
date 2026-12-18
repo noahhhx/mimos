@@ -23,6 +23,21 @@ class InstanceStorageTest {
     }
 
     @Test
+    fun `an instance's error-report address is kept between launches`() {
+        val withDsn =
+            instance.copy(
+                config = instance.config.copy(sentryDsn = "https://key@errors.example.com/1")
+            )
+        assertEquals(withDsn, decodeInstance(withDsn.encode()))
+    }
+
+    @Test
+    fun `an instance stored before error reports existed reads without an address`() {
+        val old = instance.encode()
+        assertNull(decodeInstance(old)?.config?.sentryDsn)
+    }
+
+    @Test
     fun `anything else stored reads as no instance`() {
         val bad = instance.encode().replace("https://mimos.example.com", "http://mimos.example.com")
         for (text in listOf("", "{}", "not json", bad)) assertNull(decodeInstance(text), text)
