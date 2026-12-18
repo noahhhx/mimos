@@ -31,10 +31,12 @@ test("every build input exists and is actually copied by the service's Dockerfil
 test("endpoints follow compose's variables and defaults", () => {
   assert.deepEqual(endpoints({}), {
     api: "http://localhost:8080",
+    management: "http://localhost:8082",
     keycloak: "http://localhost:8081",
     web: "http://localhost:3000",
     clientId: "mimos-web",
   });
   assert.equal(endpoints({ API_PORT: "9090" }).api, "http://localhost:9090");
+  assert.equal(endpoints({ API_MANAGEMENT_PORT: "9091" }).management, "http://localhost:9091");
   assert.equal(endpoints({ API_PORT: "9090", API_PUBLIC_URL: "http://api.test" }).api, "http://api.test");
 });

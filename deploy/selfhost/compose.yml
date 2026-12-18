@@ -90,6 +90,12 @@ services:
       # Looks packaged food up by barcode in Open Food Facts; false turns it
       # off. See .env.example.
       MIMOS_OPENFOODFACTS_ENABLED: ${MIMOS_OPENFOODFACTS_ENABLED:-true}
+      # JSON log lines with the request, trace and span IDs as fields.
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
+      # Monitoring is opt-in (docs/monitoring.md): empty sends nothing.
+      # Metrics are on port 8082, which is not published.
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${API_PORT:-8080}:8080"
     depends_on:
@@ -128,6 +134,9 @@ services:
       MIMOS_SIGNUP: ${SIGNUP:-open}
       # Public recipe pages are rendered server-side over the compose network.
       API_SERVER_URL: http://api:8080
+      # Monitoring is opt-in (docs/monitoring.md): empty sends nothing.
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-3000}:3000"
     depends_on:

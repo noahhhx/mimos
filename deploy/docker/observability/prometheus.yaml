@@ -1,0 +1,10 @@
+# Prometheus inside grafana/otel-lgtm, with the API's metrics added
+# (deploy/docker/compose.observability.yml mounts this over the image's file).
+global:
+  scrape_interval: 15s
+  scrape_native_histograms: true
+scrape_configs:
+  - job_name: mimos-api
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["api:8082"]

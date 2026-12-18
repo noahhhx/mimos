@@ -3,9 +3,10 @@ import { endpoints } from "./config.ts";
 import { send, type HttpResponse } from "./http.ts";
 
 /**
- * The API's Spring Boot actuator. The product stack exposes health only;
- * the debug overlay (deploy/docker/compose.debug.yml) adds the diagnostics
- * endpoints, each behind any valid bearer token.
+ * The API's Spring Boot actuator, on the management port. The product stack
+ * exposes health and metrics only; the debug overlay
+ * (deploy/docker/compose.debug.yml) adds the diagnostics endpoints, each
+ * behind any valid bearer token.
  */
 
 export function actuator(
@@ -22,7 +23,7 @@ export function actuator(
     headers["Content-Type"] = "application/json";
     headers["Content-Length"] = String(body.length);
   }
-  return send(init.method ?? "GET", new URL(`/actuator${path}`, endpoints().api), headers, body);
+  return send(init.method ?? "GET", new URL(`/actuator${path}`, endpoints().management), headers, body);
 }
 
 /** Exposed endpoint IDs, from the discovery page's links (`loggers-name` and the like are templates, not endpoints). */

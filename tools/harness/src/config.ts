@@ -25,6 +25,8 @@ export const REALM = "mimos";
 
 export interface Endpoints {
   api: string;
+  /** The API's management port (health, actuator, metrics): loopback-only, never on the public hostname. */
+  management: string;
   keycloak: string;
   web: string;
   clientId: string;
@@ -35,6 +37,7 @@ type Env = Record<string, string | undefined>;
 export function endpoints(env: Env = process.env): Endpoints {
   return {
     api: env.API_PUBLIC_URL ?? `http://localhost:${env.API_PORT ?? "8080"}`,
+    management: `http://localhost:${env.API_MANAGEMENT_PORT ?? "8082"}`,
     keycloak: env.KEYCLOAK_PUBLIC_URL ?? `http://localhost:${env.KEYCLOAK_PORT ?? "8081"}`,
     web: env.WEB_ORIGIN ?? `http://localhost:${env.WEB_PORT ?? "3000"}`,
     clientId: env.KEYCLOAK_CLIENT_ID ?? "mimos-web",

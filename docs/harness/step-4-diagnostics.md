@@ -36,7 +36,7 @@ cat .harness/runs/latest/summary.md
 | File | From | Needs `--debug` |
 | --- | --- | --- |
 | `compose.json` | git SHA and dirty flag, each service's state, health, and image freshness (`harness status`'s check), container details | no |
-| `actuator/health.json` | `/actuator/health` (anonymous) | no |
+| `actuator/health.json` | `/actuator/health` on the management port, `127.0.0.1:8082` (anonymous) | no |
 | `actuator/{info,mappings,env,configprops,loggers,flyway}.json`, `actuator/threaddump.txt` | the actuator, with a token for `test` | yes |
 | `routes.txt` | `mappings` as one line per route: method, path, `consumes=`/`produces=` (left out when any type goes), handler | yes |
 | `migrations.csv` | `flyway_schema_history` via `psql` | no |
