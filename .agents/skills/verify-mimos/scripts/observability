@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Read-mostly: does the running stack keep the observability contract (ADR-0043)?
+#   .agents/skills/verify-mimos/scripts/observability
+# Needs the stack launched with `launch --observability`. Checks that
+#   - 8080 serves a bare health status and no metrics; 8082 serves both;
+#   - a web request carrying a known traceparent shows up in Tempo spanning
+#     mimos-web and mimos-api, and the API's log line carries its traceId;
+#   - one API failure sends the error sink exactly one event, without request or user.
+# Sends one anonymous GET to the web, and one GET to the API with Postgres
+# stopped so it fails; restarts Postgres and clears the sink.
+# Exit 0 = contract holds. Exit 1 = a line starting FAIL names what broke.
+set -uo pipefail
+PROJECT="${VERIFY_PROJECT:-mimos-verify}"
+WEB=http://localhost:3000 API=http://localhost:8080 MGMT=http://localhost:${API_MANAGEMENT_PORT:-8082}
+GRAFANA=http://localhost:${GRAFANA_PORT:-3001} SINK=http://localhost:${ERROR_SINK_PORT:-9000}
+fail=0
+ok() { printf 'ok    %s\n' "$*"; }
+bad() { printf 'FAIL  %s\n' "$*"; fail=1; }
+
+command -v jq >/dev/null || { echo "FAIL  jq not on PATH; run inside devenv shell"; exit 1; }
+for url in "$GRAFANA/api/health" "$SINK/envelopes"; do
+  curl -fsS "$url" >/dev/null 2>&1 \
+    || { echo "FAIL  $url unreachable; launch with .agents/skills/verify-mimos/scripts/launch --observability"; exit 1; }
+done
+
+# 1. Ports: metrics and health details only on the management port.
+code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+[[ "$(code $MGMT/actuator/prometheus)" == 200 ]] && ok "management: /actuator/prometheus 200" || bad "management: /actuator/prometheus not 200"
+curl -fsS $MGMT/actuator/prometheus 2>/dev/null | grep -q '^jvm_memory_used_bytes' \
+  && ok "management: serves Prometheus text" || bad "management: no jvm_memory_used_bytes"
+[[ "$(curl -fsS $MGMT/actuator/health 2>/dev/null | jq 'has("components")')" == true ]] \
+  && ok "management: health has components" || bad "management: health has no components"
+c=$(code $API/actuator/prometheus)
+[[ "$c" != 200 ]] && ok "api port: /actuator/prometheus answers $c, not metrics" || bad "api port serves Prometheus"
+[[ "$(curl -fsS $API/actuator/health 2>/dev/null | jq -c .)" == '{"status":"UP"}' ]] \
+  && ok 'api port: health is {"status":"UP"} only' || bad "api port health is not status-only"
+
+# 2. A known trace crosses web and api, and the log line carries it.
+tid=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+curl -s -o /dev/null -H "traceparent: 00-$tid-b7ad6b7169203331-01" "$WEB/recipes?q=trace-$tid"
+services=""
+for _ in $(seq 1 15); do
+  services=$(curl -s "$GRAFANA/api/datasources/proxy/uid/tempo/api/traces/$tid" \
+    | jq -r '[.batches[]?.resource.attributes[]? | select(.key=="service.name") | .value.stringValue] | unique | join(",")' 2>/dev/null)
+  [[ "$services" == *mimos-api* && "$services" == *mimos-web* ]] && break
+  sleep 2
+done
+[[ "$services" == *mimos-api* && "$services" == *mimos-web* ]] \
+  && ok "tempo: trace $tid spans $services" || bad "tempo: trace $tid has services '${services:-none}', want mimos-api and mimos-web"
+container() { docker ps -aq --filter "label=com.docker.compose.project=$PROJECT" --filter "label=com.docker.compose.service=$1"; }
+api=$(container api)
+docker logs "$api" 2>&1 | grep -q "\"traceId\":\"$tid\"" \
+  && ok "api log line carries traceId $tid" || bad "no api log line with traceId $tid"
+
+# 3. One failure, one event, nothing about the request or the person.
+curl -s -X DELETE "$SINK/envelopes" >/dev/null
+pg=$(container postgres)
+docker stop "$pg" >/dev/null
+status=$(code "$API/api/v1/public/recipes")
+docker start "$pg" >/dev/null
+[[ "$status" == 500 ]] || bad "GET /api/v1/public/recipes with Postgres stopped answered $status, not 500"
+events=""
+for _ in $(seq 1 10); do
+  events=$(curl -fsS "$SINK/envelopes" | jq -c '[.[].items[] | select(.type=="event") | .payload]')
+  [[ "$(jq length <<<"$events")" -ge 1 ]] && break
+  sleep 1
+done
+sleep 2; events=$(curl -fsS "$SINK/envelopes" | jq -c '[.[].items[] | select(.type=="event") | .payload]')
+n=$(jq length <<<"$events")
+[[ "$n" == 1 ]] && ok "sink: exactly one event" || bad "sink: $n events, want 1"
+if [[ "$n" -ge 1 ]]; then
+  [[ "$(jq '.[0] | has("request") or has("user")' <<<"$events")" == false ]] \
+    && ok "sink: event has no request or user" || bad "sink: event carries request or user"
+fi
+
+for _ in $(seq 1 30); do
+  [[ "$(curl -fsS $MGMT/actuator/health 2>/dev/null | jq -r .status)" == UP ]] && break
+  sleep 2
+done
+
+((fail)) && { echo "Observability contract broken. Fix the FAIL lines."; exit 1; }
+echo "Observability contract holds."

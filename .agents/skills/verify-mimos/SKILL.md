@@ -24,7 +24,8 @@ directory. Below, `S=.agents/skills/verify-mimos/scripts`, run from the repo roo
 
 | Helper | Does |
 | --- | --- |
-| `$S/launch [--fresh] [--no-debug]` | Port check, optional DB wipe, `harness up --debug` (rebuilds images from the working tree), then polls doctor until usable. |
+| `$S/launch [--fresh] [--no-debug] [--observability]` | Port check, optional DB wipe, `harness up --debug` (rebuilds images from the working tree), then polls doctor until usable. |
+| `$S/observability` | Proves the monitoring contract on a stack launched with `--observability`: metrics only on :8082, a known trace across web and API in Tempo, one scrubbed error event in the sink. Exit 0 holds, 1 broken. |
 | `$S/doctor [--ports]` | Read-only readiness check. Exit 0 ready, 1 not ready (`FAIL` lines), 2 someone else's stack. |
 | `$S/harness <cmd> …` | `devenv shell -- harness <cmd>` with `COMPOSE_PROJECT_NAME=mimos-verify`. Use it for **every** harness command in a verification. |
 | `$S/cleanup [--keep-data]` | `harness reset` (or `down`) for mimos-verify only; evidence stays. |
@@ -47,6 +48,12 @@ CI's shape. Use it only when a debug-overlay difference matters.
 
 Your code changes reach the stack only through a rebuild: after editing,
 rerun `$S/launch` (doctor flags an image as `stale` if you forget).
+
+Monitoring (only when the change touches api or web instrumentation,
+compose env, the management port, error reporting, or Android
+`ErrorReporting`): launch with `--observability`, run `$S/observability`, and
+quote its output as evidence. A failing line is a finding, not flakiness.
+`cleanup` removes the overlay's services too.
 
 Mobile (only when the change touches `apps/mobile`): after launch,
 `$S/harness mobile up` (needs `/dev/kvm`; builds and installs the debug

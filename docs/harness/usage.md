@@ -79,7 +79,11 @@ docker compose -f deploy/docker/compose.yml -f deploy/docker/compose.observabili
 Open Grafana at <http://localhost:3001> (`GRAFANA_PORT`, no sign-in):
 Explore with Tempo for traces (a page's trace spans `mimos-web` and
 `mimos-api`) and with Prometheus for metrics. To try error reports, set
-`SENTRY_DSN` on the API or web to a tracker or a local listener.
+`SENTRY_DSN` on the API or web to a tracker. The overlay already sets it to
+a `sink` service that keeps what it receives: `curl localhost:9000/envelopes`
+(`ERROR_SINK_PORT`), `curl -X DELETE` clears it. Only server-side reports
+arrive, since the browser can't resolve `sink`. The verify-mimos skill's
+`scripts/observability` checks this stack's monitoring contract.
 
 ### Driving the app — steps [1](step-1-stack-and-api.md) and [2](step-2-browser.md)
 

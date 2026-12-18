@@ -20,4 +20,15 @@ them. Never a bare `docker compose up`: it does not rebuild images.
    reproduction until it passes and keep it as a scenario in
    `tools/harness/scenarios/`.
 
+## Diagnosing with the observability overlay
+
+When the cause is not in the logs you already have (a slow page, a failure
+across web and API, an error rate), run with `deploy/docker/compose.observability.yml`
+([usage](../../../docs/harness/usage.md), [monitoring](../../../docs/monitoring.md)):
+Grafana is at :3001. Take the `traceId` from the API's ECS log line (or find
+the request by its `X-Request-Id` there), open that trace in Explore → Tempo,
+then check Prometheus on :8082 for the error rate and latency of the route
+(`http_server_requests_seconds_*`). Error reports the API and web send land at
+`localhost:9000/envelopes`. Quote the trace, not a guess.
+
 `.harness/android/` is the emulator's storage; never delete it.

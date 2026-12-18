@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 # Build and start the verification stack, then wait until it is usable.
-#   .agents/skills/verify-mimos/scripts/launch [--fresh] [--no-debug]
+#   .agents/skills/verify-mimos/scripts/launch [--fresh] [--no-debug] [--observability]
 # --fresh     wipe mimos-verify's database volume first (empty data dir).
 # --no-debug  the CI shape: no debug overlay (no JDWP, actuator extras, JSON logs).
+# --observability  then add deploy/docker/compose.observability.yml (Grafana LGTM, error sink);
+#             cleanup removes those too. Check it with scripts/observability.
 # Prints the run folder of `harness up`. Exit 0 only once doctor passes.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-fresh=0 debug=(--debug)
+fresh=0 debug=(--debug) obs=0
 for arg in "$@"; do
   case "$arg" in
     --fresh) fresh=1 ;;
     --no-debug) debug=() ;;
+    --observability) obs=1 ;;
     *) echo "unknown option $arg" >&2; exit 64 ;;
   esac
 done
@@ -19,6 +22,14 @@ done
 ((fresh)) && "$HERE/harness" reset
 # `harness up` builds images (rebuilds from the working tree) and waits on healthchecks.
 "$HERE/harness" up "${debug[@]}"
+if ((obs)); then
+  files=(-f compose.yml -f compose.fakes.yml)
+  ((${#debug[@]})) && files+=(-f compose.debug.yml)
+  # The overlay only adds services and variables; the images are already built.
+  (cd "$HERE/../../../../deploy/docker" && env -u SOURCE_DATE_EPOCH \
+    COMPOSE_PROJECT_NAME="${VERIFY_PROJECT:-mimos-verify}" \
+    docker compose "${files[@]}" -f compose.observability.yml up -d --wait)
+fi
 echo "up: $(readlink -f "$HERE/../../../../.harness/runs/latest")"
 
 # Healthchecks pass before Keycloak's realm users or the seed library are usable; poll doctor.
