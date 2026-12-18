@@ -176,8 +176,8 @@ Open **Ingredients** to see the ingredients you added, beyond the shared
 ones. Choose **Add ingredient**, then give its name, what its nutrition is
 for (100 g, 100 ml, or one piece), and the four values from its label. Use
 **Edit** to change one and **Delete** to remove it. Recipe lines that use a
-deleted ingredient stay, but stop counting toward nutrition. Your household
-shares these ingredients.
+deleted ingredient stay, but stop counting toward nutrition. Type in the
+search field to find one by name. Your household shares these ingredients.
 
 You can also add one from a recipe's ingredient search.
 

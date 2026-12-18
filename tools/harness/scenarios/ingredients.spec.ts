@@ -49,6 +49,47 @@ test("adds, edits, and deletes an ingredient of your own", async ({ page }) => {
     expect(await own()).toMatchObject([{ name: "Barista oat milk", nutrition: { calories: 55 } }]);
   });
 
+  await test.step("search them by name", async () => {
+    await api("POST", "/api/v1/ingredients", {
+      name: "Smoked tofu",
+      basis: "PER_100_G",
+      nutrition: { calories: 160, proteinG: 17, carbsG: 2, fatG: 9 },
+    });
+    await page.reload();
+    const search = page.getByRole("searchbox", { name: "Search ingredients" });
+    await expect(page.getByText("Smoked tofu")).toBeVisible();
+    await search.fill("oat");
+    await expect(page.getByText("Barista oat milk")).toBeVisible();
+    await expect(page.getByText("Smoked tofu")).toHaveCount(0);
+    await page.screenshot({ path: test.info().outputPath("ingredients-search-desktop.png") });
+    await search.fill("kale");
+    await expect(page.getByText('Nothing matches "kale".')).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath("ingredients-search-none-desktop.png") });
+    await search.fill("");
+    await expect(page.getByText("Smoked tofu")).toBeVisible();
+    page.once("dialog", (dialog) => void dialog.accept());
+    await page.getByRole("button", { name: "Delete Smoked tofu" }).click();
+    await expect(page.getByText("Smoked tofu")).toHaveCount(0);
+  });
+
+  await test.step("adding one the search hides clears the search", async () => {
+    const search = page.getByRole("searchbox", { name: "Search ingredients" });
+    await search.fill("oat");
+    await page.getByRole("button", { name: "Add ingredient" }).click();
+    const form = page.getByRole("group", { name: "New ingredient" });
+    await form.getByLabel("Name").fill("Smoked tofu");
+    await form.getByLabel("Calories").fill("160");
+    await form.getByLabel("Protein g").fill("17");
+    await form.getByLabel("Carbs g").fill("2");
+    await form.getByLabel("Fat g").fill("9");
+    await form.getByRole("button", { name: "Save ingredient" }).click();
+    await expect(page.getByText("Smoked tofu")).toBeVisible();
+    await expect(search).toHaveValue("");
+    page.once("dialog", (dialog) => void dialog.accept());
+    await page.getByRole("button", { name: "Delete Smoked tofu" }).click();
+    await expect(page.getByText("Smoked tofu")).toHaveCount(0);
+  });
+
   await test.step("delete it", async () => {
     page.once("dialog", (dialog) => void dialog.accept());
     await page.getByRole("button", { name: "Delete Barista oat milk" }).click();
