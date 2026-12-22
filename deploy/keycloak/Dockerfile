@@ -14,7 +14,7 @@ RUN node -e 'const fs = require("node:fs"); \
   delete realm.users; \
   fs.writeFileSync("mimos-realm.json", JSON.stringify(realm, null, 2));'
 
-FROM quay.io/keycloak/keycloak:26.8@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
+FROM quay.io/keycloak/keycloak:26.8@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504
 
 COPY deploy/keycloak/themes/mimos/ /opt/keycloak/themes/mimos/
 COPY apps/web/src/fonts/newsreader/ /opt/keycloak/themes/mimos/login/resources/fonts/newsreader/
