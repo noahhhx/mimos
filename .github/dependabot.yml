@@ -20,6 +20,22 @@ updates:
       # Next.js load. Wait until both support it.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # Peers of @vercel/otel, which accepts SDK 2.x and 0.2xx only. SDK 2.x
+      # needs api below 1.10. Move them together when it supports SDK 3.
+      - dependency-name: "@opentelemetry/api"
+        versions: [">=1.10.0"]
+      - dependency-name: "@opentelemetry/api-logs"
+        versions: [">=0.300.0"]
+      - dependency-name: "@opentelemetry/instrumentation"
+        versions: [">=0.300.0"]
+      - dependency-name: "@opentelemetry/resources"
+        versions: [">=3.0.0"]
+      - dependency-name: "@opentelemetry/sdk-logs"
+        versions: [">=0.300.0"]
+      - dependency-name: "@opentelemetry/sdk-metrics"
+        versions: [">=3.0.0"]
+      - dependency-name: "@opentelemetry/sdk-trace-base"
+        versions: [">=3.0.0"]
     groups:
       npm:
         update-types: [minor, patch]
