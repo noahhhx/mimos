@@ -23,7 +23,7 @@
     "@sentry/node": "11.28.0",
     "@vercel/otel": "2.3.0",
     "barcode-detector": "3.2.6",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "oidc-client-ts": "3.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
