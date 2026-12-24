@@ -79,9 +79,15 @@ internal data class OptionsSketch(
     val style: OptionStyle,
     val versions: List<OptionSketch>,
     val groups: List<GroupSketch>,
+    val linked: Boolean = false,
 ) {
     fun toValues() =
-        OptionsValues(style, versions.map { it.toValues() }, groups.map { it.toValues() })
+        OptionsValues(
+            style,
+            versions.map { it.toValues() },
+            groups.map { it.toValues() },
+            linked,
+        )
 }
 
 @Serializable

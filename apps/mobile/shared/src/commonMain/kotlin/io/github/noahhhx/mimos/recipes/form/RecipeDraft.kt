@@ -160,7 +160,7 @@ fun RecipeDraft.toRecipeInput(): CheckedRecipe {
         }
     }
 
-    val optionGroups = options.toGroupInputs(instructions.size, errors)
+    val optionGroups = options.toGroupInputs(steps, errors)
 
     if (errors.isNotEmpty() || servingsNumber == null) return CheckedRecipe.Invalid(errors)
     return CheckedRecipe.Valid(

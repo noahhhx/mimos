@@ -58,7 +58,107 @@ data class OptionsValues(
     val style: OptionStyle = OptionStyle.NONE,
     val versions: List<OptionValues> = emptyList(),
     val groups: List<GroupValues> = emptyList(),
+    /**
+     * Set once the versions and a single Pick one group are one list typed in two styles; see
+     * [withStyle].
+     */
+    val linked: Boolean = false,
 )
+
+/** The most characters a group's or an option's name takes. */
+internal const val OPTION_NAME_MAX = 100
+
+/**
+ * One list of ingredient rows in the form: the recipe's own, a version's, or an option's of a
+ * group. A version or an option is also what [OptionsValues.optionAt] finds by it.
+ */
+sealed interface RowSet {
+    data object Recipe : RowSet
+
+    data class Version(val index: Int) : RowSet
+
+    data class Option(val group: Int, val index: Int) : RowSet
+}
+
+/** The version or option at [at], if the form has one there. */
+internal fun OptionsValues.optionAt(at: RowSet): OptionValues? =
+    when (at) {
+        RowSet.Recipe -> null
+        is RowSet.Version -> versions.getOrNull(at.index)
+        is RowSet.Option -> groups.getOrNull(at.group)?.options?.getOrNull(at.index)
+    }
+
+/** These options with the one at [at] changed; unchanged if there is none there. */
+internal fun OptionsValues.withOption(
+    at: RowSet,
+    change: (OptionValues) -> OptionValues,
+): OptionsValues =
+    when (at) {
+        RowSet.Recipe -> this
+        is RowSet.Version ->
+            copy(
+                versions =
+                    versions.mapIndexed { i, each -> if (i == at.index) change(each) else each }
+            )
+        is RowSet.Option ->
+            copy(
+                groups =
+                    groups.mapIndexed { g, group ->
+                        if (g != at.group) group
+                        else
+                            group.copy(
+                                options =
+                                    group.options.mapIndexed { i, each ->
+                                        if (i == at.index) change(each) else each
+                                    }
+                            )
+                    }
+            )
+    }
+
+/** These options without the version or option at [at]. */
+internal fun OptionsValues.withoutOption(at: RowSet): OptionsValues =
+    when (at) {
+        RowSet.Recipe -> this
+        is RowSet.Version -> copy(versions = versions.filterIndexed { i, _ -> i != at.index })
+        is RowSet.Option ->
+            copy(
+                groups =
+                    groups.mapIndexed { g, group ->
+                        if (g != at.group) group
+                        else
+                            group.copy(
+                                options = group.options.filterIndexed { i, _ -> i != at.index }
+                            )
+                    }
+            )
+    }
+
+/** The rows of [set], or none when the form has no such list. */
+internal fun RecipeDraft.rowsOf(set: RowSet): List<IngredientRow>? =
+    if (set == RowSet.Recipe) ingredients else options.optionAt(set)?.ingredients
+
+/** This form with the rows of [set] changed; unchanged when it has no such list. */
+internal fun RecipeDraft.withRows(
+    set: RowSet,
+    change: (List<IngredientRow>) -> List<IngredientRow>,
+): RecipeDraft =
+    if (set == RowSet.Recipe) copy(ingredients = change(ingredients))
+    else copy(options = options.withOption(set) { it.copy(ingredients = change(it.ingredients)) })
+
+/**
+ * Every list of rows the form shows: its own, then each version's or option's of the chosen style.
+ */
+internal fun RecipeDraft.rowSets(): List<RowSet> =
+    listOf(RowSet.Recipe) +
+        when (options.style) {
+            OptionStyle.NONE -> emptyList()
+            OptionStyle.VERSIONS -> options.versions.indices.map(RowSet::Version)
+            OptionStyle.BUILD ->
+                options.groups.flatMapIndexed { g, group ->
+                    group.options.indices.map { RowSet.Option(g, it) }
+                }
+        }
 
 /** A recipe's options as typed: its versions, or its groups, or neither. */
 internal fun optionsOf(recipe: RecipeDetail): OptionsValues {
@@ -104,30 +204,46 @@ private fun OptionValues.touched(): Boolean =
 private fun GroupValues.touched(): Boolean = name.trim() != "" || options.any { it.touched() }
 
 /**
- * The options after choosing a style. Typed options are kept, never dropped: versions become one
- * Pick one group when no group was typed, and a single Pick one group becomes the versions, so
- * going there and back keeps them; anything that cannot carry over waits under its own style.
+ * The options after choosing a style. Typed options are kept, never dropped. Versions are a single
+ * Pick one group's options, so they carry over both ways: versions become one Pick one group when
+ * no group was typed, and a single Pick one group becomes the versions when none were typed or the
+ * two are already one ([linked]). From then on whichever style was being edited flows into the
+ * other on the next switch, so going there and back keeps every edit. Anything else that cannot
+ * carry over waits under its own style.
  */
 fun OptionsValues.withStyle(style: OptionStyle): OptionsValues {
     var versions = versions
     var groups = groups
+    var linked = linked
+    val single =
+        groups.size == 1 &&
+            groups[0].rule == GroupRule.PICK_ONE &&
+            groups[0].options.any { it.touched() }
     if (style == OptionStyle.VERSIONS) {
-        val single =
-            groups.size == 1 &&
-                groups[0].rule == GroupRule.PICK_ONE &&
-                groups[0].options.any { it.touched() }
-        if (single && (this.style == OptionStyle.BUILD || versions.none { it.touched() })) {
+        if (
+            single &&
+                ((this.style == OptionStyle.BUILD && linked) || versions.none { it.touched() })
+        ) {
             versions = groups[0].options
+            linked = true
         }
         if (versions.isEmpty()) versions = listOf(OptionValues())
     }
     if (style == OptionStyle.BUILD) {
-        if (groups.none { it.touched() } && versions.any { it.touched() }) {
+        if (
+            this.style == OptionStyle.VERSIONS &&
+                linked &&
+                groups.size == 1 &&
+                groups[0].rule == GroupRule.PICK_ONE
+        ) {
+            groups = listOf(groups[0].copy(options = versions))
+        } else if (groups.none { it.touched() } && versions.any { it.touched() }) {
             groups = listOf(GroupValues("Version", GroupRule.PICK_ONE, versions))
+            linked = true
         }
         if (groups.isEmpty()) groups = listOf(GroupValues())
     }
-    return OptionsValues(style, versions, groups)
+    return OptionsValues(style, versions, groups, linked)
 }
 
 /**
@@ -166,15 +282,15 @@ internal fun linesOf(
 
 /**
  * What the options send: nothing for None, one VERSION group for Versions, the groups for Build
- * your own. Untouched versions, options, and groups are left out. [stepCount] is the recipe's
- * steps; an option's step goes after one of them, or at the end.
+ * your own. Untouched versions, options, and groups are left out. [rows] are the form's step rows,
+ * blank ones too: an option's step goes after one of them, or at the end.
  */
 internal fun OptionsValues.toGroupInputs(
-    stepCount: Int,
+    rows: List<String>,
     errors: MutableList<String>,
 ): List<RecipeOptionGroupInput> {
     if (style == OptionStyle.VERSIONS) {
-        val sent = sentOptions(versions, "Version", "versions", stepCount, errors)
+        val sent = sentOptions(versions, "Version", "versions", rows, errors)
         return if (sent.isEmpty()) emptyList()
         else listOf(RecipeOptionGroupInput(RecipeOptionGroupKind.VERSION, sent))
     }
@@ -190,7 +306,7 @@ internal fun OptionsValues.toGroupInputs(
                 group.options,
                 "Option",
                 "options in $label",
-                stepCount,
+                rows,
                 errors,
                 " in $label",
             )
@@ -214,7 +330,7 @@ private fun sentOptions(
     options: List<OptionValues>,
     noun: String,
     plural: String,
-    stepCount: Int,
+    rows: List<String>,
     errors: MutableList<String>,
     where: String = "",
 ): List<RecipeOptionInput> {
@@ -237,7 +353,7 @@ private fun sentOptions(
             option.steps
                 .filter { it.instruction.isNotBlank() }
                 .map {
-                    RecipeOptionStep(afterStepOf(it.afterStep, stepCount), it.instruction.trim())
+                    RecipeOptionStep(afterStepOf(it.afterStep, rows), it.instruction.trim())
                 }
         if (ingredients.isEmpty() && steps.isEmpty()) {
             errors += "$label needs an ingredient or a step."
@@ -249,10 +365,44 @@ private fun sentOptions(
 }
 
 /**
- * The step an option's step comes after, as typed: a whole number from 0 (before the first) to the
- * recipe's last.
+ * The step an option's step comes after, as the form numbers its rows ("0" is before the first), as
+ * the recipe numbers its steps once blank rows are left out: how many written steps lie in the rows
+ * up to it. Past the last row is the end.
  */
-private fun afterStepOf(typed: String, stepCount: Int): Int {
+private fun afterStepOf(typed: String, rows: List<String>): Int {
     val number = kotlin.math.floor(jsNumber(typed))
-    return if (number.isFinite()) number.coerceIn(0.0, stepCount.toDouble()).toInt() else 0
+    val upTo = if (number.isFinite()) number.coerceIn(0.0, rows.size.toDouble()).toInt() else 0
+    return rows.take(upTo).count { it.isNotBlank() }
+}
+
+/**
+ * The numbers an option's step can come after: 0 and each step row's own number, plus [typed] if it
+ * is past them.
+ */
+fun afterStepChoices(typed: String, rowCount: Int): List<String> {
+    val choices = (0..rowCount).map { it.toString() }
+    return if (typed in choices) choices else choices + typed
+}
+
+/**
+ * The options after step row [index] (from 0) is deleted: what came after a later row moves up by
+ * one, and what came after the deleted row itself comes after the one before it. Versions and
+ * groups alike.
+ */
+fun OptionsValues.withStepRemoved(index: Int): OptionsValues {
+    val removed = index + 1
+    fun moved(option: OptionValues) =
+        option.copy(
+            steps =
+                option.steps.map { step ->
+                    val after = kotlin.math.floor(jsNumber(step.afterStep))
+                    if (after.isFinite() && after >= removed) {
+                        step.copy(afterStep = (after - 1).toLong().toString())
+                    } else step
+                }
+        )
+    return copy(
+        versions = versions.map(::moved),
+        groups = groups.map { it.copy(options = it.options.map(::moved)) },
+    )
 }
