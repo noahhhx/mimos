@@ -4,9 +4,10 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
-- Web: give a recipe options, either **Versions** or **Build your own**,
-  and pick them when you cook, plan, and log it. The plan, shopping list,
-  and log follow your picks. Read [Options](guide/recipes.md#options).
+- Web and Android: give a recipe options, either **Versions** or
+  **Build your own**, and pick them when you cook, plan, and log it. The
+  plan, shopping list, and log follow your picks. Read
+  [Options](guide/recipes.md#options).
 - Web: see calories per serving when you pick a meal and in a planned
   meal's details, and calories for each ingredient on a recipe.
 - Self-hosting: send metrics, traces, errors, and logs to your own tools
