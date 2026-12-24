@@ -22,6 +22,7 @@ import io.github.noahhhx.mimos.api.models.PlanNoteInput
 import io.github.noahhhx.mimos.api.models.PlanNotePatch
 import io.github.noahhhx.mimos.api.models.PlanSuggestion
 import io.github.noahhhx.mimos.api.models.PlannedDayTotal
+import io.github.noahhhx.mimos.api.models.RecipeDetail
 import io.github.noahhhx.mimos.api.models.RecipeHistory
 import io.github.noahhhx.mimos.api.models.RecipeSummary
 import io.github.noahhhx.mimos.api.models.TrainingSession
@@ -45,6 +46,8 @@ import io.github.noahhhx.mimos.log.LogWhat
 import io.github.noahhhx.mimos.log.WhatOption
 import io.github.noahhhx.mimos.log.searchWhat
 import io.github.noahhhx.mimos.recipes.form.numberText
+import io.github.noahhhx.mimos.recipes.hasOptions
+import io.github.noahhhx.mimos.recipes.plannedOptionIds
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -139,11 +142,34 @@ sealed interface HistoryState {
     data class Loaded(val byRecipe: Map<String, RecipeHistory>) : HistoryState
 }
 
+/** The recipe with options being planned: read, to offer them (ADR-0045). */
+sealed interface ChoosingDetail {
+    data object Loading : ChoosingDetail
+
+    data object Failed : ChoosingDetail
+
+    data class Loaded(val recipe: RecipeDetail) : ChoosingDetail
+}
+
+/** A recipe with options picked in the list, until its options are chosen. */
+data class Choosing(
+    val recipe: RecipeSummary,
+    val detail: ChoosingDetail = ChoosingDetail.Loading,
+    val picked: List<String> = emptyList(),
+)
+
+/**
+ * The options just picked for a planned meal, until the plan has saved them and been read again.
+ */
+data class OptionPicks(val entryId: String, val ids: List<String>)
+
+private data class PickRequest(val monday: LocalDate, val picks: OptionPicks)
+
 /**
  * The picker's search: recipes and catalog foods ranked together by name, as the Log's What (every
  * recipe, the household's then the library's, before anything is typed), [foods] every ingredient
  * the search finds, listed or not, and the new ingredient being added when the catalog lacks one,
- * or [scanned] lacks a value.
+ * or [scanned] lacks a value. A recipe with options asks for them first, as [choosing].
  */
 data class PickerState(
     val query: String = "",
@@ -152,10 +178,15 @@ data class PickerState(
     val adding: NewIngredientDraft? = null,
     val scanned: FoodProduct? = null,
     val filter: HistoryFilter? = null,
+    val choosing: Choosing? = null,
 ) {
     /** "+ Add" is offered once the search has answered and found no food by that name. */
     val offersNewIngredient: Boolean
-        get() = results != null && adding == null && offersNewIngredient(query, foods)
+        get() =
+            results != null &&
+                adding == null &&
+                choosing == null &&
+                offersNewIngredient(query, foods)
 }
 
 /**
@@ -232,8 +263,28 @@ class PlanModel(
     private val mutableHistory = MutableStateFlow<HistoryState>(HistoryState.Loading)
     val history: StateFlow<HistoryState> = mutableHistory.asStateFlow()
 
+    private val mutableEntryRecipe = MutableStateFlow<RecipeDetail?>(null)
+
+    /**
+     * The open meal's recipe, for its options and calories; null while loading or when it failed.
+     */
+    val entryRecipe: StateFlow<RecipeDetail?> = mutableEntryRecipe.asStateFlow()
+
+    private val mutablePicks = MutableStateFlow<OptionPicks?>(null)
+    val picks: StateFlow<OptionPicks?> = mutablePicks.asStateFlow()
+
+    /** The picks asked for and not yet sent: only the newest is kept. */
+    private var wantedPicks: PickRequest? = null
+
+    /** The picks the plan last saved, which a log takes while newer ones are on their way. */
+    private var savedPicks: OptionPicks? = null
+
+    private var sendingPicks = false
+    private var pickJob: Job? = null
     private var weekJob: Job? = null
     private var historyJob: Job? = null
+    private var recipeJob: Job? = null
+    private var choosingJob: Job? = null
     private var searchJob: Job? = null
     private var ingredientJob: Job? = null
     private var logJob: Job? = null
@@ -271,8 +322,10 @@ class PlanModel(
     /** [entry]'s inspector in its week, read again, from the Kitchen home's "Swap meal". */
     fun showMeal(entry: MealPlanEntry) {
         goToWeek(mondayOf(entry.date))
+        savedPicks = null
         go(PlanRoute.Meal(entry.id))
         if (entry.recipeId != null) loadHistory()
+        loadEntryRecipe(entry)
         load()
     }
 
@@ -307,8 +360,71 @@ class PlanModel(
     }
 
     fun openMeal(entry: MealPlanEntry) {
+        savedPicks = null
         go(PlanRoute.Meal(entry.id))
         if (entry.recipeId != null) loadHistory()
+        loadEntryRecipe(entry)
+    }
+
+    /** Reads the meal's recipe, for its options; a meal that is not a recipe has none to read. */
+    private fun loadEntryRecipe(entry: MealPlanEntry) {
+        recipeJob?.cancel()
+        mutableEntryRecipe.value = null
+        val recipeId = entry.recipeId ?: return
+        recipeJob = scope.launch {
+            mutableEntryRecipe.value = optional { recipes().getRecipe(recipeId).body() }
+        }
+    }
+
+    /**
+     * Saves the options picked for [entry], the whole list, as the web's inspector does at once.
+     * Quick picks go one request at a time: the newest picks wanted are sent when the one in flight
+     * returns.
+     */
+    fun changeOptions(entry: MealPlanEntry, optionIds: List<String>) {
+        if (entry.recipeId == null) return
+        val picks = OptionPicks(entry.id, optionIds)
+        mutableError.value = null
+        mutablePicks.value = picks
+        wantedPicks = PickRequest(monday.value, picks)
+        if (!sendingPicks) {
+            sendingPicks = true
+            pickJob = scope.launch { sendPicks() }
+        }
+    }
+
+    /**
+     * Sends the newest picks wanted until none are left, then reads the week once. A failure drops
+     * what was wanted and shows the saved picks again.
+     */
+    private suspend fun sendPicks() {
+        try {
+            do {
+                while (true) {
+                    val request = wantedPicks ?: break
+                    wantedPicks = null
+                    try {
+                        planning()
+                            .updateMealPlanEntry(
+                                request.monday,
+                                request.picks.entryId,
+                                MealPlanEntryPatch(optionIds = request.picks.ids),
+                            )
+                            .body()
+                        savedPicks = request.picks
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        wantedPicks = null
+                        mutableError.value = "Could not change the options."
+                    }
+                }
+                reloadWeek()
+            } while (wantedPicks != null)
+        } finally {
+            sendingPicks = false
+            mutablePicks.value = null
+        }
     }
 
     fun openDay(date: LocalDate) = go(PlanRoute.Day(date))
@@ -521,6 +637,9 @@ class PlanModel(
         mutableError.value = null
         logJob = scope.launch {
             try {
+                // Only picks the plan has saved are logged: wait for those still on their way.
+                pickJob?.join()
+                val picked = savedPicks?.takeIf { it.entryId == entry.id }?.ids
                 val body =
                     when (val what = entry.what()) {
                         is PlannedWhat.Recipe ->
@@ -528,6 +647,8 @@ class PlanModel(
                                 entry.date,
                                 entry.mealType,
                                 recipeId = what.recipeId,
+                                optionIds =
+                                    (picked ?: plannedOptionIds(entry)).takeIf { it.isNotEmpty() },
                                 servings = amount,
                             )
                         is PlannedWhat.Food ->
@@ -558,14 +679,69 @@ class PlanModel(
 
     fun search(text: String) {
         if (text == picker.value.query) return
-        mutablePicker.update { it.copy(query = text) }
+        choosingJob?.cancel()
+        mutablePicker.update { it.copy(query = text, choosing = null) }
         startSearch(waitFirst = true)
     }
 
+    /** Plans [recipe] in the picker's slot, or, when it has options, asks for them first. */
     fun plan(recipe: RecipeSummary) {
         val slot = route.value as? PlanRoute.Pick ?: return
+        if (hasOptions(recipe)) startChoosing(recipe) else plan(slot, recipe, null)
+    }
+
+    private fun plan(slot: PlanRoute.Pick, recipe: RecipeSummary, optionIds: List<String>?) {
         val servings = defaultServings(slot.mealType, memberCount()).toDouble()
-        add(slot, MealPlanEntryInput(slot.date, slot.mealType, servings, recipeId = recipe.id))
+        add(
+            slot,
+            MealPlanEntryInput(
+                slot.date,
+                slot.mealType,
+                servings,
+                recipeId = recipe.id,
+                optionIds = optionIds,
+            ),
+        )
+    }
+
+    /** A recipe with options is read first, to pick from; its picks start empty. */
+    private fun startChoosing(recipe: RecipeSummary) {
+        choosingJob?.cancel()
+        mutablePicker.update { it.copy(choosing = Choosing(recipe)) }
+        choosingJob = scope.launch {
+            val read =
+                try {
+                    ChoosingDetail.Loaded(recipes().getRecipe(recipe.id).body())
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    ChoosingDetail.Failed
+                }
+            mutablePicker.update { picker ->
+                picker.choosing
+                    ?.takeIf { it.recipe.id == recipe.id }
+                    ?.let { picker.copy(choosing = it.copy(detail = read)) } ?: picker
+            }
+        }
+    }
+
+    /** The picks that follow a tap on the options of the recipe being chosen. */
+    fun chooseOptions(optionIds: List<String>) = mutablePicker.update { picker ->
+        picker.copy(choosing = picker.choosing?.copy(picked = optionIds))
+    }
+
+    /** Plans the recipe being chosen with its picks, once its options are read. */
+    fun planChoosing() {
+        val slot = route.value as? PlanRoute.Pick ?: return
+        val choosing = picker.value.choosing ?: return
+        if (choosing.detail !is ChoosingDetail.Loaded) return
+        plan(slot, choosing.recipe, choosing.picked)
+    }
+
+    /** Back from a recipe's options to the list. */
+    fun cancelChoosing() {
+        choosingJob?.cancel()
+        mutablePicker.update { it.copy(choosing = null) }
     }
 
     fun plan(food: CatalogIngredient) {
@@ -744,15 +920,22 @@ class PlanModel(
                 mutableError.value = failure
             }
             try {
-                mutableWeek.value = WeekState.Loaded(fetch(monday.value))
-                dropGoneRoute()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                mutableError.value = mutableError.value ?: "Could not load the plan."
+                reloadWeek()
             } finally {
                 mutableBusy.value = false
             }
+        }
+    }
+
+    /** Reads the week again, keeping what is on screen when it cannot. */
+    private suspend fun reloadWeek() {
+        try {
+            mutableWeek.value = WeekState.Loaded(fetch(monday.value))
+            dropGoneRoute()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            mutableError.value = mutableError.value ?: "Could not load the plan."
         }
     }
 
@@ -875,6 +1058,13 @@ class PlanModel(
         weekJob = null
         searchJob?.cancel()
         historyJob?.cancel()
+        recipeJob?.cancel()
+        choosingJob?.cancel()
+        mutableEntryRecipe.value = null
+        pickJob?.cancel()
+        wantedPicks = null
+        savedPicks = null
+        mutablePicks.value = null
         mutableHistory.value = HistoryState.Loading
         ingredientJob?.cancel()
         logJob?.cancel()
