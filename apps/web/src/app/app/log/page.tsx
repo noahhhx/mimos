@@ -6,6 +6,7 @@ import {
   createMealLog,
   deleteMealLog,
   getMyFuel,
+  getRecipe,
   listIngredients,
   listLibraryRecipes,
   listMealLogs,
@@ -15,12 +16,14 @@ import {
   type DailyLogSummary,
   type FuelDay,
   type MealLog,
+  type RecipeDetail,
   type RecipeSummary,
 } from "@mimos/api-client";
 
 import { useAuth } from "@/components/auth-provider";
 import { Combobox } from "@/components/combobox";
 import { PageHeader } from "@/components/page-header";
+import { RecipeChoices } from "@/components/recipe-choices";
 import { ScanBarcode } from "@/components/scan-barcode";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { apiClient } from "@/lib/api";
@@ -39,6 +42,7 @@ import {
   type MealTypeValue,
 } from "@/lib/format";
 import { FUEL_LABEL } from "@/lib/fuel";
+import { groupsOf, hasOptions, withOptions } from "@/lib/recipe-options";
 import { describeRecipe } from "@/lib/ingredient-links";
 import {
   EMPTY_NUTRITION,
@@ -69,7 +73,8 @@ import {
  * The food diary: per-day calorie and macro totals for the week, the
  * selected day's meals, and a log for the unplanned ones: a recipe, in
  * servings, an ingredient or a packaged product found by its barcode, by
- * amount, or anything else counted by hand.
+ * amount, or anything else counted by hand. A recipe with options offers
+ * them to pick from (ADR-0045), and its previewed total includes them.
  * Information, not judgement — no streaks, no scolding.
  */
 export default function LogPage() {
@@ -88,6 +93,11 @@ export default function LogPage() {
   const [servings, setServings] = useState("1");
   const [nutrition, setNutrition] = useState<NutritionFields>(EMPTY_NUTRITION);
   const [amount, setAmount] = useState<AmountFields>(defaultAmount({ basis: "PER_100_G" }));
+  // The picked recipe's options, once read, and which of them are picked.
+  const [read, setRead] = useState<{ id: string; recipe: RecipeDetail | "failed" } | null>(null);
+  const [optionIds, setOptionIds] = useState<string[]>([]);
+  const withChoices = what.kind === "recipe" && hasOptions(what.recipe) ? what.recipe : null;
+  const withChoicesId = withChoices?.id ?? null;
 
   const reload = useCallback(async () => {
     const to = addDays(weekStart, 6);
@@ -134,6 +144,24 @@ export default function LogPage() {
     };
   }, [user]);
 
+  // A recipe with options is read to offer them; picking another recipe starts with none picked.
+  useEffect(() => {
+    setOptionIds([]);
+    setRead(null);
+    if (withChoicesId === null) {
+      return;
+    }
+    let cancelled = false;
+    void getRecipe({ client: apiClient, path: { recipeId: withChoicesId } }).then((result) => {
+      if (!cancelled) {
+        setRead({ id: withChoicesId, recipe: result.data ?? "failed" });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [withChoicesId]);
+
   if (!user) {
     return (
       <>
@@ -146,7 +174,10 @@ export default function LogPage() {
   const summaryByDay = new Map((summary ?? []).map((day) => [day.date, day]));
   const targetByDay = new Map(fuel.flatMap((day) => (day.target ? [[day.date, day.target] as const] : [])));
   const dayLogs = (logs ?? []).filter((log) => log.date === selectedDay);
-  const body = logBody(what, selectedDay, mealType, servings, nutrition, amount);
+  const options = read?.id === withChoicesId && typeof read?.recipe === "object" ? read.recipe : null;
+  // Until its options are read, a recipe that has them cannot be logged: the total would leave them out.
+  const body =
+    withChoices && !options ? undefined : logBody(what, selectedDay, mealType, servings, nutrition, amount, optionIds);
   const parsedServings = parseServings(servings);
   const measured = measuredOf(what);
   const parsedAmount = parseAmount(amount.quantity);
@@ -331,24 +362,51 @@ export default function LogPage() {
               </label>
             </div>
             {what.kind === "recipe" ? (
-              <div className="field-row">
-                <label className="log-servings">
-                  Servings
-                  <input
-                    type="number"
-                    min={0.1}
-                    max={100}
-                    step={0.1}
-                    value={servings}
-                    onChange={(e) => setServings(e.target.value)}
-                  />
-                </label>
-                <p className="muted log-total" role="status">
-                  {parsedServings === undefined
-                    ? "Servings run from 0.1 to 100."
-                    : describeTotal(recipeTotal(what.recipe, parsedServings))}
-                </p>
-              </div>
+              <>
+                {withChoices && (
+                  <div className="log-options">
+                    {options ? (
+                      <RecipeChoices
+                        groups={groupsOf(options)}
+                        picked={optionIds}
+                        onChange={setOptionIds}
+                        versionsAs="select"
+                      />
+                    ) : read?.id === withChoicesId ? (
+                      <p className="error-text" role="alert">
+                        Could not load the options.
+                      </p>
+                    ) : (
+                      <p className="muted">Loading…</p>
+                    )}
+                  </div>
+                )}
+                <div className="field-row">
+                  <label className="log-servings">
+                    Servings
+                    <input
+                      type="number"
+                      min={0.1}
+                      max={100}
+                      step={0.1}
+                      value={servings}
+                      onChange={(e) => setServings(e.target.value)}
+                    />
+                  </label>
+                  <p className="muted log-total" role="status">
+                    {parsedServings === undefined
+                      ? "Servings run from 0.1 to 100."
+                      : describeTotal(
+                          recipeTotal(
+                            options
+                              ? { ...what.recipe, nutrition: withOptions(options, optionIds).nutrition }
+                              : what.recipe,
+                            parsedServings,
+                          ),
+                        )}
+                  </p>
+                </div>
+              </>
             ) : measured ? (
               <div className="field-row">
                 <label className="log-servings">
