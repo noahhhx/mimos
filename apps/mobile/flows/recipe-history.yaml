@@ -1,0 +1,64 @@
+appId: io.github.noahhhx.mimos.debug
+---
+- runFlow: subflows/signed-in.yaml
+- tapOn: Plan
+- assertVisible: Week of .*
+- tapOn:
+    text: Add Dinner for .*
+    index: 0
+- tapOn: Search recipes and ingredients
+- inputText: greek
+- tapOn: Greek Salad
+- assertVisible: Week of .*
+- tapOn: Greek Salad
+- assertVisible: Last eaten
+- assertVisible: Not logged
+- scrollUntilVisible:
+    element: Log Greek Salad
+    centerElement: true
+- tapOn: Log Greek Salad
+- assertVisible: Greek Salad logged\.
+- scrollUntilVisible:
+    element: Last eaten
+    centerElement: true
+- assertVisible: Today|Yesterday|\d+ days ago
+- assertNotVisible: \d+ times?
+- takeScreenshot: history-inspector
+- tapOn: ← Plan
+- tapOn:
+    text: Add Dinner for .*
+    index: 0
+- assertVisible: Filter
+- assertVisible: Longest ago
+- assertVisible: Most often
+- assertVisible: Not logged
+- assertNotVisible: Today|Yesterday|\d+ days ago
+- takeScreenshot: history-picker
+- tapOn: Longest ago
+- assertVisible: Greek Salad
+- assertVisible: .*Planned Mon.*
+- assertVisible: Today|Yesterday|\d+ days ago
+- assertNotVisible: \d+ times?
+- takeScreenshot: history-picker-filtered
+- tapOn: Longest ago
+- assertNotVisible: Today|Yesterday|\d+ days ago
+- tapOn: Most often
+- assertVisible: Greek Salad
+- tapOn: Not logged
+- assertNotVisible: Greek Salad
+- tapOn: ← Plan
+- tapOn: Toggle theme
+- tapOn:
+    text: Add Dinner for .*
+    index: 0
+- takeScreenshot: history-picker-dark
+- tapOn: Longest ago
+- takeScreenshot: history-picker-filtered-dark
+- tapOn: ← Plan
+- tapOn: Greek Salad
+- scrollUntilVisible:
+    element: Last eaten
+    centerElement: true
+- takeScreenshot: history-inspector-dark
+- tapOn: ← Plan
+- tapOn: Toggle theme
