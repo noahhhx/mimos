@@ -17,6 +17,10 @@ Versions follow [Semantic Versioning](https://semver.org).
 - Android: when your server's admin set up error reports, the app sends
   crashes to their tracker.
 - Search your ingredients by name on the web app's Ingredients page.
+- See when you last ate a recipe while you plan, on the web and Android:
+  list recipes in the meal picker by **Longest ago**, **Most often**, or
+  **Not logged**, or select a planned recipe. Read
+  [What you've eaten lately](guide/planning.md#what-youve-eaten-lately).
 
 ## [0.1.5] - 2026-12-18
 
