@@ -52,7 +52,10 @@ import io.github.noahhhx.mimos.plan.dayLabel
 import io.github.noahhhx.mimos.plan.formatServings
 import io.github.noahhhx.mimos.plan.mealLabel
 import io.github.noahhhx.mimos.plan.weekDays
+import io.github.noahhhx.mimos.recipes.RecipeChoices
+import io.github.noahhhx.mimos.recipes.VersionsAs
 import io.github.noahhhx.mimos.recipes.form.describeRecipe
+import io.github.noahhhx.mimos.recipes.groupsOf
 import io.github.noahhhx.mimos.ui.BottomSheet
 import io.github.noahhhx.mimos.ui.Button
 import io.github.noahhhx.mimos.ui.ButtonKind
@@ -488,6 +491,7 @@ private fun LogForm(model: LogModel, modifier: Modifier) {
         val measured = measuredOf(what)
         when {
             what is LogWhat.Recipe -> {
+                RecipeOptions(model, form)
                 TextField(
                     form.servings,
                     model::editServings,
@@ -495,9 +499,8 @@ private fun LogForm(model: LogModel, modifier: Modifier) {
                     keyboardOptions = DECIMAL.copy(imeAction = ImeAction.Done),
                 )
                 Status(
-                    parseServings(form.servings)?.let {
-                        describeTotal(recipeTotal(what.recipe, it))
-                    } ?: "Servings run from 0.1 to 100."
+                    parseServings(form.servings)?.let { describeTotal(form.total(what, it)) }
+                        ?: "Servings run from 0.1 to 100."
                 )
             }
             measured != null -> {
@@ -538,6 +541,26 @@ private fun LogForm(model: LogModel, modifier: Modifier) {
             enabled = !adding && form.body(selected) != null,
         )
         Button("Cancel", model::closeForm, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary)
+    }
+}
+
+/** A recipe's options to pick from, once read: the entry names them and the total counts them. */
+@Composable
+private fun RecipeOptions(model: LogModel, form: LogForm) {
+    when (val read = form.options) {
+        LogOptions.None -> {}
+        LogOptions.Loading -> Status("Loading…")
+        LogOptions.Failed -> {
+            Notice("Could not load the options.")
+            Button("Retry", model::retryOptions, kind = ButtonKind.Secondary, small = true)
+        }
+        is LogOptions.Loaded ->
+            RecipeChoices(
+                groupsOf(read.recipe),
+                form.optionIds,
+                model::chooseOptions,
+                versionsAs = VersionsAs.Select,
+            )
     }
 }
 
