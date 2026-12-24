@@ -342,7 +342,7 @@ function OptionPanel({
 
 /** What an option's lines add per serving, as the estimate has it. */
 function Adds({ estimate }: { estimate: Estimate | undefined }) {
-  if (estimate === undefined) {
+  if (estimate === undefined || (estimate !== "failed" && estimate.statuses.size === 0)) {
     return null;
   }
   if (estimate === "failed") {
