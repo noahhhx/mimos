@@ -12,7 +12,8 @@
     "carbsG": "",
     "fatG": "",
     "ingredients": [{ "quantity": "1", "unit": "l", "name": "stock" }],
-    "steps": ["Simmer."]
+    "steps": ["Simmer."],
+    "options": { "style": "NONE", "versions": [], "groups": [] }
   },
   "inputCases": [
     {
@@ -146,6 +147,313 @@
       "expected": {
         "input": { "ingredients": [{ "quantity": 1, "unit": "servings", "name": "focaccia", "recipeId": "r-1" }] }
       }
+    },
+    {
+      "name": "None sends an empty list of option groups, whatever was typed",
+      "patch": {
+        "options": {
+          "style": "NONE",
+          "versions": [{"name": "Chicken", "ingredients": [{"quantity": "300", "unit": "g", "name": "chicken"}], "steps": []}],
+          "groups": []
+        }
+      },
+      "expected": {"input": {"optionGroups": []}}
+    },
+    {
+      "name": "Versions send one VERSION group with no name, each version's lines and steps, and the id of one the recipe already has",
+      "patch": {
+        "steps": ["Mix.", "Bake."],
+        "options": {
+          "style": "VERSIONS",
+          "groups": [
+            {
+              "name": "Ignored",
+              "kind": "PICK_ANY",
+              "options": [{"name": "Nope", "ingredients": [{"quantity": "1", "unit": "", "name": "egg"}], "steps": []}]
+            }
+          ],
+          "versions": [
+            {
+              "id": "11111111-1111-4111-8111-111111111111",
+              "name": " Pepperoni ",
+              "ingredients": [
+                {"quantity": "60", "unit": "g", "name": "pepperoni", "catalogSlug": "pepperoni"},
+                {"quantity": "", "unit": "", "name": ""}
+              ],
+              "steps": [{"afterStep": "2", "instruction": " Lay it on. "}, {"afterStep": "1", "instruction": "  "}]
+            },
+            {
+              "name": "Halloumi",
+              "ingredients": [{"quantity": "150", "unit": "g", "name": "halloumi", "note": "sliced"}],
+              "steps": [{"afterStep": "0", "instruction": "Fry it."}]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "input": {
+          "optionGroups": [
+            {
+              "kind": "VERSION",
+              "options": [
+                {
+                  "id": "11111111-1111-4111-8111-111111111111",
+                  "name": "Pepperoni",
+                  "ingredients": [{"quantity": 60, "unit": "g", "name": "pepperoni", "catalogSlug": "pepperoni"}],
+                  "steps": [{"afterStep": 2, "instruction": "Lay it on."}]
+                },
+                {
+                  "name": "Halloumi",
+                  "ingredients": [{"quantity": 150, "unit": "g", "name": "halloumi", "note": "sliced"}],
+                  "steps": [{"afterStep": 0, "instruction": "Fry it."}]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Build your own sends each group with its name and rule; a step is after the recipe's last step at most, and a recipe's own line can be a linked recipe",
+      "patch": {
+        "steps": ["Mix.", "Bake."],
+        "options": {
+          "style": "BUILD",
+          "versions": [],
+          "groups": [
+            {
+              "name": " Toppings ",
+              "kind": "PICK_ANY",
+              "options": [
+                {
+                  "name": "Pepperoni",
+                  "ingredients": [{"quantity": "60", "unit": "g", "name": "pepperoni", "catalogSlug": "pepperoni"}],
+                  "steps": [{"afterStep": "9", "instruction": "Add it."}, {"afterStep": "-1", "instruction": "Before."}]
+                }
+              ]
+            },
+            {
+              "name": "Sides",
+              "kind": "PICK_ONE",
+              "options": [
+                {
+                  "name": "Naan",
+                  "ingredients": [{"quantity": "1", "unit": "servings", "name": "naan", "recipeId": "r-1"}],
+                  "steps": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "input": {
+          "optionGroups": [
+            {
+              "kind": "PICK_ANY",
+              "name": "Toppings",
+              "options": [
+                {
+                  "name": "Pepperoni",
+                  "ingredients": [{"quantity": 60, "unit": "g", "name": "pepperoni", "catalogSlug": "pepperoni"}],
+                  "steps": [{"afterStep": 2, "instruction": "Add it."}, {"afterStep": 0, "instruction": "Before."}]
+                }
+              ]
+            },
+            {
+              "kind": "PICK_ONE",
+              "name": "Sides",
+              "options": [
+                {
+                  "name": "Naan",
+                  "ingredients": [{"quantity": 1, "unit": "servings", "name": "naan", "recipeId": "r-1"}],
+                  "steps": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "an option's step is after the row the form numbers it by, blank rows counted in the form and not in the recipe",
+      "patch": {
+        "steps": ["Mix.", "", "Bake.", ""],
+        "options": {
+          "style": "BUILD",
+          "versions": [],
+          "groups": [
+            {
+              "name": "Toppings",
+              "kind": "PICK_ANY",
+              "options": [
+                {
+                  "name": "Pepperoni",
+                  "ingredients": [{"quantity": "60", "unit": "g", "name": "pepperoni"}],
+                  "steps": [
+                    {"afterStep": "1", "instruction": "After Mix."},
+                    {"afterStep": "2", "instruction": "After the blank row."},
+                    {"afterStep": "3", "instruction": "After Bake."},
+                    {"afterStep": "4", "instruction": "After the last blank row."},
+                    {"afterStep": "0", "instruction": "Before."}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "input": {
+          "steps": [{"instruction": "Mix."}, {"instruction": "Bake."}],
+          "optionGroups": [
+            {
+              "kind": "PICK_ANY",
+              "name": "Toppings",
+              "options": [
+                {
+                  "name": "Pepperoni",
+                  "ingredients": [{"quantity": 60, "unit": "g", "name": "pepperoni"}],
+                  "steps": [
+                    {"afterStep": 1, "instruction": "After Mix."},
+                    {"afterStep": 1, "instruction": "After the blank row."},
+                    {"afterStep": 2, "instruction": "After Bake."},
+                    {"afterStep": 2, "instruction": "After the last blank row."},
+                    {"afterStep": 0, "instruction": "Before."}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "untouched versions, options, and groups are not sent",
+      "patch": {
+        "options": {
+          "style": "BUILD",
+          "versions": [],
+          "groups": [
+            {
+              "name": "",
+              "kind": "PICK_ONE",
+              "options": [{"name": "", "ingredients": [{"quantity": "", "unit": "", "name": ""}], "steps": []}]
+            },
+            {
+              "name": "Sides",
+              "kind": "PICK_ONE",
+              "options": [
+                {"name": "", "ingredients": [{"quantity": "", "unit": "", "name": ""}], "steps": []},
+                {"name": "Rice", "ingredients": [{"quantity": "120", "unit": "g", "name": "rice"}], "steps": []}
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "input": {
+          "optionGroups": [
+            {
+              "kind": "PICK_ONE",
+              "name": "Sides",
+              "options": [{"name": "Rice", "ingredients": [{"quantity": 120, "unit": "g", "name": "rice"}], "steps": []}]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Versions with nothing typed send nothing",
+      "patch": {
+        "options": {
+          "style": "VERSIONS",
+          "groups": [],
+          "versions": [{"name": "", "ingredients": [{"quantity": "", "unit": "", "name": ""}], "steps": []}]
+        }
+      },
+      "expected": {"input": {"optionGroups": []}}
+    },
+    {
+      "name": "names the version and the row at fault",
+      "patch": {
+        "options": {
+          "style": "VERSIONS",
+          "groups": [],
+          "versions": [
+            {
+              "name": "Pepperoni",
+              "ingredients": [
+                {"quantity": "60", "unit": "g", "name": "pepperoni"},
+                {"quantity": "0", "unit": "g", "name": "salami"},
+                {"quantity": "2", "unit": "", "name": ""}
+              ],
+              "steps": []
+            },
+            {"name": "", "ingredients": [{"quantity": "1", "unit": "", "name": "egg"}], "steps": []},
+            {
+              "name": "Plain",
+              "ingredients": [{"quantity": "", "unit": "", "name": ""}],
+              "steps": [{"afterStep": "1", "instruction": ""}]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "errors": [
+          "Version \"Pepperoni\", ingredient 2's amount must be more than 0, or blank.",
+          "Version \"Pepperoni\", ingredient 3 needs a name.",
+          "Version 2 needs a name.",
+          "Version \"Plain\" needs an ingredient or a step."
+        ]
+      }
+    },
+    {
+      "name": "names the group, the option, and the row at fault, and a repeated name",
+      "patch": {
+        "options": {
+          "style": "BUILD",
+          "versions": [],
+          "groups": [
+            {
+              "name": "",
+              "kind": "PICK_ANY",
+              "options": [
+                {
+                  "name": "Pepperoni",
+                  "ingredients": [{"quantity": "60", "unit": "g", "name": "pepperoni"}],
+                  "steps": []
+                }
+              ]
+            },
+            {
+              "name": "Toppings",
+              "kind": "PICK_ANY",
+              "options": [
+                {"name": "Mushroom", "ingredients": [{"quantity": "1", "unit": "", "name": ""}], "steps": []},
+                {"name": "", "ingredients": [{"quantity": "2", "unit": "", "name": "onion"}], "steps": []},
+                {"name": "mushroom", "ingredients": [{"quantity": "2", "unit": "", "name": "x"}], "steps": []}
+              ]
+            },
+            {"name": "Sides", "kind": "PICK_ONE", "options": []},
+            {
+              "name": "Drinks",
+              "kind": "PICK_ONE",
+              "options": [{"name": "Water", "ingredients": [{"quantity": "", "unit": "", "name": ""}], "steps": []}]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "errors": [
+          "Group 1 needs a name.",
+          "Option \"Mushroom\" in Toppings, ingredient 1 needs a name.",
+          "Option 2 in Toppings needs a name.",
+          "Two options in Toppings are called \"Mushroom\".",
+          "Sides needs an option.",
+          "Option \"Water\" in Drinks needs an ingredient or a step."
+        ]
+      }
     }
   ],
   "draftCases": [
@@ -165,7 +473,8 @@
         "carbsG": "",
         "fatG": "",
         "ingredients": [{ "quantity": "", "unit": "", "name": "" }],
-        "steps": [""]
+        "steps": [""],
+        "options": { "style": "NONE", "versions": [], "groups": [] }
       }
     },
     {
@@ -196,7 +505,8 @@
         "carbsG": "",
         "fatG": "",
         "ingredients": [{ "quantity": "", "unit": "", "name": "salt" }],
-        "steps": ["Simmer."]
+        "steps": ["Simmer."],
+        "options": { "style": "NONE", "versions": [], "groups": [] }
       },
       "input": { "nutritionSource": "MANUAL", "nutrition": {}, "ingredients": [{ "name": "salt" }] }
     },
@@ -236,7 +546,8 @@
           { "quantity": "250", "unit": "g", "name": "red lentils", "note": "rinsed", "catalogSlug": "red-lentils" },
           { "quantity": "0.5", "unit": "tsp", "name": "salt" }
         ],
-        "steps": ["Rinse.", "Simmer."]
+        "steps": ["Rinse.", "Simmer."],
+        "options": { "style": "NONE", "versions": [], "groups": [] }
       },
       "input": {
         "prepMinutes": 10,
@@ -282,7 +593,8 @@
         "ingredients": [
           { "quantity": "2", "unit": "servings", "name": "focaccia", "recipeId": "11111111-1111-1111-1111-111111111111" }
         ],
-        "steps": ["Fill it."]
+        "steps": ["Fill it."],
+        "options": { "style": "NONE", "versions": [], "groups": [] }
       },
       "input": {
         "ingredients": [
@@ -326,7 +638,252 @@
           { "quantity": "2", "unit": "cups", "name": "stock" },
           { "quantity": "1", "unit": "recipe", "name": "pesto", "recipeId": "r-pesto" }
         ],
-        "steps": ["Simmer."]
+        "steps": ["Simmer."],
+        "options": { "style": "NONE", "versions": [], "groups": [] }
+      }
+    },
+    {
+      "name": "reads a recipe's versions, with their ids, and sends them back unchanged",
+      "recipe": {
+        "id": "00000000-0000-0000-0000-000000000000",
+        "title": "Soup",
+        "description": "Warm.",
+        "servings": 2,
+        "isLibrary": false,
+        "pictures": [],
+        "tags": [],
+        "nutrition": {},
+        "nutritionSource": "INGREDIENTS",
+        "ingredients": [{"quantity": 1, "unit": "l", "name": "stock"}],
+        "steps": [{"instruction": "Simmer."}],
+        "optionGroups": [
+          {
+            "kind": "VERSION",
+            "options": [
+              {
+                "id": "11111111-1111-4111-8111-111111111111",
+                "name": "Chicken",
+                "ingredients": [{"quantity": 300, "unit": "g", "name": "chicken", "catalogSlug": "chicken"}],
+                "ingredientNutrition": [{}],
+                "steps": [{"afterStep": 1, "instruction": "Fry it."}],
+                "nutrition": {"calories": 280}
+              },
+              {
+                "id": "22222222-2222-4222-8222-222222222222",
+                "name": "Plain",
+                "ingredients": [],
+                "ingredientNutrition": [],
+                "steps": [{"afterStep": 0, "instruction": "Skip."}],
+                "nutrition": {}
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "title": "Soup",
+        "description": "Warm.",
+        "servings": "2",
+        "prepMinutes": "",
+        "cookMinutes": "",
+        "tags": "",
+        "nutritionSource": "INGREDIENTS",
+        "calories": "",
+        "proteinG": "",
+        "carbsG": "",
+        "fatG": "",
+        "ingredients": [{"quantity": "1", "unit": "l", "name": "stock"}],
+        "steps": ["Simmer."],
+        "options": {
+          "style": "VERSIONS",
+          "groups": [],
+          "versions": [
+            {
+              "id": "11111111-1111-4111-8111-111111111111",
+              "name": "Chicken",
+              "ingredients": [{"quantity": "300", "unit": "g", "name": "chicken", "catalogSlug": "chicken"}],
+              "steps": [{"afterStep": "1", "instruction": "Fry it."}]
+            },
+            {
+              "id": "22222222-2222-4222-8222-222222222222",
+              "name": "Plain",
+              "ingredients": [],
+              "steps": [{"afterStep": "0", "instruction": "Skip."}]
+            }
+          ]
+        }
+      },
+      "input": {
+        "optionGroups": [
+          {
+            "kind": "VERSION",
+            "options": [
+              {
+                "id": "11111111-1111-4111-8111-111111111111",
+                "name": "Chicken",
+                "ingredients": [{"quantity": 300, "unit": "g", "name": "chicken", "catalogSlug": "chicken"}],
+                "steps": [{"afterStep": 1, "instruction": "Fry it."}]
+              },
+              {
+                "id": "22222222-2222-4222-8222-222222222222",
+                "name": "Plain",
+                "ingredients": [],
+                "steps": [{"afterStep": 0, "instruction": "Skip."}]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reads a recipe's groups, with their names, rules, and ids, and sends them back unchanged",
+      "recipe": {
+        "id": "00000000-0000-0000-0000-000000000000",
+        "title": "Soup",
+        "description": "Warm.",
+        "servings": 2,
+        "isLibrary": false,
+        "pictures": [],
+        "tags": [],
+        "nutrition": {},
+        "nutritionSource": "INGREDIENTS",
+        "ingredients": [{"quantity": 1, "unit": "l", "name": "stock"}],
+        "steps": [{"instruction": "Simmer."}],
+        "optionGroups": [
+          {
+            "kind": "PICK_ANY",
+            "name": "Toppings",
+            "options": [
+              {
+                "id": "11111111-1111-4111-8111-111111111111",
+                "name": "Pepperoni",
+                "ingredients": [{"quantity": 60, "unit": "g", "name": "pepperoni"}],
+                "ingredientNutrition": [{}],
+                "steps": [],
+                "nutrition": {}
+              }
+            ]
+          },
+          {
+            "kind": "PICK_ONE",
+            "name": "Sides",
+            "options": [
+              {
+                "id": "22222222-2222-4222-8222-222222222222",
+                "name": "Naan",
+                "ingredients": [{"quantity": 1, "unit": "servings", "name": "naan", "recipeId": "r-1"}],
+                "ingredientNutrition": [{}],
+                "steps": [],
+                "nutrition": {}
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "title": "Soup",
+        "description": "Warm.",
+        "servings": "2",
+        "prepMinutes": "",
+        "cookMinutes": "",
+        "tags": "",
+        "nutritionSource": "INGREDIENTS",
+        "calories": "",
+        "proteinG": "",
+        "carbsG": "",
+        "fatG": "",
+        "ingredients": [{"quantity": "1", "unit": "l", "name": "stock"}],
+        "steps": ["Simmer."],
+        "options": {
+          "style": "BUILD",
+          "versions": [],
+          "groups": [
+            {
+              "name": "Toppings",
+              "kind": "PICK_ANY",
+              "options": [
+                {
+                  "id": "11111111-1111-4111-8111-111111111111",
+                  "name": "Pepperoni",
+                  "ingredients": [{"quantity": "60", "unit": "g", "name": "pepperoni"}],
+                  "steps": []
+                }
+              ]
+            },
+            {
+              "name": "Sides",
+              "kind": "PICK_ONE",
+              "options": [
+                {
+                  "id": "22222222-2222-4222-8222-222222222222",
+                  "name": "Naan",
+                  "ingredients": [{"quantity": "1", "unit": "servings", "name": "naan", "recipeId": "r-1"}],
+                  "steps": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "input": {
+        "optionGroups": [
+          {
+            "kind": "PICK_ANY",
+            "name": "Toppings",
+            "options": [
+              {
+                "id": "11111111-1111-4111-8111-111111111111",
+                "name": "Pepperoni",
+                "ingredients": [{"quantity": 60, "unit": "g", "name": "pepperoni"}],
+                "steps": []
+              }
+            ]
+          },
+          {
+            "kind": "PICK_ONE",
+            "name": "Sides",
+            "options": [
+              {
+                "id": "22222222-2222-4222-8222-222222222222",
+                "name": "Naan",
+                "ingredients": [{"quantity": 1, "unit": "servings", "name": "naan", "recipeId": "r-1"}],
+                "steps": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a server before options sends no groups, and the form has none",
+      "recipe": {
+        "id": "00000000-0000-0000-0000-000000000000",
+        "title": "Soup",
+        "description": "Warm.",
+        "servings": 2,
+        "isLibrary": false,
+        "pictures": [],
+        "tags": [],
+        "nutrition": {},
+        "nutritionSource": "INGREDIENTS",
+        "ingredients": [{"quantity": 1, "unit": "l", "name": "stock"}],
+        "steps": [{"instruction": "Simmer."}]
+      },
+      "expected": {
+        "title": "Soup",
+        "description": "Warm.",
+        "servings": "2",
+        "prepMinutes": "",
+        "cookMinutes": "",
+        "tags": "",
+        "nutritionSource": "INGREDIENTS",
+        "calories": "",
+        "proteinG": "",
+        "carbsG": "",
+        "fatG": "",
+        "ingredients": [{"quantity": "1", "unit": "l", "name": "stock"}],
+        "steps": ["Simmer."],
+        "options": {"style": "NONE", "versions": [], "groups": []}
       }
     }
   ],
@@ -391,6 +948,1170 @@
       "current": "cups",
       "isRecipe": true,
       "expected": ["", "g", "kg", "ml", "l", "tsp", "tbsp", "servings", "recipe", "cups"]
+    }
+  ],
+  "styleCases": [
+    {
+      "name": "Versions from nothing start with one empty version",
+      "options": {
+        "style": "NONE",
+        "versions": [],
+        "groups": []
+      },
+      "style": "VERSIONS",
+      "expected": {
+        "style": "VERSIONS",
+        "versions": [
+          {
+            "name": "",
+            "ingredients": [
+              {
+                "quantity": "",
+                "unit": "",
+                "name": ""
+              }
+            ],
+            "steps": []
+          }
+        ],
+        "groups": []
+      }
+    },
+    {
+      "name": "Build your own from nothing starts with one empty group",
+      "options": {
+        "style": "NONE",
+        "versions": [],
+        "groups": []
+      },
+      "style": "BUILD",
+      "expected": {
+        "style": "BUILD",
+        "versions": [],
+        "groups": [
+          {
+            "name": "",
+            "kind": "PICK_ONE",
+            "options": [
+              {
+                "name": "",
+                "ingredients": [
+                  {
+                    "quantity": "",
+                    "unit": "",
+                    "name": ""
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "versions become one Pick one group when no group was typed",
+      "options": {
+        "style": "VERSIONS",
+        "groups": [],
+        "versions": [
+          {
+            "id": "11111111-1111-4111-8111-111111111111",
+            "name": "Chicken",
+            "ingredients": [
+              {
+                "quantity": "300",
+                "unit": "g",
+                "name": "chicken"
+              }
+            ],
+            "steps": []
+          },
+          {
+            "name": "Plain",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": []
+          }
+        ]
+      },
+      "style": "BUILD",
+      "expected": {
+        "style": "BUILD",
+        "groups": [
+          {
+            "name": "Version",
+            "kind": "PICK_ONE",
+            "options": [
+              {
+                "id": "11111111-1111-4111-8111-111111111111",
+                "name": "Chicken",
+                "ingredients": [
+                  {
+                    "quantity": "300",
+                    "unit": "g",
+                    "name": "chicken"
+                  }
+                ],
+                "steps": []
+              },
+              {
+                "name": "Plain",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ],
+        "versions": [
+          {
+            "id": "11111111-1111-4111-8111-111111111111",
+            "name": "Chicken",
+            "ingredients": [
+              {
+                "quantity": "300",
+                "unit": "g",
+                "name": "chicken"
+              }
+            ],
+            "steps": []
+          },
+          {
+            "name": "Plain",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": []
+          }
+        ],
+        "linked": true
+      }
+    },
+    {
+      "name": "versions wait under their own style when groups were typed",
+      "options": {
+        "style": "VERSIONS",
+        "versions": [
+          {
+            "name": "Chicken",
+            "ingredients": [
+              {
+                "quantity": "300",
+                "unit": "g",
+                "name": "chicken"
+              }
+            ],
+            "steps": []
+          }
+        ],
+        "groups": [
+          {
+            "name": "Toppings",
+            "kind": "PICK_ANY",
+            "options": [
+              {
+                "name": "Pepperoni",
+                "ingredients": [
+                  {
+                    "quantity": "60",
+                    "unit": "g",
+                    "name": "pepperoni",
+                    "catalogSlug": "pepperoni"
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ]
+      },
+      "style": "BUILD",
+      "expected": {
+        "style": "BUILD",
+        "versions": [
+          {
+            "name": "Chicken",
+            "ingredients": [
+              {
+                "quantity": "300",
+                "unit": "g",
+                "name": "chicken"
+              }
+            ],
+            "steps": []
+          }
+        ],
+        "groups": [
+          {
+            "name": "Toppings",
+            "kind": "PICK_ANY",
+            "options": [
+              {
+                "name": "Pepperoni",
+                "ingredients": [
+                  {
+                    "quantity": "60",
+                    "unit": "g",
+                    "name": "pepperoni",
+                    "catalogSlug": "pepperoni"
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a single Pick one group becomes the versions, with what was typed in it since",
+      "options": {
+        "style": "BUILD",
+        "versions": [
+          {
+            "name": "Chicken",
+            "ingredients": [
+              {
+                "quantity": "300",
+                "unit": "g",
+                "name": "chicken"
+              }
+            ],
+            "steps": []
+          }
+        ],
+        "groups": [
+          {
+            "name": "Version",
+            "kind": "PICK_ONE",
+            "options": [
+              {
+                "name": "Chicken",
+                "ingredients": [
+                  {
+                    "quantity": "300",
+                    "unit": "g",
+                    "name": "chicken"
+                  }
+                ],
+                "steps": []
+              },
+              {
+                "name": "Plain",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ],
+        "linked": true
+      },
+      "style": "VERSIONS",
+      "expected": {
+        "style": "VERSIONS",
+        "versions": [
+          {
+            "name": "Chicken",
+            "ingredients": [
+              {
+                "quantity": "300",
+                "unit": "g",
+                "name": "chicken"
+              }
+            ],
+            "steps": []
+          },
+          {
+            "name": "Plain",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": []
+          }
+        ],
+        "groups": [
+          {
+            "name": "Version",
+            "kind": "PICK_ONE",
+            "options": [
+              {
+                "name": "Chicken",
+                "ingredients": [
+                  {
+                    "quantity": "300",
+                    "unit": "g",
+                    "name": "chicken"
+                  }
+                ],
+                "steps": []
+              },
+              {
+                "name": "Plain",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ],
+        "linked": true
+      }
+    },
+    {
+      "name": "groups that cannot be versions wait under their own style",
+      "options": {
+        "style": "BUILD",
+        "versions": [],
+        "groups": [
+          {
+            "name": "Toppings",
+            "kind": "PICK_ANY",
+            "options": [
+              {
+                "name": "Pepperoni",
+                "ingredients": [
+                  {
+                    "quantity": "60",
+                    "unit": "g",
+                    "name": "pepperoni",
+                    "catalogSlug": "pepperoni"
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ]
+      },
+      "style": "VERSIONS",
+      "expected": {
+        "style": "VERSIONS",
+        "versions": [
+          {
+            "name": "",
+            "ingredients": [
+              {
+                "quantity": "",
+                "unit": "",
+                "name": ""
+              }
+            ],
+            "steps": []
+          }
+        ],
+        "groups": [
+          {
+            "name": "Toppings",
+            "kind": "PICK_ANY",
+            "options": [
+              {
+                "name": "Pepperoni",
+                "ingredients": [
+                  {
+                    "quantity": "60",
+                    "unit": "g",
+                    "name": "pepperoni",
+                    "catalogSlug": "pepperoni"
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "None keeps everything typed",
+      "options": {
+        "style": "BUILD",
+        "versions": [
+          {
+            "name": "Chicken",
+            "ingredients": [
+              {
+                "quantity": "300",
+                "unit": "g",
+                "name": "chicken"
+              }
+            ],
+            "steps": []
+          }
+        ],
+        "groups": [
+          {
+            "name": "Toppings",
+            "kind": "PICK_ANY",
+            "options": [
+              {
+                "name": "Pepperoni",
+                "ingredients": [
+                  {
+                    "quantity": "60",
+                    "unit": "g",
+                    "name": "pepperoni",
+                    "catalogSlug": "pepperoni"
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ]
+      },
+      "style": "NONE",
+      "expected": {
+        "style": "NONE",
+        "versions": [
+          {
+            "name": "Chicken",
+            "ingredients": [
+              {
+                "quantity": "300",
+                "unit": "g",
+                "name": "chicken"
+              }
+            ],
+            "steps": []
+          }
+        ],
+        "groups": [
+          {
+            "name": "Toppings",
+            "kind": "PICK_ANY",
+            "options": [
+              {
+                "name": "Pepperoni",
+                "ingredients": [
+                  {
+                    "quantity": "60",
+                    "unit": "g",
+                    "name": "pepperoni",
+                    "catalogSlug": "pepperoni"
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "edits made under Versions flow back into the group they came from, keeping its name and rule",
+      "options": {
+        "style": "VERSIONS",
+        "linked": true,
+        "versions": [
+          {
+            "name": "Thin",
+            "ingredients": [
+              {
+                "quantity": "2",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": []
+          },
+          {
+            "name": "Thick",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": []
+          }
+        ],
+        "groups": [
+          {
+            "name": "Crust",
+            "kind": "PICK_ONE",
+            "options": [
+              {
+                "name": "Thin",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ]
+      },
+      "style": "BUILD",
+      "expected": {
+        "style": "BUILD",
+        "linked": true,
+        "versions": [
+          {
+            "name": "Thin",
+            "ingredients": [
+              {
+                "quantity": "2",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": []
+          },
+          {
+            "name": "Thick",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": []
+          }
+        ],
+        "groups": [
+          {
+            "name": "Crust",
+            "kind": "PICK_ONE",
+            "options": [
+              {
+                "name": "Thin",
+                "ingredients": [
+                  {
+                    "quantity": "2",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": []
+              },
+              {
+                "name": "Thick",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Pick one group typed apart from the versions leaves the versions as they are, and waits",
+      "options": {
+        "style": "BUILD",
+        "versions": [
+          {
+            "name": "Plain",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": []
+          }
+        ],
+        "groups": [
+          {
+            "name": "Crust",
+            "kind": "PICK_ONE",
+            "options": [
+              {
+                "name": "Thin",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": []
+              },
+              {
+                "name": "Thick",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ]
+      },
+      "style": "VERSIONS",
+      "expected": {
+        "style": "VERSIONS",
+        "versions": [
+          {
+            "name": "Plain",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": []
+          }
+        ],
+        "groups": [
+          {
+            "name": "Crust",
+            "kind": "PICK_ONE",
+            "options": [
+              {
+                "name": "Thin",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": []
+              },
+              {
+                "name": "Thick",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Pick one group becomes the versions when none were typed, and then the two flow together",
+      "options": {
+        "style": "BUILD",
+        "versions": [],
+        "groups": [
+          {
+            "name": "Crust",
+            "kind": "PICK_ONE",
+            "options": [
+              {
+                "name": "Thin",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ]
+      },
+      "style": "VERSIONS",
+      "expected": {
+        "style": "VERSIONS",
+        "linked": true,
+        "versions": [
+          {
+            "name": "Thin",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": []
+          }
+        ],
+        "groups": [
+          {
+            "name": "Crust",
+            "kind": "PICK_ONE",
+            "options": [
+              {
+                "name": "Thin",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "stepRemovalCases": [
+    {
+      "name": "Versions: steps after the deleted one move up, those after it go to the one before, earlier ones stay",
+      "options": {
+        "style": "VERSIONS",
+        "versions": [
+          {
+            "name": "A",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": [
+              {
+                "afterStep": "0",
+                "instruction": "Step 0"
+              },
+              {
+                "afterStep": "1",
+                "instruction": "Step 1"
+              },
+              {
+                "afterStep": "2",
+                "instruction": "Step 2"
+              },
+              {
+                "afterStep": "3",
+                "instruction": "Step 3"
+              },
+              {
+                "afterStep": "4",
+                "instruction": "Step 4"
+              }
+            ]
+          }
+        ],
+        "groups": []
+      },
+      "removed": 1,
+      "expected": {
+        "style": "VERSIONS",
+        "versions": [
+          {
+            "name": "A",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": [
+              {
+                "afterStep": "0",
+                "instruction": "Step 0"
+              },
+              {
+                "afterStep": "1",
+                "instruction": "Step 1"
+              },
+              {
+                "afterStep": "1",
+                "instruction": "Step 2"
+              },
+              {
+                "afterStep": "2",
+                "instruction": "Step 3"
+              },
+              {
+                "afterStep": "3",
+                "instruction": "Step 4"
+              }
+            ]
+          }
+        ],
+        "groups": []
+      }
+    },
+    {
+      "name": "Groups: the same in every option of every group, and versions kept under another style too",
+      "options": {
+        "style": "BUILD",
+        "versions": [
+          {
+            "name": "V",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": [
+              {
+                "afterStep": "2",
+                "instruction": "Step 2"
+              }
+            ]
+          }
+        ],
+        "groups": [
+          {
+            "name": "Toppings",
+            "kind": "PICK_ANY",
+            "options": [
+              {
+                "name": "B",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": [
+                  {
+                    "afterStep": "3",
+                    "instruction": "Step 3"
+                  },
+                  {
+                    "afterStep": "1",
+                    "instruction": "Step 1"
+                  }
+                ]
+              },
+              {
+                "name": "C",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": [
+                  {
+                    "afterStep": "2",
+                    "instruction": "Step 2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Sides",
+            "kind": "PICK_ONE",
+            "options": [
+              {
+                "name": "D",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": [
+                  {
+                    "afterStep": "3",
+                    "instruction": "Step 3"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "removed": 1,
+      "expected": {
+        "style": "BUILD",
+        "versions": [
+          {
+            "name": "V",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": [
+              {
+                "afterStep": "1",
+                "instruction": "Step 2"
+              }
+            ]
+          }
+        ],
+        "groups": [
+          {
+            "name": "Toppings",
+            "kind": "PICK_ANY",
+            "options": [
+              {
+                "name": "B",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": [
+                  {
+                    "afterStep": "2",
+                    "instruction": "Step 3"
+                  },
+                  {
+                    "afterStep": "1",
+                    "instruction": "Step 1"
+                  }
+                ]
+              },
+              {
+                "name": "C",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": [
+                  {
+                    "afterStep": "1",
+                    "instruction": "Step 2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Sides",
+            "kind": "PICK_ONE",
+            "options": [
+              {
+                "name": "D",
+                "ingredients": [
+                  {
+                    "quantity": "1",
+                    "unit": "",
+                    "name": "egg"
+                  }
+                ],
+                "steps": [
+                  {
+                    "afterStep": "2",
+                    "instruction": "Step 3"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "deleting the first step takes the start's steps nowhere and the first's to the start",
+      "options": {
+        "style": "VERSIONS",
+        "versions": [
+          {
+            "name": "A",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": [
+              {
+                "afterStep": "0",
+                "instruction": "Step 0"
+              },
+              {
+                "afterStep": "1",
+                "instruction": "Step 1"
+              },
+              {
+                "afterStep": "2",
+                "instruction": "Step 2"
+              }
+            ]
+          }
+        ],
+        "groups": []
+      },
+      "removed": 0,
+      "expected": {
+        "style": "VERSIONS",
+        "versions": [
+          {
+            "name": "A",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": [
+              {
+                "afterStep": "0",
+                "instruction": "Step 0"
+              },
+              {
+                "afterStep": "0",
+                "instruction": "Step 1"
+              },
+              {
+                "afterStep": "1",
+                "instruction": "Step 2"
+              }
+            ]
+          }
+        ],
+        "groups": []
+      }
+    },
+    {
+      "name": "a step typed past the end moves up with the rest, and nothing is lost with no options",
+      "options": {
+        "style": "VERSIONS",
+        "versions": [
+          {
+            "name": "A",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": [
+              {
+                "afterStep": "9",
+                "instruction": "Step 9"
+              }
+            ]
+          }
+        ],
+        "groups": []
+      },
+      "removed": 0,
+      "expected": {
+        "style": "VERSIONS",
+        "versions": [
+          {
+            "name": "A",
+            "ingredients": [
+              {
+                "quantity": "1",
+                "unit": "",
+                "name": "egg"
+              }
+            ],
+            "steps": [
+              {
+                "afterStep": "8",
+                "instruction": "Step 9"
+              }
+            ]
+          }
+        ],
+        "groups": []
+      }
+    },
+    {
+      "name": "no options",
+      "options": {
+        "style": "NONE",
+        "versions": [],
+        "groups": []
+      },
+      "removed": 0,
+      "expected": {
+        "style": "NONE",
+        "versions": [],
+        "groups": []
+      }
+    }
+  ],
+  "afterStepChoiceCases": [
+    {
+      "name": "0 and a number for each step row, blank ones too",
+      "typed": "1",
+      "rows": 3,
+      "expected": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "name": "no steps has only the start",
+      "typed": "0",
+      "rows": 0,
+      "expected": [
+        "0"
+      ]
+    },
+    {
+      "name": "a number past the rows stays offered",
+      "typed": "5",
+      "rows": 2,
+      "expected": [
+        "0",
+        "1",
+        "2",
+        "5"
+      ]
     }
   ]
 }

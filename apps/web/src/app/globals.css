@@ -1150,6 +1150,42 @@ input[type="search"]:focus {
   letter-spacing: 0.08em;
 }
 
+/* Options in the recipe form (components/recipe-options-form.tsx, ADR-0045): a group, and a version or option in it, are bordered blocks. */
+.group-block,
+.option-block {
+  margin: 0 0 16px;
+  padding: 4px 18px 16px;
+  border: 1px solid var(--line);
+}
+
+.group-block > .option-block {
+  margin-top: 12px;
+}
+
+.recipe-form .field-row label.wide {
+  flex: 3 1 14rem;
+}
+
+.recipe-form .group-block .field-row label.narrow,
+.recipe-form .option-block .field-row.step-row label.narrow {
+  flex: 0 1 9rem;
+}
+
+.option-subhead {
+  margin: 20px 0 4px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.option-adds {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
 /* A section's help text, under its heading: smaller than the fields, on a readable measure. */
 .recipe-form h2 + .muted {
   max-width: 62ch;
