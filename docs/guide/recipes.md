@@ -110,6 +110,10 @@ Each ingredient shows its calories when Mimos can work them out.
 Tap an ingredient or step to tick it off. Ticks last until you close the
 browser tab.
 
+A recipe with [options](#options) shows them to pick from: above the
+ingredients on a phone, above the method on a wide screen. See
+[Cooking with options](#cooking-with-options).
+
 To cook for more or fewer people, use **−** and **+** above the
 ingredients. A recipe for 4 shows half the amounts at 2 servings.
 Ingredient calories scale with the amounts. Ingredients without an
@@ -208,6 +212,57 @@ delete the used recipe, the line stays but no longer counts. A recipe
 can't use itself, or one that already uses it. Your shopping list shows
 the line as written ("2 servings focaccia"), not the focaccia's
 ingredients.
+
+## Options
+
+Some recipes are a base with choices: a margherita with toppings, a
+sandwich with or without chicken. Give the recipe options instead of
+writing a recipe for each mix.
+
+In the recipe form, under **Options**, choose one style:
+
+- **None**: the recipe as written.
+- **Versions**: named variants shown as tabs, with **Original** first. Choose
+  **+ Version**, name it, and add its ingredients and steps.
+- **Build your own**: groups you name, like "Toppings". Each group is
+  **Pick one** or **Pick any**, and holds options you name.
+
+An option only adds. Its ingredients follow the recipe's and its steps go
+in with the recipe's method. Each step says which of the recipe's steps
+it comes after; 0 puts it before the first. An option can't take a line
+away, so a version without the mozzarella needs a base without it. It needs
+a name and at least one ingredient or step.
+
+An option's ingredients are written like the recipe's own, including
+[your recipes as ingredients](#using-one-of-your-recipes-as-an-ingredient).
+Under each option, Mimos shows the calories it adds per serving. They are
+always calculated from its ingredients, even when you typed the recipe's
+own nutrition.
+
+Switching style keeps what you typed. Versions become one **Pick one**
+group and back when they can, and anything else waits under its own style.
+Only the style you choose when you save is saved.
+
+When you edit a recipe, the options you keep stay the same options, so
+planned meals keep their picks. An option you remove drops out of the
+meals that picked it.
+
+### Cooking with options
+
+Choose a version's tab, or press the options you want in each group. A
+**Pick one** group takes one at a time, and pressing the picked one again
+clears it. **Original** is nothing picked.
+
+Picking changes three things:
+
+- Ingredients: the option's go under its name, below the recipe's.
+- Method: its steps appear in place, marked with its name.
+- Nutrition per serving: it adds the option's.
+
+Ticks stay when you change picks. Picks last until you close the browser
+tab, like ticks. A link to the recipe can carry them, so a planned meal
+opens with its picks. A recipe you use as an ingredient counts as written,
+with nothing picked.
 
 ## Pictures
 
