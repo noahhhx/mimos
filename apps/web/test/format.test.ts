@@ -8,7 +8,9 @@ import {
   formatQuantity,
   formatServings,
   hasNutrition,
+  knownKcal,
   nutritionCells,
+  recipeFacts,
   todayIso,
   whenText,
 } from "../src/lib/format.ts";
@@ -90,6 +92,33 @@ describe("formatServings", () => {
   it("is plural for a fraction of a serving", () => {
     assert.equal(formatServings(0.5), "0.5 servings");
     assert.equal(formatServings(1.5), "1.5 servings");
+  });
+});
+
+describe("knownKcal", () => {
+  it("scales and rounds, and is null when unknown", () => {
+    assert.equal(knownKcal(742), "742 kcal");
+    assert.equal(knownKcal(243.9, 2), "488 kcal");
+    assert.equal(knownKcal(0), "0 kcal");
+    assert.equal(knownKcal(undefined), null);
+  });
+});
+
+describe("recipeFacts", () => {
+  it("lists servings, calories per serving, and library", () => {
+    assert.equal(
+      recipeFacts({ servings: 4, nutrition: { calories: 497 }, isLibrary: true }),
+      "4 servings · 497 kcal per serving · library",
+    );
+    assert.equal(
+      recipeFacts({ servings: 1, nutrition: { calories: 120 }, isLibrary: false }),
+      "1 serving · 120 kcal per serving",
+    );
+  });
+
+  it("leaves out calories that are unknown", () => {
+    assert.equal(recipeFacts({ servings: 4, nutrition: {}, isLibrary: false }), "4 servings");
+    assert.equal(recipeFacts({ servings: 2, isLibrary: true }), "2 servings · library");
   });
 });
 

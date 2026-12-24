@@ -18,7 +18,7 @@ import { NewIngredient } from "@/components/new-ingredient";
 import { ScanBarcode } from "@/components/scan-barcode";
 import { apiClient } from "@/lib/api";
 import { defaultServings } from "@/lib/diners";
-import { type MEAL_TYPES, dayLabel, formatServings, mealLabel } from "@/lib/format";
+import { type MEAL_TYPES, dayLabel, mealLabel, recipeFacts } from "@/lib/format";
 import { type HistoryFilter, agoText, pickerOptions } from "@/lib/recipe-history";
 import {
   type UnitSymbol,
@@ -273,22 +273,17 @@ export function MealPicker({
               <li key={`recipe:${option.recipe.id}`}>
                 <button type="button" className="button secondary" onClick={() => void planRecipe(option.recipe.id)}>
                   {filter === null ? (
-                    <>
+                    <span>
                       {option.recipe.title}
-                      <span className="muted">
-                        {" "}
-                        · {formatServings(option.recipe.servings)}
-                        {option.recipe.isLibrary ? " · library" : ""}
-                      </span>
-                    </>
+                      <span className="muted"> · {recipeFacts(option.recipe)}</span>
+                    </span>
                   ) : (
                     <>
                       <span className="picker-title">
                         {option.recipe.title}
                         <span className="muted">
                           {" "}
-                          · {formatServings(option.recipe.servings)}
-                          {option.recipe.isLibrary ? " · library" : ""}
+                          · {recipeFacts(option.recipe)}
                           {plannedDays.has(option.recipe.id)
                             ? ` · Planned ${plannedDays.get(option.recipe.id)?.join(", ")}`
                             : ""}

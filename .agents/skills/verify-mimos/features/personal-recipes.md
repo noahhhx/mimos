@@ -13,7 +13,8 @@ into tabs, and shares them by link.
 - `recipe-form-errors`: per-row errors, browser-blocked input, and Enter submits.
 - `recipe-edit`: edit or cancel, with repeated tags, partial nutrition, and unmeasured lines.
 - `recipe-nutrition`: lines link to catalog ingredients, and totals update as you type.
-- `recipe-scale`: the servings stepper (`Fewer servings`, `More servings`, `Reset`) scales amounts.
+- `recipe-scale`: the servings stepper (`Fewer servings`, `More servings`, `Reset`) scales amounts and each line's `kcal`.
+- `calorie-displays`: calories per serving in the plan picker and inspector, and per ingredient on the recipe page (see Meal plan).
 - `recipe-rating`: rate, keep the rating across a reload, and clear it.
 - `recipe-pictures`: upload, re-encode to JPEG at most 1600px, remove, and cancel a removal.
 - `recipe-sort-filter`: `Sort by`, tag chips, and `Clear tags`.

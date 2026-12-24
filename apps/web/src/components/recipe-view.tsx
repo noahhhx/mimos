@@ -11,7 +11,7 @@ import { Tick } from "@/components/tick";
 import { type PictureLoader, RecipePictures } from "@/components/recipe-pictures";
 import { SplitPage } from "@/components/split-page";
 import { readCookState, recipeHref, writeCookState } from "@/lib/cook-trail";
-import { countedName, formatServings, hasNutrition } from "@/lib/format";
+import { countedName, formatServings, hasNutrition, knownKcal } from "@/lib/format";
 import { scaleQuantity } from "@/lib/scale";
 
 /**
@@ -148,6 +148,7 @@ export function RecipeView({
         <ul className="ingredients cook">
           {recipe.ingredients.map((ingredient, index) => {
             const quantity = scaleQuantity(ingredient.quantity, factor);
+            const kcal = knownKcal(recipe.ingredientNutrition?.[index]?.calories, factor);
             const linked = ingredient.recipeId ? recipeLink(ingredient.recipeId, [...via, recipe.id]) : null;
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: a saved recipe's lines never move while it is shown, and the cook ticks are kept by position.
@@ -161,6 +162,7 @@ export function RecipeView({
                   )}
                   {ingredient.note ? ` ${ingredient.note}` : ""}
                 </Tick>
+                {kcal && <span className="line-kcal">{kcal}</span>}
               </li>
             );
           })}

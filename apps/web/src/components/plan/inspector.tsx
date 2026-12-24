@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type Ref } from "react";
+import { useEffect, useState, type Ref } from "react";
 
 import {
   addPlanNote,
   createMealLog,
   deleteMealPlanEntry,
   deletePlanNote,
+  getRecipe,
   updateMealPlanEntry,
   updatePlanNote,
   type CatalogIngredient,
@@ -24,7 +25,7 @@ import { FoodAmount } from "@/components/food-amount";
 import { TrainingSlot } from "@/components/training-slot";
 import { apiClient } from "@/lib/api";
 import { eatsIt, toggleDiner } from "@/lib/diners";
-import { dayLabel, formatServings, mealLabel, weekdayName } from "@/lib/format";
+import { dayLabel, formatServings, knownKcal, mealLabel, weekdayName } from "@/lib/format";
 import { NOTE_MAX_LENGTH, noteProblem } from "@/lib/plan-ledger";
 import { amountText, entryName, foodLogBody, plannedWhat } from "@/lib/planned-item";
 import { agoText } from "@/lib/recipe-history";
@@ -70,6 +71,24 @@ export function EntryInspector({
   const [logged, setLogged] = useState<string | null>(null);
   const shared = members.length > 1;
   const what = plannedWhat(entry);
+  const recipeId = what.kind === "recipe" ? what.recipeId : null;
+  // Calories per serving of a recipe, once fetched; nothing shows while loading, on failure, or when unknown.
+  const [kcal, setKcal] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (recipeId === null) {
+      return;
+    }
+    let cancelled = false;
+    void getRecipe({ client: apiClient, path: { recipeId } }).then((result) => {
+      if (!cancelled) {
+        setKcal(knownKcal(result.data?.nutrition?.calories));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [recipeId]);
 
   const changeServings = async (servings: number) => {
     const next = Math.round(servings * 2) / 2;
@@ -188,6 +207,7 @@ export function EntryInspector({
         ) : (
           <FoodAmount name={what.food.name} amount={entry.servings} unit={what.food.unit} onSave={changeAmount} />
         )}
+        {kcal !== null && <p className="muted inspector-kind">{kcal} per serving</p>}
       </div>
 
       {shared && (

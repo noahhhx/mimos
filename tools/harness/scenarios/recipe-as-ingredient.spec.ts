@@ -83,7 +83,7 @@ test("uses one of your recipes as an ingredient", async ({ loggedInPage: page })
     await expect(recipe.getByRole("heading", { name: sandwich, level: 1 })).toBeVisible();
     await expect(recipe.locator(".per-serving")).toContainText("1,134 kcal");
     const line = recipe.locator(".ingredients li").filter({ hasText: focaccia });
-    await expect(line).toHaveText(new RegExp(`^\\s*1x\\s+${focaccia}\\s*$`));
+    await expect(line).toHaveText(new RegExp(`^\\s*1x\\s+${focaccia}\\s*2,224 kcal$`));
 
     await recipe.getByRole("checkbox", { name: "2 Tomato" }).check();
     await recipe.getByRole("link", { name: focaccia }).click();

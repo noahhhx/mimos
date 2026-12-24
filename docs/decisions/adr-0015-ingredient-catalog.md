@@ -37,6 +37,12 @@ the name says otherwise. Personal ingredients arrived with ADR-0016.
 slugs and names, and flags calories that disagree with the macros,
 except for a listed few that honestly do (fibre-heavy spices, alcohol).
 
+*Update 2026-12-24:* `RecipeDetail.ingredientNutrition` returns what each
+ingredient line adds, in the order of `ingredients`, for the line's whole
+amount as written. A line that does not count has no values, and a typed
+recipe returns none. The calculator already worked these out; it now
+keeps them. The web recipe shows them beside each ingredient.
+
 Each entry has a stable `slug`, a display `name`, a **basis**, and its
 calories, protein, carbs, and fat for that basis. All four are required.
 

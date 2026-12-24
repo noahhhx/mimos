@@ -105,15 +105,17 @@ right, and servings, times, tags, and nutrition per serving at the top.
 
 ![A recipe open for cooking, with ingredients beside the method](../assets/screenshots/recipe.png)
 
+Each ingredient shows its calories when Mimos can work them out.
+
 Tap an ingredient or step to tick it off. Ticks last until you close the
 browser tab.
 
 To cook for more or fewer people, use **−** and **+** above the
 ingredients. A recipe for 4 shows half the amounts at 2 servings.
-Ingredients without an amount stay as they are, and nutrition stays per
-serving. **Reset** goes back to the recipe's servings. Scaling changes
-only this view. The Android app has the same control on the Ingredients
-tab.
+Ingredient calories scale with the amounts. Ingredients without an
+amount stay as they are, and nutrition stays per serving. **Reset** goes
+back to the recipe's servings. Scaling changes only this view. The
+Android app has the same control on the Ingredients tab.
 
 ![A recipe for 4 scaled to 5 servings, with the amounts raised to match](../assets/screenshots/recipe-scaled.png)
 

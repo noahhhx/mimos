@@ -4,6 +4,8 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+- Web: see calories per serving when you pick a meal and in a planned
+  meal's details, and calories for each ingredient on a recipe.
 - Self-hosting: send metrics, traces, errors, and logs to your own tools
   (Prometheus, any OTLP collector, Sentry or GlitchTip), all off until you
   set `OTEL_EXPORTER_OTLP_ENDPOINT` or `SENTRY_DSN`. Read

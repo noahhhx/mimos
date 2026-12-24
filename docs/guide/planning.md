@@ -14,7 +14,8 @@ details open at the bottom.
 ## Adding a meal
 
 1. Point at a slot and choose **+**. On a phone, **+** always shows.
-2. Search your recipes, the library, and ingredients, or scroll.
+2. Search your recipes, the library, and ingredients, or scroll. Each
+   recipe shows its servings and calories per serving.
 3. Choose a recipe. It goes in for 2 servings, or one per person eating
    it when you [share a household](#planning-for-a-household). An
    ingredient plans [a single food](#planning-a-single-food) instead.
@@ -80,7 +81,7 @@ Select a meal. Its details show its name, linked to the recipe, and:
 
 | Control     | What it does                                                    |
 | ----------- | --------------------------------------------------------------- |
-| **Servings** **−** / **+** | Fewer or more servings of a recipe, half a serving at a time. A planned food has an **Amount** field instead. |
+| **Servings** **−** / **+** | Fewer or more servings of a recipe, half a serving at a time, with its calories per serving below. A planned food has an **Amount** field instead. |
 | **Who eats it** | Who in the household eats the meal. Only when you [share a household](#planning-for-a-household). |
 | **Log**     | Adds the meal to your [food log](log.md) for that day. Only on meals you eat. |
 | **Remove from plan** | Takes the meal out of the plan.                        |

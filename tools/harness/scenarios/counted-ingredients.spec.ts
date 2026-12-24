@@ -24,7 +24,7 @@ test("counts pieces in the plural", async ({ loggedInPage: page }) => {
 
   await page.goto(`/app/recipes/${recipe.id}`);
   const lines = page.locator("ul.ingredients li");
-  await expect(lines.nth(0)).toHaveText(/^\s*2 Eggs$/);
-  await expect(lines.nth(1)).toHaveText(/^\s*1 Lemon juiced$/);
+  await expect(lines.nth(0)).toHaveText(/^\s*2 Eggs\s*144 kcal$/);
+  await expect(lines.nth(1)).toHaveText(/^\s*1 Lemon juiced\s*24 kcal$/);
   await expect(lines.nth(2)).toHaveText(/^\s*200 g All-purpose flour$/);
 });
