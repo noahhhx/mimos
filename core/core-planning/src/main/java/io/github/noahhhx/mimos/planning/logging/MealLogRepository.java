@@ -81,6 +81,22 @@ public class MealLogRepository {
         return jdbc.query(SELECT_BASE + " where owner_profile_id = ?" + ORDER, LOG_MAPPER, ownerProfileId);
     }
 
+    /** The owner's recipe logs on or before {@code to}, one row per recipe, day, and meal. */
+    public List<RecipeHistory.Eaten> findEaten(UUID ownerProfileId, LocalDate to) {
+        return jdbc.query(
+                """
+                select distinct recipe_id, log_date, meal_type
+                from meal_log
+                where owner_profile_id = ? and recipe_id is not null and log_date <= ?
+                """,
+                (rs, rowNum) -> new RecipeHistory.Eaten(
+                        rs.getObject("recipe_id", UUID.class),
+                        rs.getDate("log_date").toLocalDate(),
+                        MealType.valueOf(rs.getString("meal_type"))),
+                ownerProfileId,
+                Date.valueOf(to));
+    }
+
     public boolean existsFor(UUID ownerProfileId) {
         return Boolean.TRUE.equals(jdbc.queryForObject(
                 "select exists (select 1 from meal_log where owner_profile_id = ?)", Boolean.class, ownerProfileId));

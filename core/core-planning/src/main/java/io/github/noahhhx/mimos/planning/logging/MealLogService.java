@@ -140,6 +140,12 @@ public class MealLogService {
         return repository.findRange(ownerProfileId, from, to);
     }
 
+    /** When the owner ate each recipe they logged on or before {@code to}; the dates are those within the range. */
+    public List<RecipeHistory> recipeHistory(UUID ownerProfileId, LocalDate from, LocalDate to) {
+        requireRange(from, to);
+        return RecipeHistory.summarize(repository.findEaten(ownerProfileId, to), from, to);
+    }
+
     /** Per-day totals for a date range (inclusive). */
     public List<DailyLogSummary> summarize(UUID ownerProfileId, LocalDate from, LocalDate to) {
         return DailyLogSummary.summarize(findRange(ownerProfileId, from, to));

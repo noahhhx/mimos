@@ -2184,6 +2184,44 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
+  /api/v1/logs/recipes:
+    get:
+      tags: [logging]
+      operationId: listRecipeHistory
+      summary: When the caller last ate each recipe, and on which days in a range
+      description: >
+        From the caller's own meal logs that link a recipe, never another
+        household member's, plans, or foods logged as text. One entry per
+        recipe logged on or before to. A recipe logged twice on a day was
+        eaten once that day. from and to are inclusive; to must not be
+        before from, and the range is at most 62 days, or the request is a
+        400. Logs dated after to count for nothing.
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: One entry per recipe the caller logged on or before to.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RecipeHistory'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
   /api/v1/logs/summary:
     get:
       tags: [logging]
@@ -3718,6 +3756,29 @@ components:
         nutrition:
           allOf:
             - $ref: '#/components/schemas/Nutrition'
+    RecipeHistory:
+      type: object
+      description: When the caller ate one recipe.
+      required: [recipeId, lastEaten, dates, mealTypes]
+      properties:
+        recipeId:
+          type: string
+          format: uuid
+        lastEaten:
+          type: string
+          format: date
+          description: The latest log date on or before the request's to, even before its from.
+        dates:
+          type: array
+          description: The distinct days it was logged within from to to, ascending. May be empty.
+          items:
+            type: string
+            format: date
+        mealTypes:
+          type: array
+          description: The distinct meals it was ever logged as on or before to, in meal order.
+          items:
+            $ref: '#/components/schemas/MealType'
     MealLogInput:
       type: object
       description: >

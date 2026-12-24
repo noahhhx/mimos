@@ -1164,6 +1164,25 @@ export type MealLog = {
 };
 
 /**
+ * When the caller ate one recipe.
+ */
+export type RecipeHistory = {
+    recipeId: string;
+    /**
+     * The latest log date on or before the request's to, even before its from.
+     */
+    lastEaten: string;
+    /**
+     * The distinct days it was logged within from to to, ascending. May be empty.
+     */
+    dates: Array<string>;
+    /**
+     * The distinct meals it was ever logged as on or before to, in meal order.
+     */
+    mealTypes: Array<MealType>;
+};
+
+/**
  * A meal to log. With `recipeId` the nutrition is derived from the recipe; otherwise `description` and `nutrition` are required.
  *
  */
@@ -4100,6 +4119,38 @@ export type DeleteMealLogResponses = {
 };
 
 export type DeleteMealLogResponse = DeleteMealLogResponses[keyof DeleteMealLogResponses];
+
+export type ListRecipeHistoryData = {
+    body?: never;
+    path?: never;
+    query: {
+        from: string;
+        to: string;
+    };
+    url: '/api/v1/logs/recipes';
+};
+
+export type ListRecipeHistoryErrors = {
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    400: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    401: Problem;
+};
+
+export type ListRecipeHistoryError = ListRecipeHistoryErrors[keyof ListRecipeHistoryErrors];
+
+export type ListRecipeHistoryResponses = {
+    /**
+     * One entry per recipe the caller logged on or before to.
+     */
+    200: Array<RecipeHistory>;
+};
+
+export type ListRecipeHistoryResponse = ListRecipeHistoryResponses[keyof ListRecipeHistoryResponses];
 
 export type SummarizeMealLogsData = {
     body?: never;
