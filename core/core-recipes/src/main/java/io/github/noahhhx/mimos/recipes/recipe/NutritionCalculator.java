@@ -54,6 +54,7 @@ final class NutritionCalculator {
 
     static NutritionEstimate estimate(List<Ingredient> lines, int servings, Links links) {
         List<LineStatus> statuses = new ArrayList<>();
+        List<Nutrition> contributions = new ArrayList<>();
         double calories = 0;
         double proteinG = 0;
         double carbsG = 0;
@@ -64,16 +65,19 @@ final class NutritionCalculator {
             Double quantity = line.quantity();
             if (measure == null) {
                 statuses.add(LineStatus.NOT_LINKED);
+                contributions.add(Nutrition.UNKNOWN);
                 continue;
             }
             if (quantity == null) {
                 statuses.add(LineStatus.UNMEASURED);
+                contributions.add(Nutrition.UNKNOWN);
                 continue;
             }
             Optional<MetricUnit> unit =
                     MetricUnit.parse(line.unit()).filter(candidate -> candidate.dimension == measure.dimension());
             if (unit.isEmpty()) {
                 statuses.add(LineStatus.UNIT_NOT_SUPPORTED);
+                contributions.add(Nutrition.UNKNOWN);
                 continue;
             }
             Nutrition per = measure.nutrition();
@@ -83,9 +87,15 @@ final class NutritionCalculator {
             Double perFatG = per.fatG();
             if (perCalories == null || perProteinG == null || perCarbsG == null || perFatG == null) {
                 statuses.add(LineStatus.NUTRITION_UNKNOWN);
+                contributions.add(Nutrition.UNKNOWN);
                 continue;
             }
             double amounts = quantity * measure.sizeOf(unit.get()) / measure.amount();
+            contributions.add(new Nutrition(
+                    tenths(amounts * perCalories),
+                    tenths(amounts * perProteinG),
+                    tenths(amounts * perCarbsG),
+                    tenths(amounts * perFatG)));
             calories += amounts * perCalories;
             proteinG += amounts * perProteinG;
             carbsG += amounts * perCarbsG;
@@ -100,17 +110,17 @@ final class NutritionCalculator {
                         tenths(carbsG / servings),
                         tenths(fatG / servings))
                 : Nutrition.UNKNOWN;
-        return new NutritionEstimate(perServing, List.copyOf(statuses));
+        return new NutritionEstimate(perServing, List.copyOf(statuses), List.copyOf(contributions));
     }
 
     /**
-     * Per-serving nutrition of every recipe in {@code recipes}, which must
+     * The estimate of every recipe in {@code recipes}, which must
      * hold each recipe a calculated one among them links to; {@code catalog}
      * holds the entries their lines link to.
      */
-    static Map<UUID, Nutrition> perServing(Map<UUID, Node> recipes, Map<String, CatalogIngredient> catalog) {
+    static Map<UUID, NutritionEstimate> estimates(Map<UUID, Node> recipes, Map<String, CatalogIngredient> catalog) {
         Walk walk = new Walk(recipes, catalog);
-        recipes.keySet().forEach(walk::perServing);
+        recipes.keySet().forEach(walk::estimate);
         return walk.done;
     }
 
@@ -119,7 +129,7 @@ final class NutritionCalculator {
 
         private final Map<UUID, Node> recipes;
         private final Map<String, CatalogIngredient> catalog;
-        private final Map<UUID, Nutrition> done = new HashMap<>();
+        private final Map<UUID, NutritionEstimate> done = new HashMap<>();
         private final Set<UUID> walking = new HashSet<>();
 
         Walk(Map<UUID, Node> recipes, Map<String, CatalogIngredient> catalog) {
@@ -127,8 +137,8 @@ final class NutritionCalculator {
             this.catalog = catalog;
         }
 
-        Nutrition perServing(UUID id) {
-            Nutrition known = done.get(id);
+        NutritionEstimate estimate(UUID id) {
+            NutritionEstimate known = done.get(id);
             if (known != null) {
                 return known;
             }
@@ -136,9 +146,9 @@ final class NutritionCalculator {
             // Saving refuses a cycle, but two saves at once can still make one: a link back to a recipe
             // still being worked out counts as unknown instead of recursing forever.
             if (node == null || !walking.add(id)) {
-                return Nutrition.UNKNOWN;
+                return new NutritionEstimate(Nutrition.UNKNOWN, List.of(), List.of());
             }
-            Nutrition result = node.typed();
+            NutritionEstimate result = new NutritionEstimate(node.typed(), List.of(), List.of());
             if (node.source() == NutritionSource.INGREDIENTS) {
                 Map<UUID, LinkedRecipe> linked = new HashMap<>();
                 for (Ingredient line : node.lines()) {
@@ -147,11 +157,12 @@ final class NutritionCalculator {
                         Node target = recipes.get(recipeId);
                         linked.put(
                                 recipeId,
-                                new LinkedRecipe(target == null ? 1 : target.servings(), perServing(recipeId)));
+                                new LinkedRecipe(
+                                        target == null ? 1 : target.servings(),
+                                        estimate(recipeId).perServing()));
                     }
                 }
-                result = estimate(node.lines(), node.servings(), new Links(catalog, linked))
-                        .perServing();
+                result = NutritionCalculator.estimate(node.lines(), node.servings(), new Links(catalog, linked));
             }
             walking.remove(id);
             done.put(id, result);

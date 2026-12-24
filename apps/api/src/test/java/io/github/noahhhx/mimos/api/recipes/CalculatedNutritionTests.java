@@ -86,8 +86,17 @@ class CalculatedNutritionTests extends ApiIntegrationTestSupport {
         assertThat(created.get("ingredients").get(1).get("catalogSlug").asText())
                 .isEqualTo("olive-oil");
         assertThat(created.get("ingredients").get(4).has("catalogSlug")).isFalse();
-        assertAglioNutrition(
-                get(token, "/api/v1/recipes/" + created.get("id").asText()).get("nutrition"));
+        JsonNode reread = get(token, "/api/v1/recipes/" + created.get("id").asText());
+        assertAglioNutrition(reread.get("nutrition"));
+        // Each line's whole amount, not per serving; lines that do not count have no values.
+        JsonNode lines = reread.get("ingredientNutrition");
+        assertThat(lines).hasSize(6);
+        assertThat(lines.get(0).get("calories").asDouble()).isEqualTo(742);
+        assertThat(lines.get(1).get("calories").asDouble()).isEqualTo(243.9);
+        assertThat(lines.get(2).get("calories").asDouble()).isEqualTo(8);
+        for (int i = 3; i < 6; i++) {
+            assertThat(lines.get(i).has("calories")).isFalse();
+        }
 
         ObjectNode log = objectMapper
                 .createObjectNode()
@@ -171,6 +180,7 @@ class CalculatedNutritionTests extends ApiIntegrationTestSupport {
         JsonNode detail = get(token, "/api/v1/recipes/" + imported.get("id").asText());
         assertThat(detail.get("nutritionSource").asText()).isEqualTo("MANUAL");
         assertThat(detail.get("nutrition").get("calories").asDouble()).isEqualTo(512);
+        assertThat(detail.get("ingredientNutrition")).isEmpty();
         assertThat(detail.get("ingredients").get(1).get("catalogSlug").asText()).isEqualTo("olive-oil");
         assertThat(detail.get("ingredients").get(6).has("catalogSlug")).isFalse();
     }

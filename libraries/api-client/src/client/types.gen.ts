@@ -624,6 +624,11 @@ export type RecipeDetail = {
     rating?: number;
     nutritionSource: NutritionSource;
     ingredients: Array<IngredientQuantity>;
+    /**
+     * What each ingredient line adds, one entry per line in the order of `ingredients`, for the whole amount as written (not per serving). An entry without values is a line that does not count. Empty when `nutritionSource` is `MANUAL`. Older servers leave it out (a client must cope without it).
+     *
+     */
+    ingredientNutrition?: Array<Nutrition>;
     steps: Array<RecipeStep>;
     /**
      * The recipe's pictures in display order. Always empty for library recipes.

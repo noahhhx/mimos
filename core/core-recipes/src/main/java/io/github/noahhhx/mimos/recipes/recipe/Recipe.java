@@ -12,7 +12,10 @@ import org.jspecify.annotations.Nullable;
  * Nutrition is per serving: typed in, or calculated from the ingredient
  * lines when the source is {@link NutritionSource#INGREDIENTS} (ADR-0015).
  * The household's star rating (1 to 5) is null until set and always null for
- * library recipes (ADR-0035).
+ * library recipes (ADR-0035). {@code ingredientNutrition} holds what each
+ * ingredient line contributes, in order, when the source is
+ * {@link NutritionSource#INGREDIENTS} and is empty otherwise; the repository
+ * fills it on reading.
  */
 public record Recipe(
         UUID id,
@@ -31,7 +34,8 @@ public record Recipe(
         List<RecipeStep> steps,
         Instant createdAt,
         Instant updatedAt,
-        @Nullable Integer rating) {
+        @Nullable Integer rating,
+        List<Nutrition> ingredientNutrition) {
 
     public boolean isLibrary() {
         return ownerId == null;
@@ -56,6 +60,7 @@ public record Recipe(
                 steps,
                 createdAt,
                 updatedAt,
-                null);
+                null,
+                ingredientNutrition);
     }
 }

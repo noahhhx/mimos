@@ -143,7 +143,8 @@ public class RecipeService {
                 draft.steps(),
                 createdAt,
                 updatedAt,
-                null);
+                null,
+                List.of());
         if (isNew) {
             repository.insert(recipe);
         } else {

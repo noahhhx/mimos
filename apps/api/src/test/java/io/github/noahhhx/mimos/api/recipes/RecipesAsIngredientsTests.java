@@ -53,6 +53,8 @@ class RecipesAsIngredientsTests extends ApiIntegrationTestSupport {
         assertNutrition(sandwich.get("nutrition"), 300, 7.5, 52.5, 6.6);
         assertThat(sandwich.get("ingredients").get(0).get("recipeId").asText()).isEqualTo(focaccia);
         assertThat(sandwich.get("ingredients").get(0).has("catalogSlug")).isFalse();
+        assertThat(sandwich.get("ingredientNutrition").get(0).get("calories").asDouble())
+                .isEqualTo(556);
         String sandwichId = sandwich.get("id").asText();
 
         update(token, focaccia, focaccia(4));

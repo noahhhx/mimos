@@ -115,7 +115,8 @@ public class LibrarySeeder implements ApplicationRunner {
                 seed.steps().stream().map(RecipeStep::new).toList(),
                 createdAt,
                 clock.instant(),
-                null);
+                null,
+                List.of());
     }
 
     private List<LibrarySeed> readSeeds() {
