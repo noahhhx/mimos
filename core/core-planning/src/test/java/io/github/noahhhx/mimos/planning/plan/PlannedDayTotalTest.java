@@ -175,7 +175,7 @@ class PlannedDayTotalTest {
     }
 
     private static PlannedItem recipe() {
-        return new PlannedItem.Recipe(UUID.randomUUID());
+        return new PlannedItem.Recipe(UUID.randomUUID(), Set.of());
     }
 
     private static PlannedDayTotal monday(MealPlanRepository.PlannedMealInput... entries) {
