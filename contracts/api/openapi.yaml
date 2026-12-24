@@ -649,7 +649,9 @@ paths:
         that is), like 2 servings of a focaccia in a sandwich or 1 recipe
         of it. Put prep like "minced"
         in the line's note, not its name. Check the result first with
-        estimateRecipeNutrition. With MANUAL, send per-serving nutrition and
+        estimateRecipeNutrition. A recipe with choices, like toppings or a
+        version with chicken, takes them as `optionGroups` instead of a
+        recipe per mix. With MANUAL, send per-serving nutrition and
         leave out values you do not know rather than guessing zero.
       requestBody:
         required: true
@@ -703,7 +705,9 @@ paths:
         link the recipe itself, or a recipe that already uses it (directly
         or through other recipes): that is a 400. Pictures are not part of
         the input: replacing a recipe keeps them, and the recipe-pictures
-        operations manage them.
+        operations manage them. Leaving `optionGroups` out keeps the
+        recipe's options; to change them, send every group, with the id of
+        each option that stays.
       requestBody:
         required: true
         content:
@@ -1669,6 +1673,8 @@ paths:
         household. Leave `diners` out for the usual choice: a DINNER is
         eaten by every member, a BREAKFAST, LUNCH or SNACK by the caller
         alone. An empty list, or anyone who is not a member, is a 400.
+        For a recipe with options, `optionIds` picks them; one the recipe
+        does not have, or two from a group that takes one, is a 400.
       requestBody:
         required: true
         content:
@@ -1695,14 +1701,16 @@ paths:
     patch:
       tags: [planning]
       operationId: updateMealPlanEntry
-      summary: Change a planned meal's servings or who eats it
+      summary: Change a planned meal's servings, options, or who eats it
       description: >
-        Send `servings`, `diners`, or both; leaving one out keeps it.
+        Send any of `servings`, `diners`, and `optionIds`; leaving one out
+        keeps it.
         `servings` is the new amount planned: servings of the recipe (at
         most 100), or a planned food's amount in its unit (at most 10,000).
         `diners` replaces the whole list and must name one or more members
         of the caller's household (profile ids from getHousehold); an empty
-        list, or anyone who is not a member, is a 400. Changing the diners
+        list, or anyone who is not a member, is a 400. `optionIds` replaces
+        the options a recipe is planned with. Changing the diners
         does not change the servings cooked.
       requestBody:
         required: true
@@ -2141,7 +2149,8 @@ paths:
         per-serving values scaled by servings) or log ad-hoc with a
         description and manual nutrition totals. The log is the caller's
         own, not their household's. To log a planned meal for the caller,
-        send the entry's recipeId, date, and mealType, with `servings` set
+        send the entry's recipeId, date, mealType, and the ids of its
+        options as `optionIds`, with `servings` set
         to the caller's share: the entry's servings divided by its number of
         diners (a dinner of 4 servings for 2 diners is 2 servings each),
         unless the user says how much they ate. A planned food has no
@@ -2987,6 +2996,109 @@ components:
       properties:
         instruction:
           type: string
+    RecipeOptionGroupKind:
+      type: string
+      description: >
+        How a group is picked from. VERSION: named versions of the recipe, at
+        most one picked; a recipe has at most one such group, without a name,
+        and then no other. PICK_ONE: at most one picked. PICK_ANY: any number
+        picked. Picking nothing is always allowed.
+      enum: [VERSION, PICK_ONE, PICK_ANY]
+    RecipeOptionStep:
+      type: object
+      description: A step an option adds to the recipe's method.
+      required: [afterStep, instruction]
+      properties:
+        afterStep:
+          type: integer
+          minimum: 0
+          description: The number of the recipe's step it comes after, counting from 1; 0 puts it before the first.
+        instruction:
+          type: string
+    RecipeOptionGroup:
+      type: object
+      description: Options to pick from, in display order.
+      required: [kind, options]
+      properties:
+        kind:
+          $ref: '#/components/schemas/RecipeOptionGroupKind'
+        name:
+          type: string
+          description: What the group is called, like "Toppings". Absent for a VERSION group.
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeOption'
+    RecipeOption:
+      type: object
+      description: >
+        Something to pick on top of a recipe. Its lines and steps are added
+        to the recipe's; amounts are for the recipe's own `servings`.
+      required: [id, name, ingredients, ingredientNutrition, steps, nutrition]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        ingredients:
+          type: array
+          items:
+            $ref: '#/components/schemas/IngredientQuantity'
+        ingredientNutrition:
+          type: array
+          description: >
+            What each line adds, in the order of `ingredients`, for the whole
+            amount as written. An entry without values does not count.
+          items:
+            $ref: '#/components/schemas/Nutrition'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeOptionStep'
+        nutrition:
+          allOf:
+            - $ref: '#/components/schemas/Nutrition'
+          description: >
+            What picking it adds per serving, calculated from its lines. A
+            value left out is unknown and adds nothing; one the recipe itself
+            lacks stays unknown.
+    RecipeOptionGroupInput:
+      type: object
+      description: Options to pick from, as submitted.
+      required: [kind, options]
+      properties:
+        kind:
+          $ref: '#/components/schemas/RecipeOptionGroupKind'
+        name:
+          type: string
+          description: Required for PICK_ONE and PICK_ANY, like "Toppings"; left out for VERSION.
+        options:
+          type: array
+          description: At least one, each with a different name.
+          items:
+            $ref: '#/components/schemas/RecipeOptionInput'
+    RecipeOptionInput:
+      type: object
+      description: An option as submitted, with at least one ingredient or step.
+      required: [name, ingredients, steps]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: >
+            Send the id of an option the recipe already has to change it, so
+            planned meals keep it picked; leave it out for a new one.
+        name:
+          type: string
+        ingredients:
+          type: array
+          items:
+            $ref: '#/components/schemas/IngredientQuantity'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeOptionStep'
     RecipeSummary:
       type: object
       description: A recipe as shown in lists and search results.
@@ -3008,6 +3120,11 @@ components:
         isLibrary:
           type: boolean
           description: True for curated library recipes, false for personal ones.
+        hasOptions:
+          type: boolean
+          description: >
+            Whether it has options to pick (getRecipe lists them). Older
+            servers leave it out.
         createdBy:
           allOf:
             - $ref: '#/components/schemas/Person'
@@ -3102,6 +3219,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RecipeStep'
+        optionGroups:
+          type: array
+          description: >
+            What can be picked on top of the recipe (ADR-0045); empty when
+            nothing can. `ingredients`, `steps`, and `nutrition` are the
+            recipe with nothing picked. Older servers leave it out (a client
+            must cope without it).
+          items:
+            $ref: '#/components/schemas/RecipeOptionGroup'
         pictures:
           type: array
           description: The recipe's pictures in display order. Always empty for library recipes.
@@ -3252,6 +3378,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RecipeStep'
+        optionGroups:
+          type: [array, 'null']
+          description: >
+            What can be picked on top of the recipe (ADR-0045): either one
+            VERSION group, or any PICK_ONE and PICK_ANY groups. When
+            replacing a recipe, leave it out to keep the options it has, as
+            older clients do, or send an empty list to remove them.
+          items:
+            $ref: '#/components/schemas/RecipeOptionGroupInput'
     MealType:
       type: string
       description: The meal slots a day is planned in.
@@ -3280,6 +3415,14 @@ components:
           allOf:
             - $ref: '#/components/schemas/PlannedFood'
           description: The planned food. Present exactly when `recipeId` is not.
+        options:
+          type: array
+          description: >
+            The recipe's options it is planned with, in the recipe's order;
+            empty for the recipe as written and for a food. Older servers
+            leave it out.
+          items:
+            $ref: '#/components/schemas/PlannedOption'
         servings:
           type: number
           description: >
@@ -3301,6 +3444,16 @@ components:
             `servings` for a meal they eat alone). What logging this meal
             starts at, and what the caller's planned totals count. Present
             exactly when the caller is one of `diners`.
+    PlannedOption:
+      type: object
+      description: An option a recipe is planned with.
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
     MealPlan:
       type: object
       description: A week of planned meals, keyed by its Monday.
@@ -3455,6 +3608,16 @@ components:
           allOf:
             - $ref: '#/components/schemas/PlannedFoodInput'
           description: The food to plan. Send exactly one of `recipeId` and `food`.
+        optionIds:
+          type: [array, 'null']
+          description: >
+            Ids of the recipe's options to plan it with (ADR-0045, from
+            getRecipe); leave it out for the recipe as written. At most one
+            from a VERSION or PICK_ONE group. Not for a food. Older
+            clients leave it out.
+          items:
+            type: string
+            format: uuid
         servings:
           type: number
           description: >
@@ -3472,7 +3635,7 @@ components:
             format: uuid
     MealPlanEntryPatch:
       type: object
-      description: What to change; at least one of `servings` and `diners`.
+      description: What to change; at least one of `servings`, `diners`, and `optionIds`.
       minProperties: 1
       properties:
         servings:
@@ -3486,6 +3649,15 @@ components:
           description: >
             Profile ids of the household members who eat it, at least one;
             replaces the list. Leave it out (or send null) to keep it.
+          items:
+            type: string
+            format: uuid
+        optionIds:
+          type: [array, 'null']
+          description: >
+            Ids of the recipe's options it is planned with; replaces the
+            list, and an empty one plans the recipe as written. Leave it out
+            (or send null) to keep it, as older clients do. Not for a food.
           items:
             type: string
             format: uuid
@@ -3804,12 +3976,21 @@ components:
         recipeId:
           type: string
           format: uuid
+        optionIds:
+          type: [array, 'null']
+          description: >
+            Ids of the recipe's options that were eaten with it (ADR-0045);
+            they add to the nutrition. Only with a recipeId. Older clients
+            leave it out.
+          items:
+            type: string
+            format: uuid
         servings:
           type: number
           description: Defaults to 1 when a recipeId is given.
         description:
           type: string
-          description: Required for ad-hoc logs; defaults to the recipe title otherwise.
+          description: Required for ad-hoc logs; defaults to the recipe title and the names of its options otherwise.
         nutrition:
           allOf:
             - $ref: '#/components/schemas/Nutrition'
@@ -3833,7 +4014,7 @@ components:
     AccountExport:
       type: object
       description: >
-        One person's data, in export format version 12 (ADR-0011, ADR-0019, ADR-0022, ADR-0023, ADR-0026, ADR-0027, ADR-0035, ADR-0036, ADR-0038, ADR-0042).
+        One person's data, in export format version 13 (ADR-0011, ADR-0019, ADR-0022, ADR-0023, ADR-0026, ADR-0027, ADR-0035, ADR-0036, ADR-0038, ADR-0042, ADR-0045).
         Any change to this schema, or to what a section holds, bumps the
         version and adds an upgrade step from the previous one.
       required: [format, version, exportedAt, ingredients, recipes, mealPlans, shoppingLists, mealLogs, trainingSessions]
@@ -3843,7 +4024,7 @@ components:
           enum: [mimos.export]
         version:
           type: integer
-          description: The format version. This instance exports version 12.
+          description: The format version. This instance exports version 13.
         exportedAt:
           type: string
           format: date-time
@@ -3993,6 +4174,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RecipeStep'
+        optionGroups:
+          type: array
+          description: >
+            The recipe's options (ADR-0045), each with its `id`, a key within
+            the document. Older servers leave it out.
+          items:
+            $ref: '#/components/schemas/RecipeOptionGroupInput'
         pictures:
           type: array
           description: The recipe's pictures in display order.
@@ -4103,6 +4291,14 @@ components:
           description: >
             A planned food. Its `catalogSlug` is one of this document's
             `ingredients` or a shared catalog entry's.
+        optionIds:
+          type: array
+          description: >
+            The options the recipe is planned with, by their `id` in this
+            document. Older servers leave it out.
+          items:
+            type: string
+            format: uuid
         servings:
           type: number
     ExportedPlanNote:
