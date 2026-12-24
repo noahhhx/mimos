@@ -25,6 +25,7 @@ import { apiClient } from "@/lib/api";
 import { countedName, formatNumber, mondayOf, shortDayLabel, todayIso, weekdayName } from "@/lib/format";
 import { greeting, pickThought, pickTonight, stillToBuy, totalMinutes, weekDinners } from "@/lib/kitchen";
 import { entryLabel, plannedWhat } from "@/lib/planned-item";
+import { optionsSearch, plannedOptionIds, plannedOptionNames, withOptions } from "@/lib/recipe-options";
 import { applySuggestionEntries } from "@/lib/suggestions";
 
 /** One block's data: each block on the page loads and fails on its own. */
@@ -197,6 +198,9 @@ export default function KitchenPage() {
         ) : (
           <>
             <h3>{entryLabel(tonight.entry)}</h3>
+            {plannedOptionNames(tonight.entry) && (
+              <p className="tonight-options">{plannedOptionNames(tonight.entry)}</p>
+            )}
             {recipe.state === "error" && tonightRecipeId && (
               <p className="card error" role="alert">
                 Could not load the recipe.
@@ -205,12 +209,18 @@ export default function KitchenPage() {
             {recipe.state === "ok" && tonightRecipeId && recipe.data.id === tonightRecipeId && (
               <>
                 <p className="description">{recipe.data.description}</p>
-                <TonightFacts recipe={recipe.data} servings={tonight.entry.servings} />
+                <TonightFacts
+                  recipe={withOptions(recipe.data, plannedOptionIds(tonight.entry))}
+                  servings={tonight.entry.servings}
+                />
               </>
             )}
             <div className="buttons">
               {tonightRecipeId && (
-                <Link className="button" href={`/app/recipes/${tonightRecipeId}`}>
+                <Link
+                  className="button"
+                  href={`/app/recipes/${tonightRecipeId}${optionsSearch(plannedOptionIds(tonight.entry))}`}
+                >
                   Start cooking
                 </Link>
               )}
@@ -270,14 +280,20 @@ export default function KitchenPage() {
 function DinnerName({ entry }: { entry: MealPlanEntry }) {
   const what = plannedWhat(entry);
   return what.kind === "recipe" ? (
-    <Link href={`/app/recipes/${what.recipeId}`}>{what.title}</Link>
+    <Link href={`/app/recipes/${what.recipeId}${optionsSearch(plannedOptionIds(entry))}`}>{what.title}</Link>
   ) : (
     <span>{entryLabel(entry)}</span>
   );
 }
 
 /** Tonight's minutes, servings and kcal per serving — each shown only when known. */
-function TonightFacts({ recipe, servings }: { recipe: RecipeDetail; servings: number }) {
+function TonightFacts({
+  recipe,
+  servings,
+}: {
+  recipe: Pick<RecipeDetail, "prepMinutes" | "cookMinutes" | "nutrition">;
+  servings: number;
+}) {
   const minutes = totalMinutes(recipe);
   const kcal = recipe.nutrition.calories;
   return (

@@ -11,8 +11,9 @@ import {
   optionsSearch,
   parseOptionsQuery,
   pickRule,
+  plannedOptionIds,
+  plannedOptionNames,
   pickedIds,
-  pickedNames,
   togglePick,
   withOptions,
 } from "../src/lib/recipe-options.ts";
@@ -34,13 +35,14 @@ const cases = JSON.parse(
     };
   }[];
   toggleCases: { name: string; recipe: string; picked: string[]; optionId: string; expected: string[] }[];
-  pickedCases: { name: string; recipe: string; ids: string[]; expected: string[]; names: string[] }[];
+  pickedCases: { name: string; recipe: string; ids: string[]; expected: string[] }[];
   hasOptionsCases: {
     name: string;
     recipe: { hasOptions?: boolean; optionGroups?: RecipeOptionGroup[] };
     expected: boolean;
   }[];
   groupRuleCases: { group: RecipeOptionGroup; name: string; rule: string }[];
+  plannedCases: { name: string; options: { id: string; name: string }[] | null; ids: string[]; names: string }[];
   queryCases: {
     search: { ids: string[]; search: string }[];
     parse: { value: string | null; expected: string[] }[];
@@ -80,11 +82,10 @@ describe("togglePick", () => {
   }
 });
 
-describe("pickedIds and pickedNames", () => {
-  for (const { name, recipe, ids, expected, names } of cases.pickedCases) {
+describe("pickedIds", () => {
+  for (const { name, recipe, ids, expected } of cases.pickedCases) {
     it(name, () => {
       assert.deepEqual(pickedIds(groupsIn(recipe), ids), expected);
-      assert.deepEqual(pickedNames(groupsIn(recipe), ids), names);
     });
   }
 });
@@ -102,6 +103,16 @@ describe("a group's name and rule", () => {
     it(`${group.kind} reads ${name}, ${rule}`, () => {
       assert.equal(groupName(group), name);
       assert.equal(pickRule(group), rule);
+    });
+  }
+});
+
+describe("a planned meal's options", () => {
+  for (const { name, options, ids, names } of cases.plannedCases) {
+    it(name, () => {
+      const entry = options === null ? {} : { options };
+      assert.deepEqual(plannedOptionIds(entry), ids);
+      assert.equal(plannedOptionNames(entry), names);
     });
   }
 });

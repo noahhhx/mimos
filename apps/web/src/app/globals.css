@@ -1440,6 +1440,18 @@ input[type="search"]:focus {
   margin-top: 0;
 }
 
+/* Where the inspector or the picker holds them, they take their section's width and spacing. */
+.inspector .recipe-choices,
+.picker .recipe-choices {
+  width: 100%;
+  margin: 0;
+}
+
+.inspector .choice-group,
+.picker .choice-group {
+  margin-bottom: 12px;
+}
+
 .choice-group {
   margin: 0 0 24px;
 }
@@ -2213,6 +2225,22 @@ button.ledger-day,
   font-family: var(--serif);
   font-size: 16px;
   font-weight: 500;
+  overflow-wrap: break-word;
+}
+
+/* Tonight's options, under its name. */
+.tonight-options {
+  margin: -4px 0 8px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* The options a meal is planned with, between its name and its amount. */
+.ledger-entry-options {
+  display: block;
+  margin-top: 2px;
+  color: var(--accent);
+  font-size: 12px;
   overflow-wrap: break-word;
 }
 

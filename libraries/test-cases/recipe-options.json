@@ -2,10 +2,10 @@
   "recipes": {
     "pizza": {
       "servings": 2,
-      "ingredients": [{"name": "flour", "quantity": 320, "unit": "g"}, {"name": "mozzarella", "quantity": 125, "unit": "g"}],
-      "ingredientNutrition": [{"calories": 1100, "proteinG": 30}, {"calories": 420, "proteinG": 28}],
-      "steps": [{"instruction": "Mix and prove."}, {"instruction": "Stretch the dough."}, {"instruction": "Bake."}],
-      "nutrition": {"calories": 720, "proteinG": 28, "carbsG": 98},
+      "ingredients": [{ "name": "flour", "quantity": 320, "unit": "g" }, { "name": "mozzarella", "quantity": 125, "unit": "g" }],
+      "ingredientNutrition": [{ "calories": 1100, "proteinG": 30 }, { "calories": 420, "proteinG": 28 }],
+      "steps": [{ "instruction": "Mix and prove." }, { "instruction": "Stretch the dough." }, { "instruction": "Bake." }],
+      "nutrition": { "calories": 720, "proteinG": 28, "carbsG": 98 },
       "optionGroups": [
         {
           "kind": "PICK_ANY",
@@ -14,21 +14,21 @@
             {
               "id": "pep",
               "name": "Pepperoni",
-              "ingredients": [{"name": "pepperoni", "quantity": 60, "unit": "g"}],
-              "ingredientNutrition": [{"calories": 330, "proteinG": 14}],
-              "steps": [{"afterStep": 2, "instruction": "Lay the pepperoni over the cheese."}],
-              "nutrition": {"calories": 165, "proteinG": 7, "fatG": 15}
+              "ingredients": [{ "name": "pepperoni", "quantity": 60, "unit": "g" }],
+              "ingredientNutrition": [{ "calories": 330, "proteinG": 14 }],
+              "steps": [{ "afterStep": 2, "instruction": "Lay the pepperoni over the cheese." }],
+              "nutrition": { "calories": 165, "proteinG": 7, "fatG": 15 }
             },
             {
               "id": "mush",
               "name": "Mushroom and onion",
-              "ingredients": [{"name": "mushrooms", "quantity": 150, "unit": "g"}, {"name": "red onion", "quantity": 1}],
-              "ingredientNutrition": [{"calories": 100}, {}],
+              "ingredients": [{ "name": "mushrooms", "quantity": 150, "unit": "g" }, { "name": "red onion", "quantity": 1 }],
+              "ingredientNutrition": [{ "calories": 100 }, {}],
               "steps": [
-                {"afterStep": 0, "instruction": "Fry the mushrooms."},
-                {"afterStep": 2, "instruction": "Scatter the mushrooms."}
+                { "afterStep": 0, "instruction": "Fry the mushrooms." },
+                { "afterStep": 2, "instruction": "Scatter the mushrooms." }
               ],
-              "nutrition": {"calories": 70.5, "carbsG": 8}
+              "nutrition": { "calories": 70.5, "carbsG": 8 }
             }
           ]
         },
@@ -39,17 +39,17 @@
             {
               "id": "burrata",
               "name": "Burrata",
-              "ingredients": [{"name": "burrata", "quantity": 125, "unit": "g"}],
-              "ingredientNutrition": [{"calories": 300}],
-              "steps": [{"afterStep": 9, "instruction": "Tear the burrata over the pizza."}],
-              "nutrition": {"calories": 150.25, "proteinG": 8}
+              "ingredients": [{ "name": "burrata", "quantity": 125, "unit": "g" }],
+              "ingredientNutrition": [{ "calories": 300 }],
+              "steps": [{ "afterStep": 9, "instruction": "Tear the burrata over the pizza." }],
+              "nutrition": { "calories": 150.25, "proteinG": 8 }
             },
             {
               "id": "rocket",
               "name": "Rocket",
-              "ingredients": [{"name": "rocket", "quantity": 40, "unit": "g"}],
+              "ingredients": [{ "name": "rocket", "quantity": 40, "unit": "g" }],
               "ingredientNutrition": [{}],
-              "steps": [{"afterStep": 3, "instruction": "Pile on the rocket."}],
+              "steps": [{ "afterStep": 3, "instruction": "Pile on the rocket." }],
               "nutrition": {}
             }
           ]
@@ -58,9 +58,9 @@
     },
     "sandwich": {
       "servings": 2,
-      "ingredients": [{"name": "focaccia", "quantity": 2, "unit": "servings"}],
-      "steps": [{"instruction": "Split and toast."}, {"instruction": "Fill."}],
-      "nutrition": {"calories": 430},
+      "ingredients": [{ "name": "focaccia", "quantity": 2, "unit": "servings" }],
+      "steps": [{ "instruction": "Split and toast." }, { "instruction": "Fill." }],
+      "nutrition": { "calories": 430 },
       "optionGroups": [
         {
           "kind": "VERSION",
@@ -68,18 +68,18 @@
             {
               "id": "chicken",
               "name": "Chicken",
-              "ingredients": [{"name": "chicken thighs", "quantity": 300, "unit": "g"}],
-              "ingredientNutrition": [{"calories": 560}],
-              "steps": [{"afterStep": 1, "instruction": "Slice the chicken."}],
-              "nutrition": {"calories": 280}
+              "ingredients": [{ "name": "chicken thighs", "quantity": 300, "unit": "g" }],
+              "ingredientNutrition": [{ "calories": 560 }],
+              "steps": [{ "afterStep": 1, "instruction": "Slice the chicken." }],
+              "nutrition": { "calories": 280 }
             },
             {
               "id": "halloumi",
               "name": "Halloumi",
-              "ingredients": [{"name": "halloumi", "quantity": 150, "unit": "g"}],
-              "ingredientNutrition": [{"calories": 480}],
+              "ingredients": [{ "name": "halloumi", "quantity": 150, "unit": "g" }],
+              "ingredientNutrition": [{ "calories": 480 }],
               "steps": [],
-              "nutrition": {"calories": 240}
+              "nutrition": { "calories": 240 }
             }
           ]
         }
@@ -87,10 +87,10 @@
     },
     "typed": {
       "servings": 2,
-      "ingredients": [{"name": "flour", "quantity": 320, "unit": "g"}],
+      "ingredients": [{ "name": "flour", "quantity": 320, "unit": "g" }],
       "ingredientNutrition": [],
-      "steps": [{"instruction": "Mix."}],
-      "nutrition": {"calories": 600},
+      "steps": [{ "instruction": "Mix." }],
+      "nutrition": { "calories": 600 },
       "optionGroups": [
         {
           "kind": "PICK_ANY",
@@ -99,10 +99,10 @@
             {
               "id": "pep",
               "name": "Pepperoni",
-              "ingredients": [{"name": "pepperoni", "quantity": 60, "unit": "g"}],
-              "ingredientNutrition": [{"calories": 330}],
-              "steps": [{"afterStep": 1, "instruction": "Lay the pepperoni."}],
-              "nutrition": {"calories": 165}
+              "ingredients": [{ "name": "pepperoni", "quantity": 60, "unit": "g" }],
+              "ingredientNutrition": [{ "calories": 330 }],
+              "steps": [{ "afterStep": 1, "instruction": "Lay the pepperoni." }],
+              "nutrition": { "calories": 165 }
             }
           ]
         }
@@ -110,9 +110,9 @@
     },
     "older": {
       "servings": 2,
-      "ingredients": [{"name": "flour", "quantity": 320, "unit": "g"}],
-      "steps": [{"instruction": "Mix."}],
-      "nutrition": {"calories": 600}
+      "ingredients": [{ "name": "flour", "quantity": 320, "unit": "g" }],
+      "steps": [{ "instruction": "Mix." }],
+      "nutrition": { "calories": 600 }
     }
   },
   "withOptionsCases": [
@@ -121,14 +121,14 @@
       "recipe": "pizza",
       "picks": [],
       "expected": {
-        "ingredients": [{"key": "0", "name": "flour"}, {"key": "1", "name": "mozzarella"}],
+        "ingredients": [{ "key": "0", "name": "flour" }, { "key": "1", "name": "mozzarella" }],
         "steps": [
-          {"key": "0", "instruction": "Mix and prove."},
-          {"key": "1", "instruction": "Stretch the dough."},
-          {"key": "2", "instruction": "Bake."}
+          { "key": "0", "instruction": "Mix and prove." },
+          { "key": "1", "instruction": "Stretch the dough." },
+          { "key": "2", "instruction": "Bake." }
         ],
-        "ingredientNutrition": [{"calories": 1100, "proteinG": 30}, {"calories": 420, "proteinG": 28}],
-        "nutrition": {"calories": 720, "proteinG": 28, "carbsG": 98}
+        "ingredientNutrition": [{ "calories": 1100, "proteinG": 30 }, { "calories": 420, "proteinG": 28 }],
+        "nutrition": { "calories": 720, "proteinG": 28, "carbsG": 98 }
       }
     },
     {
@@ -137,18 +137,22 @@
       "picks": ["pep"],
       "expected": {
         "ingredients": [
-          {"key": "0", "name": "flour"},
-          {"key": "1", "name": "mozzarella"},
-          {"key": "pep:0", "name": "pepperoni", "from": "Pepperoni"}
+          { "key": "0", "name": "flour" },
+          { "key": "1", "name": "mozzarella" },
+          { "key": "pep:0", "name": "pepperoni", "from": "Pepperoni" }
         ],
         "steps": [
-          {"key": "0", "instruction": "Mix and prove."},
-          {"key": "1", "instruction": "Stretch the dough."},
-          {"key": "pep:0", "instruction": "Lay the pepperoni over the cheese.", "from": "Pepperoni"},
-          {"key": "2", "instruction": "Bake."}
+          { "key": "0", "instruction": "Mix and prove." },
+          { "key": "1", "instruction": "Stretch the dough." },
+          { "key": "pep:0", "instruction": "Lay the pepperoni over the cheese.", "from": "Pepperoni" },
+          { "key": "2", "instruction": "Bake." }
         ],
-        "ingredientNutrition": [{"calories": 1100, "proteinG": 30}, {"calories": 420, "proteinG": 28}, {"calories": 330, "proteinG": 14}],
-        "nutrition": {"calories": 885, "proteinG": 35, "carbsG": 98}
+        "ingredientNutrition": [
+          { "calories": 1100, "proteinG": 30 },
+          { "calories": 420, "proteinG": 28 },
+          { "calories": 330, "proteinG": 14 }
+        ],
+        "nutrition": { "calories": 885, "proteinG": 35, "carbsG": 98 }
       }
     },
     {
@@ -157,20 +161,20 @@
       "picks": ["mush"],
       "expected": {
         "ingredients": [
-          {"key": "0", "name": "flour"},
-          {"key": "1", "name": "mozzarella"},
-          {"key": "mush:0", "name": "mushrooms", "from": "Mushroom and onion"},
-          {"key": "mush:1", "name": "red onion", "from": "Mushroom and onion"}
+          { "key": "0", "name": "flour" },
+          { "key": "1", "name": "mozzarella" },
+          { "key": "mush:0", "name": "mushrooms", "from": "Mushroom and onion" },
+          { "key": "mush:1", "name": "red onion", "from": "Mushroom and onion" }
         ],
         "steps": [
-          {"key": "mush:0", "instruction": "Fry the mushrooms.", "from": "Mushroom and onion"},
-          {"key": "0", "instruction": "Mix and prove."},
-          {"key": "1", "instruction": "Stretch the dough."},
-          {"key": "mush:1", "instruction": "Scatter the mushrooms.", "from": "Mushroom and onion"},
-          {"key": "2", "instruction": "Bake."}
+          { "key": "mush:0", "instruction": "Fry the mushrooms.", "from": "Mushroom and onion" },
+          { "key": "0", "instruction": "Mix and prove." },
+          { "key": "1", "instruction": "Stretch the dough." },
+          { "key": "mush:1", "instruction": "Scatter the mushrooms.", "from": "Mushroom and onion" },
+          { "key": "2", "instruction": "Bake." }
         ],
-        "ingredientNutrition": [{"calories": 1100, "proteinG": 30}, {"calories": 420, "proteinG": 28}, {"calories": 100}, {}],
-        "nutrition": {"calories": 790.5, "proteinG": 28, "carbsG": 106}
+        "ingredientNutrition": [{ "calories": 1100, "proteinG": 30 }, { "calories": 420, "proteinG": 28 }, { "calories": 100 }, {}],
+        "nutrition": { "calories": 790.5, "proteinG": 28, "carbsG": 106 }
       }
     },
     {
@@ -179,25 +183,25 @@
       "picks": ["burrata", "pep"],
       "expected": {
         "ingredients": [
-          {"key": "0", "name": "flour"},
-          {"key": "1", "name": "mozzarella"},
-          {"key": "pep:0", "name": "pepperoni", "from": "Pepperoni"},
-          {"key": "burrata:0", "name": "burrata", "from": "Burrata"}
+          { "key": "0", "name": "flour" },
+          { "key": "1", "name": "mozzarella" },
+          { "key": "pep:0", "name": "pepperoni", "from": "Pepperoni" },
+          { "key": "burrata:0", "name": "burrata", "from": "Burrata" }
         ],
         "steps": [
-          {"key": "0", "instruction": "Mix and prove."},
-          {"key": "1", "instruction": "Stretch the dough."},
-          {"key": "pep:0", "instruction": "Lay the pepperoni over the cheese.", "from": "Pepperoni"},
-          {"key": "2", "instruction": "Bake."},
-          {"key": "burrata:0", "instruction": "Tear the burrata over the pizza.", "from": "Burrata"}
+          { "key": "0", "instruction": "Mix and prove." },
+          { "key": "1", "instruction": "Stretch the dough." },
+          { "key": "pep:0", "instruction": "Lay the pepperoni over the cheese.", "from": "Pepperoni" },
+          { "key": "2", "instruction": "Bake." },
+          { "key": "burrata:0", "instruction": "Tear the burrata over the pizza.", "from": "Burrata" }
         ],
         "ingredientNutrition": [
-          {"calories": 1100, "proteinG": 30},
-          {"calories": 420, "proteinG": 28},
-          {"calories": 330, "proteinG": 14},
-          {"calories": 300}
+          { "calories": 1100, "proteinG": 30 },
+          { "calories": 420, "proteinG": 28 },
+          { "calories": 330, "proteinG": 14 },
+          { "calories": 300 }
         ],
-        "nutrition": {"calories": 1035.3, "proteinG": 43, "carbsG": 98}
+        "nutrition": { "calories": 1035.3, "proteinG": 43, "carbsG": 98 }
       }
     },
     {
@@ -206,18 +210,18 @@
       "picks": ["rocket"],
       "expected": {
         "ingredients": [
-          {"key": "0", "name": "flour"},
-          {"key": "1", "name": "mozzarella"},
-          {"key": "rocket:0", "name": "rocket", "from": "Rocket"}
+          { "key": "0", "name": "flour" },
+          { "key": "1", "name": "mozzarella" },
+          { "key": "rocket:0", "name": "rocket", "from": "Rocket" }
         ],
         "steps": [
-          {"key": "0", "instruction": "Mix and prove."},
-          {"key": "1", "instruction": "Stretch the dough."},
-          {"key": "2", "instruction": "Bake."},
-          {"key": "rocket:0", "instruction": "Pile on the rocket.", "from": "Rocket"}
+          { "key": "0", "instruction": "Mix and prove." },
+          { "key": "1", "instruction": "Stretch the dough." },
+          { "key": "2", "instruction": "Bake." },
+          { "key": "rocket:0", "instruction": "Pile on the rocket.", "from": "Rocket" }
         ],
-        "ingredientNutrition": [{"calories": 1100, "proteinG": 30}, {"calories": 420, "proteinG": 28}, {}],
-        "nutrition": {"calories": 720, "proteinG": 28, "carbsG": 98}
+        "ingredientNutrition": [{ "calories": 1100, "proteinG": 30 }, { "calories": 420, "proteinG": 28 }, {}],
+        "nutrition": { "calories": 720, "proteinG": 28, "carbsG": 98 }
       }
     },
     {
@@ -225,13 +229,13 @@
       "recipe": "typed",
       "picks": ["pep"],
       "expected": {
-        "ingredients": [{"key": "0", "name": "flour"}, {"key": "pep:0", "name": "pepperoni", "from": "Pepperoni"}],
+        "ingredients": [{ "key": "0", "name": "flour" }, { "key": "pep:0", "name": "pepperoni", "from": "Pepperoni" }],
         "steps": [
-          {"key": "0", "instruction": "Mix."},
-          {"key": "pep:0", "instruction": "Lay the pepperoni.", "from": "Pepperoni"}
+          { "key": "0", "instruction": "Mix." },
+          { "key": "pep:0", "instruction": "Lay the pepperoni.", "from": "Pepperoni" }
         ],
-        "ingredientNutrition": [{}, {"calories": 330}],
-        "nutrition": {"calories": 765}
+        "ingredientNutrition": [{}, { "calories": 330 }],
+        "nutrition": { "calories": 765 }
       }
     },
     {
@@ -239,10 +243,10 @@
       "recipe": "sandwich",
       "picks": ["halloumi"],
       "expected": {
-        "ingredients": [{"key": "0", "name": "focaccia"}, {"key": "halloumi:0", "name": "halloumi", "from": "Halloumi"}],
-        "steps": [{"key": "0", "instruction": "Split and toast."}, {"key": "1", "instruction": "Fill."}],
-        "ingredientNutrition": [{}, {"calories": 480}],
-        "nutrition": {"calories": 670}
+        "ingredients": [{ "key": "0", "name": "focaccia" }, { "key": "halloumi:0", "name": "halloumi", "from": "Halloumi" }],
+        "steps": [{ "key": "0", "instruction": "Split and toast." }, { "key": "1", "instruction": "Fill." }],
+        "ingredientNutrition": [{}, { "calories": 480 }],
+        "nutrition": { "calories": 670 }
       }
     },
     {
@@ -251,18 +255,22 @@
       "picks": ["gone", "pep"],
       "expected": {
         "ingredients": [
-          {"key": "0", "name": "flour"},
-          {"key": "1", "name": "mozzarella"},
-          {"key": "pep:0", "name": "pepperoni", "from": "Pepperoni"}
+          { "key": "0", "name": "flour" },
+          { "key": "1", "name": "mozzarella" },
+          { "key": "pep:0", "name": "pepperoni", "from": "Pepperoni" }
         ],
         "steps": [
-          {"key": "0", "instruction": "Mix and prove."},
-          {"key": "1", "instruction": "Stretch the dough."},
-          {"key": "pep:0", "instruction": "Lay the pepperoni over the cheese.", "from": "Pepperoni"},
-          {"key": "2", "instruction": "Bake."}
+          { "key": "0", "instruction": "Mix and prove." },
+          { "key": "1", "instruction": "Stretch the dough." },
+          { "key": "pep:0", "instruction": "Lay the pepperoni over the cheese.", "from": "Pepperoni" },
+          { "key": "2", "instruction": "Bake." }
         ],
-        "ingredientNutrition": [{"calories": 1100, "proteinG": 30}, {"calories": 420, "proteinG": 28}, {"calories": 330, "proteinG": 14}],
-        "nutrition": {"calories": 885, "proteinG": 35, "carbsG": 98}
+        "ingredientNutrition": [
+          { "calories": 1100, "proteinG": 30 },
+          { "calories": 420, "proteinG": 28 },
+          { "calories": 330, "proteinG": 14 }
+        ],
+        "nutrition": { "calories": 885, "proteinG": 35, "carbsG": 98 }
       }
     },
     {
@@ -270,15 +278,15 @@
       "recipe": "older",
       "picks": ["pep"],
       "expected": {
-        "ingredients": [{"key": "0", "name": "flour"}],
-        "steps": [{"key": "0", "instruction": "Mix."}],
+        "ingredients": [{ "key": "0", "name": "flour" }],
+        "steps": [{ "key": "0", "instruction": "Mix." }],
         "ingredientNutrition": [],
-        "nutrition": {"calories": 600}
+        "nutrition": { "calories": 600 }
       }
     }
   ],
   "toggleCases": [
-    {"name": "PICK_ANY adds", "recipe": "pizza", "picked": [], "optionId": "pep", "expected": ["pep"]},
+    { "name": "PICK_ANY adds", "recipe": "pizza", "picked": [], "optionId": "pep", "expected": ["pep"] },
     {
       "name": "PICK_ANY adds another, in the recipe's order",
       "recipe": "pizza",
@@ -293,7 +301,7 @@
       "optionId": "pep",
       "expected": ["mush"]
     },
-    {"name": "PICK_ONE picks", "recipe": "pizza", "picked": [], "optionId": "burrata", "expected": ["burrata"]},
+    { "name": "PICK_ONE picks", "recipe": "pizza", "picked": [], "optionId": "burrata", "expected": ["burrata"] },
     {
       "name": "PICK_ONE replaces the group's pick and keeps the others",
       "recipe": "pizza",
@@ -349,32 +357,28 @@
       "name": "the recipe's order, whatever the given order",
       "recipe": "pizza",
       "ids": ["burrata", "mush", "pep"],
-      "expected": ["pep", "mush", "burrata"],
-      "names": ["Pepperoni", "Mushroom and onion", "Burrata"]
+      "expected": ["pep", "mush", "burrata"]
     },
     {
       "name": "ids the recipe lacks are dropped",
       "recipe": "pizza",
       "ids": ["gone", "pep"],
-      "expected": ["pep"],
-      "names": ["Pepperoni"]
+      "expected": ["pep"]
     },
     {
-      "name": "two from a group that takes one keep the first given",
+      "name": "two from a group that takes one keep the group's first, whatever the given order",
       "recipe": "pizza",
       "ids": ["rocket", "burrata"],
-      "expected": ["rocket"],
-      "names": ["Rocket"]
+      "expected": ["burrata"]
     },
     {
-      "name": "two versions keep the first given",
+      "name": "two versions keep the first, whatever the given order",
       "recipe": "sandwich",
       "ids": ["halloumi", "chicken"],
-      "expected": ["halloumi"],
-      "names": ["Halloumi"]
+      "expected": ["chicken"]
     },
-    {"name": "nothing picked has no names", "recipe": "pizza", "ids": [], "expected": [], "names": []},
-    {"name": "a server before options has none", "recipe": "older", "ids": ["pep"], "expected": [], "names": []}
+    { "name": "nothing picked is nothing", "recipe": "pizza", "ids": [], "expected": [] },
+    { "name": "a server before options has none", "recipe": "older", "ids": ["pep"], "expected": [] }
   ],
   "hasOptionsCases": [
     {
@@ -388,21 +392,21 @@
               {
                 "id": "pep",
                 "name": "Pepperoni",
-                "ingredients": [{"name": "pepperoni", "quantity": 60, "unit": "g"}],
-                "ingredientNutrition": [{"calories": 330, "proteinG": 14}],
-                "steps": [{"afterStep": 2, "instruction": "Lay the pepperoni over the cheese."}],
-                "nutrition": {"calories": 165, "proteinG": 7, "fatG": 15}
+                "ingredients": [{ "name": "pepperoni", "quantity": 60, "unit": "g" }],
+                "ingredientNutrition": [{ "calories": 330, "proteinG": 14 }],
+                "steps": [{ "afterStep": 2, "instruction": "Lay the pepperoni over the cheese." }],
+                "nutrition": { "calories": 165, "proteinG": 7, "fatG": 15 }
               },
               {
                 "id": "mush",
                 "name": "Mushroom and onion",
-                "ingredients": [{"name": "mushrooms", "quantity": 150, "unit": "g"}, {"name": "red onion", "quantity": 1}],
-                "ingredientNutrition": [{"calories": 100}, {}],
+                "ingredients": [{ "name": "mushrooms", "quantity": 150, "unit": "g" }, { "name": "red onion", "quantity": 1 }],
+                "ingredientNutrition": [{ "calories": 100 }, {}],
                 "steps": [
-                  {"afterStep": 0, "instruction": "Fry the mushrooms."},
-                  {"afterStep": 2, "instruction": "Scatter the mushrooms."}
+                  { "afterStep": 0, "instruction": "Fry the mushrooms." },
+                  { "afterStep": 2, "instruction": "Scatter the mushrooms." }
                 ],
-                "nutrition": {"calories": 70.5, "carbsG": 8}
+                "nutrition": { "calories": 70.5, "carbsG": 8 }
               }
             ]
           },
@@ -413,17 +417,17 @@
               {
                 "id": "burrata",
                 "name": "Burrata",
-                "ingredients": [{"name": "burrata", "quantity": 125, "unit": "g"}],
-                "ingredientNutrition": [{"calories": 300}],
-                "steps": [{"afterStep": 9, "instruction": "Tear the burrata over the pizza."}],
-                "nutrition": {"calories": 150.25, "proteinG": 8}
+                "ingredients": [{ "name": "burrata", "quantity": 125, "unit": "g" }],
+                "ingredientNutrition": [{ "calories": 300 }],
+                "steps": [{ "afterStep": 9, "instruction": "Tear the burrata over the pizza." }],
+                "nutrition": { "calories": 150.25, "proteinG": 8 }
               },
               {
                 "id": "rocket",
                 "name": "Rocket",
-                "ingredients": [{"name": "rocket", "quantity": 40, "unit": "g"}],
+                "ingredients": [{ "name": "rocket", "quantity": 40, "unit": "g" }],
                 "ingredientNutrition": [{}],
-                "steps": [{"afterStep": 3, "instruction": "Pile on the rocket."}],
+                "steps": [{ "afterStep": 3, "instruction": "Pile on the rocket." }],
                 "nutrition": {}
               }
             ]
@@ -432,17 +436,27 @@
       },
       "expected": true
     },
-    {"name": "a list entry says so with hasOptions", "recipe": {"hasOptions": true}, "expected": true},
-    {"name": "a list entry from an older server has none", "recipe": {}, "expected": false},
-    {"name": "an empty list has none", "recipe": {"optionGroups": []}, "expected": false}
+    { "name": "a list entry says so with hasOptions", "recipe": { "hasOptions": true }, "expected": true },
+    { "name": "a list entry from an older server has none", "recipe": {}, "expected": false },
+    { "name": "an empty list has none", "recipe": { "optionGroups": [] }, "expected": false }
   ],
   "groupRuleCases": [
-    {"group": {"kind": "VERSION", "options": []}, "name": "Versions", "rule": "Pick one"},
-    {"group": {"kind": "PICK_ONE", "name": "To finish", "options": []}, "name": "To finish", "rule": "Pick one"},
-    {"group": {"kind": "PICK_ANY", "name": "Toppings", "options": []}, "name": "Toppings", "rule": "Pick any"}
+    { "group": { "kind": "VERSION", "options": [] }, "name": "Versions", "rule": "Pick one" },
+    { "group": { "kind": "PICK_ONE", "name": "To finish", "options": [] }, "name": "To finish", "rule": "Pick one" },
+    { "group": { "kind": "PICK_ANY", "name": "Toppings", "options": [] }, "name": "Toppings", "rule": "Pick any" }
   ],
   "queryCases": {
-    "search": [{"ids": [], "search": ""}, {"ids": ["a", "b"], "search": "?options=a,b"}],
-    "parse": [{"value": null, "expected": []}, {"value": "", "expected": []}, {"value": "a,,b", "expected": ["a", "b"]}]
-  }
+    "search": [{ "ids": [], "search": "?options=" }, { "ids": ["a", "b"], "search": "?options=a,b" }],
+    "parse": [{ "value": null, "expected": [] }, { "value": "", "expected": [] }, { "value": "a,,b", "expected": ["a", "b"] }]
+  },
+  "plannedCases": [
+    {
+      "name": "a planned meal's options, in order",
+      "options": [{ "id": "pep", "name": "Pepperoni" }, { "id": "burrata", "name": "Burrata" }],
+      "ids": ["pep", "burrata"],
+      "names": "Pepperoni, Burrata"
+    },
+    { "name": "as written has none", "options": [], "ids": [], "names": "" },
+    { "name": "a server before options leaves them out", "options": null, "ids": [], "names": "" }
+  ]
 }

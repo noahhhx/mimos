@@ -37,6 +37,13 @@
       "nutrition": { "calories": "999", "proteinG": "1", "carbsG": "", "fatG": "" },
       "expected": { "date": "2026-10-07", "mealType": "LUNCH", "recipeId": "r-dahl", "servings": 1.5 }
     },
+    {
+      "about": "logs a recipe with the options picked, by their ids",
+      "what": { "recipe": "dahl" },
+      "servings": "2",
+      "optionIds": ["o-1", "o-2"],
+      "expected": { "date": "2026-10-07", "mealType": "SNACK", "recipeId": "r-dahl", "optionIds": ["o-1", "o-2"], "servings": 2 }
+    },
     { "about": "logs a recipe at most 100 servings", "what": { "recipe": "dahl" }, "servings": "100", "expected": { "date": "2026-10-07", "mealType": "SNACK", "recipeId": "r-dahl", "servings": 100 } },
     { "about": "logs a recipe at 0.1 servings", "what": { "recipe": "dahl" }, "servings": "0.1", "expected": { "date": "2026-10-07", "mealType": "SNACK", "recipeId": "r-dahl", "servings": 0.1 } },
     { "about": "logs no recipe at 0 servings", "what": { "recipe": "dahl" }, "servings": "0", "logsNothing": true },

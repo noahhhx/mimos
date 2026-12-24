@@ -18,12 +18,15 @@ export function RecipeChoices({
   picked,
   onChange,
   versionsAs = "tabs",
+  compact = false,
   className,
 }: {
   groups: readonly RecipeOptionGroup[];
   picked: readonly string[];
   onChange: (picked: string[]) => void;
   versionsAs?: "tabs" | "select";
+  /** Without the "Build your own" heading, where the page around already says what these are. */
+  compact?: boolean;
   className?: string;
 }) {
   const heading = useId();
@@ -41,7 +44,9 @@ export function RecipeChoices({
         )}
       {tiled.length > 0 && (
         <section aria-labelledby={heading}>
-          <h2 id={heading}>Build your own</h2>
+          <h2 id={heading} className={compact ? "visually-hidden" : undefined}>
+            Build your own
+          </h2>
           {tiled.map((group, index) => (
             <TileGroup
               // biome-ignore lint/suspicious/noArrayIndexKey: groups have no id, and a name may repeat.

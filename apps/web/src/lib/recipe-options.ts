@@ -1,6 +1,7 @@
 import type {
   IngredientQuantity,
   Nutrition,
+  PlannedOption,
   RecipeDetail,
   RecipeOption,
   RecipeOptionGroup,
@@ -68,18 +69,15 @@ export function pickRule(group: RecipeOptionGroup): "Pick one" | "Pick any" {
 
 /**
  * The picks that stand: ids the recipe has, in the recipe's order, with at
- * most one from each group that takes one (the first given). Whatever else
+ * most one from each group that takes one (the group's first, as the server
+ * reads it, whatever the order given). Whatever else
  * was asked for, a stale id from a link or a stored tab included, is dropped.
  */
 export function pickedIds(groups: Groups, ids: readonly string[]): string[] {
-  const wanted = new Set<string>();
-  for (const group of groups) {
-    const here = ids.filter((id) => group.options.some((option) => option.id === id));
-    for (const id of group.kind === "PICK_ANY" ? here : here.slice(0, 1)) {
-      wanted.add(id);
-    }
-  }
-  return groups.flatMap((group) => group.options.filter((option) => wanted.has(option.id)).map((option) => option.id));
+  return groups.flatMap((group) => {
+    const here = group.options.filter((option) => ids.includes(option.id)).map((option) => option.id);
+    return group.kind === "PICK_ANY" ? here : here.slice(0, 1);
+  });
 }
 
 /**
@@ -101,18 +99,20 @@ export function togglePick(groups: Groups, picked: readonly string[], optionId: 
   return pickedIds(groups, on ? rest : [...rest, optionId]);
 }
 
-/** The names of the picked options, in the recipe's order, for a label. */
-export function pickedNames(groups: Groups, ids: readonly string[]): string[] {
-  const picked = new Set(pickedIds(groups, ids));
-  return groups.flatMap((group) =>
-    group.options.filter((option) => picked.has(option.id)).map((option) => option.name),
-  );
-}
-
 /** The picked options themselves, in the recipe's order. */
 function pickedOptions(groups: Groups, ids: readonly string[]): RecipeOption[] {
   const picked = new Set(pickedIds(groups, ids));
   return groups.flatMap((group) => group.options.filter((option) => picked.has(option.id)));
+}
+
+/** The ids of the options a planned meal has; none for a server that does not know them. */
+export function plannedOptionIds(entry: { options?: readonly PlannedOption[] | null }): string[] {
+  return (entry.options ?? []).map((option) => option.id);
+}
+
+/** The names of the options a planned meal has, as the ledger and the home page say them. */
+export function plannedOptionNames(entry: { options?: readonly PlannedOption[] | null }): string {
+  return (entry.options ?? []).map((option) => option.name).join(", ");
 }
 
 /** What picking an option adds per serving, in kcal; absent when the option does not know. */
@@ -189,9 +189,13 @@ function addNutrition(base: Nutrition, extras: readonly (Nutrition | undefined)[
   return sum;
 }
 
-/** A link's `?options=` for a recipe, or nothing when nothing is picked. */
+/**
+ * The `?options=` of a link from a planned meal to its recipe: the meal's
+ * own picks, and when none are picked the empty list, which the recipe opens
+ * with instead of the picks the tab stored. Only planned meals' links carry it.
+ */
 export function optionsSearch(ids: readonly string[]): string {
-  return ids.length > 0 ? `?options=${ids.join(",")}` : "";
+  return `?options=${ids.join(",")}`;
 }
 
 /** The ids in a `?options=` value; what is not an id of the recipe is dropped later, by `pickedIds`. */

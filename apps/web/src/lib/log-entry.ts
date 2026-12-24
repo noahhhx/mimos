@@ -170,7 +170,8 @@ export function parseAmount(text: string): number | undefined {
 
 /**
  * The request that logs `what`, or nothing while it cannot be logged. A
- * recipe sends only itself and servings: the API counts its nutrition.
+ * recipe sends only itself, its picked options, and servings: the API counts
+ * its nutrition.
  */
 export function logBody(
   what: LogWhat,
@@ -179,11 +180,20 @@ export function logBody(
   servings: string,
   nutrition: NutritionFields,
   amount: AmountFields,
+  optionIds: readonly string[] = [],
 ): MealLogInput | undefined {
   switch (what.kind) {
     case "recipe": {
       const parsed = parseServings(servings);
-      return parsed === undefined ? undefined : { date, mealType, recipeId: what.recipe.id, servings: parsed };
+      return parsed === undefined
+        ? undefined
+        : {
+            date,
+            mealType,
+            recipeId: what.recipe.id,
+            ...(optionIds.length > 0 ? { optionIds: [...optionIds] } : {}),
+            servings: parsed,
+          };
     }
     case "ingredient":
     case "product":
