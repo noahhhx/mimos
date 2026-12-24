@@ -15,8 +15,10 @@ import {
   type MealPlan,
   type Person,
   type PlanNote,
+  type RecipeHistory,
 } from "@mimos/api-client";
 
+import type { RecipeHistoryState } from "@/components/plan/use-recipe-history";
 import { DayFuel } from "@/components/day-fuel";
 import { FoodAmount } from "@/components/food-amount";
 import { TrainingSlot } from "@/components/training-slot";
@@ -25,6 +27,7 @@ import { eatsIt, toggleDiner } from "@/lib/diners";
 import { dayLabel, formatServings, mealLabel, weekdayName } from "@/lib/format";
 import { NOTE_MAX_LENGTH, noteProblem } from "@/lib/plan-ledger";
 import { amountText, entryName, foodLogBody, plannedWhat } from "@/lib/planned-item";
+import { agoText } from "@/lib/recipe-history";
 
 type Entry = MealPlan["entries"][number];
 
@@ -41,8 +44,11 @@ export function EntryInspector({
   weekStart,
   members,
   ingredients,
+  history,
+  today,
   titleRef,
   onChanged,
+  onLogged,
   onError,
   onClose,
 }: {
@@ -50,8 +56,12 @@ export function EntryInspector({
   weekStart: string;
   members: Person[];
   ingredients: CatalogIngredient[];
+  history: RecipeHistoryState;
+  today: string;
   titleRef: Ref<HTMLHeadingElement>;
   onChanged: () => Promise<void>;
+  /** A meal was logged, so what was eaten has changed. */
+  onLogged: () => Promise<void>;
   onError: (message: string) => void;
   onClose: () => void;
 }) {
@@ -125,6 +135,7 @@ export function EntryInspector({
     }
     setShare(null);
     setLogged(`${entryName(entry)} logged.`);
+    await onLogged();
   };
 
   // A meal eaten alone logs in one tap; a shared one asks for your share first.
@@ -206,6 +217,10 @@ export function EntryInspector({
         </div>
       )}
 
+      {what.kind === "recipe" && history.status === "ready" && (
+        <RecipeHistorySection eaten={history.byRecipe.get(what.recipeId)} today={today} />
+      )}
+
       <div className="inspector-section inspector-actions">
         {eatsIt(entry) &&
           (share !== null ? (
@@ -259,6 +274,18 @@ export function EntryInspector({
         </button>
       </div>
     </section>
+  );
+}
+
+/** When the caller last ate a planned recipe. */
+function RecipeHistorySection({ eaten, today }: { eaten: RecipeHistory | undefined; today: string }) {
+  return (
+    <div className="inspector-section">
+      <dl className="history-facts">
+        <dt>Last eaten</dt>
+        <dd>{eaten ? agoText(eaten.lastEaten, today) : "Not logged"}</dd>
+      </dl>
+    </div>
   );
 }
 

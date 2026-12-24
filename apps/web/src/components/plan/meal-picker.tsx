@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 import {
   createIngredient,
@@ -9,20 +9,22 @@ import {
   type CatalogIngredient,
   type FoodProduct,
   type MealPlanEntryInput,
+  type RecipeHistory,
   type RecipeSummary,
 } from "@mimos/api-client";
 
+import type { RecipeHistoryState } from "@/components/plan/use-recipe-history";
 import { NewIngredient } from "@/components/new-ingredient";
 import { ScanBarcode } from "@/components/scan-barcode";
 import { apiClient } from "@/lib/api";
 import { defaultServings } from "@/lib/diners";
 import { type MEAL_TYPES, dayLabel, formatServings, mealLabel } from "@/lib/format";
+import { type HistoryFilter, agoText, pickerOptions } from "@/lib/recipe-history";
 import {
   type UnitSymbol,
   type WhatOption,
   describeIngredient,
   productName,
-  searchWhat,
   unitLabel,
   unitsFor,
 } from "@/lib/log-entry";
@@ -37,16 +39,27 @@ import {
 export type PlanSlot = { date: string; mealType: (typeof MEAL_TYPES)[number] };
 export type PlanItem = Pick<MealPlanEntryInput, "recipeId" | "food" | "servings">;
 
+const FILTERS: { key: HistoryFilter; label: string }[] = [
+  { key: "ago", label: "Longest ago" },
+  { key: "often", label: "Most often" },
+  { key: "new", label: "Not logged" },
+];
+
 /**
  * The dialog that plans a meal into one slot: a search over the household's
  * and the library's recipes and the ingredient catalog, and a barcode scan
  * that makes a product one of the household's ingredients first. Its search
- * lasts while it stays open, even when another slot's + retargets it.
+ * lasts while it stays open, even when another slot's + retargets it. One
+ * of three filters, off until chosen, lists recipes by when and how often
+ * they were eaten.
  */
 export function MealPicker({
   slot,
   householdSize,
   ingredients,
+  history,
+  today,
+  plannedDays,
   onIngredientAdded,
   onPlan,
   onError,
@@ -56,6 +69,10 @@ export function MealPicker({
   slot: PlanSlot;
   householdSize: number;
   ingredients: CatalogIngredient[];
+  history: RecipeHistoryState;
+  today: string;
+  /** The weekdays each recipe is on the shown week, for the ones you eat. */
+  plannedDays: ReadonlyMap<string, string[]>;
   onIngredientAdded: (created: CatalogIngredient) => void;
   onPlan: (item: PlanItem) => Promise<void>;
   onError: (message: string) => void;
@@ -65,6 +82,7 @@ export function MealPicker({
 }) {
   const [query, setQuery] = useState("");
   const [recipes, setRecipes] = useState<RecipeSummary[] | null>(null);
+  const [filter, setFilter] = useState<HistoryFilter | null>(null);
   // A scanned product that lacks a value, until the person fills it in.
   const [unfinished, setUnfinished] = useState<FoodProduct | null>(null);
 
@@ -90,13 +108,22 @@ export function MealPicker({
     };
   }, []);
 
+  const byRecipe = history.status === "ready" ? history.byRecipe : undefined;
   // As the Log's What: recipes and ingredients ranked together by name. Before anything is typed, every recipe.
-  const results: WhatOption[] | null =
-    recipes === null
-      ? null
-      : query.trim() === ""
-        ? recipes.map((recipe) => ({ kind: "recipe", recipe }))
-        : searchWhat(query, recipes, ingredients, 20);
+  const results: WhatOption[] | null = useMemo(
+    () =>
+      recipes === null || (filter !== null && !byRecipe)
+        ? null
+        : pickerOptions({
+            recipes,
+            ingredients,
+            history: byRecipe ?? new Map(),
+            filter,
+            mealType: slot.mealType,
+            query,
+          }),
+    [recipes, ingredients, byRecipe, filter, slot.mealType, query],
+  );
 
   const planRecipe = (recipeId: string) =>
     onPlan({ recipeId, servings: defaultServings(slot.mealType, householdSize) });
@@ -168,6 +195,20 @@ export function MealPicker({
           autoFocus
         />
         <ScanBarcode onFound={(product) => void planProduct(product)} />
+        {/* biome-ignore lint/a11y/useSemanticElements: a <fieldset> has the same group role but brings its own border, padding, and form semantics. */}
+        <div className="picker-filter" role="group" aria-label="Filter">
+          {FILTERS.map((each) => (
+            <button
+              type="button"
+              key={each.key}
+              className="button secondary small"
+              aria-pressed={filter === each.key}
+              onClick={() => setFilter(filter === each.key ? null : each.key)}
+            >
+              {each.label}
+            </button>
+          ))}
+        </div>
       </div>
       {choosing ? (
         <form className="picker-amount" onSubmit={submitAmount}>
@@ -217,6 +258,10 @@ export function MealPicker({
           }}
           onCancel={() => setUnfinished(null)}
         />
+      ) : filter !== null && history.status === "failed" ? (
+        <p className="error-text" role="alert">
+          Could not load your food log.
+        </p>
       ) : results === null ? (
         <p className="muted">Searching…</p>
       ) : results.length === 0 ? (
@@ -227,12 +272,31 @@ export function MealPicker({
             option.kind === "recipe" ? (
               <li key={`recipe:${option.recipe.id}`}>
                 <button type="button" className="button secondary" onClick={() => void planRecipe(option.recipe.id)}>
-                  {option.recipe.title}
-                  <span className="muted">
-                    {" "}
-                    · {formatServings(option.recipe.servings)}
-                    {option.recipe.isLibrary ? " · library" : ""}
-                  </span>
+                  {filter === null ? (
+                    <>
+                      {option.recipe.title}
+                      <span className="muted">
+                        {" "}
+                        · {formatServings(option.recipe.servings)}
+                        {option.recipe.isLibrary ? " · library" : ""}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="picker-title">
+                        {option.recipe.title}
+                        <span className="muted">
+                          {" "}
+                          · {formatServings(option.recipe.servings)}
+                          {option.recipe.isLibrary ? " · library" : ""}
+                          {plannedDays.has(option.recipe.id)
+                            ? ` · Planned ${plannedDays.get(option.recipe.id)?.join(", ")}`
+                            : ""}
+                        </span>
+                      </span>
+                      <span className="picker-when">{lastEatenText(byRecipe?.get(option.recipe.id), today)}</span>
+                    </>
+                  )}
                 </button>
               </li>
             ) : (
@@ -248,4 +312,8 @@ export function MealPicker({
       )}
     </div>
   );
+}
+
+function lastEatenText(eaten: RecipeHistory | undefined, today: string): string {
+  return eaten ? agoText(eaten.lastEaten, today) : "Not logged";
 }

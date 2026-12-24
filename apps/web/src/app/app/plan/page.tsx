@@ -13,11 +13,12 @@ import { Ledger } from "@/components/plan/ledger";
 import { MealPicker, type PlanItem, type PlanSlot } from "@/components/plan/meal-picker";
 import { Suggestions } from "@/components/plan/suggestions";
 import { usePlanWeek } from "@/components/plan/use-plan-week";
+import { useRecipeHistory } from "@/components/plan/use-recipe-history";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { WeekPanelSection } from "@/components/week-panel";
 import { apiClient } from "@/lib/api";
 import { eatsIt, parsePlanView, visibleEntries, type PlanView } from "@/lib/diners";
-import { addDays, dayLabel, mondayOf, todayIso, weekDays } from "@/lib/format";
+import { addDays, dayLabel, mondayOf, shortWeekday, todayIso, weekDays } from "@/lib/format";
 import { useLeaving } from "@/lib/use-leaving";
 import { selectionKey, standingSelection, toggleSelection, type LedgerSelection } from "@/lib/plan-ledger";
 import { showsPlannedTotals } from "@/lib/planned-totals";
@@ -110,6 +111,12 @@ export default function PlanPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [openKey, closeInspector]);
 
+  const today = todayIso();
+  const selectedPlanned =
+    selection?.kind === "entry" ? plan?.entries.find((entry) => entry.id === selection.id) : undefined;
+  const historyReader = picker !== null ? "picker" : selectedPlanned?.recipeId ? selectedPlanned.id : null;
+  const { history, reloadHistory } = useRecipeHistory(user ? historyReader : null, today);
+
   if (!user) {
     return (
       <>
@@ -124,7 +131,6 @@ export default function PlanPage() {
   const shown = shared ? visibleEntries(plan?.entries ?? [], view) : (plan?.entries ?? []);
   const days = weekDays(weekStart);
   const notes = plan?.notes ?? [];
-  const today = todayIso();
   const fuelByDay = new Map(
     fuel !== null && fuel.week === weekStart && showsPlannedTotals(shared, view)
       ? fuel.days.map((day) => [day.date, day])
@@ -150,6 +156,15 @@ export default function PlanPage() {
   const sheetNote = inSheet?.kind === "note" ? (notes.find((note) => note.id === inSheet.id) ?? null) : null;
   const sheetNewNoteDay = inSheet?.kind === "new-note" ? inSheet.date : null;
   const sheetDay = inSheet?.kind === "day" ? inSheet.date : null;
+
+  const plannedDays = new Map<string, string[]>();
+  for (const entry of [...(plan?.entries ?? [])].sort((a, b) => a.date.localeCompare(b.date))) {
+    if (entry.recipeId !== undefined && eatsIt(entry)) {
+      const days = plannedDays.get(entry.recipeId) ?? [];
+      const day = shortWeekday(entry.date);
+      plannedDays.set(entry.recipeId, days.includes(day) ? days : [...days, day]);
+    }
+  }
 
   const refresh = () => reload();
 
@@ -284,8 +299,11 @@ export default function PlanPage() {
                   weekStart={weekStart}
                   members={members}
                   ingredients={ingredients}
+                  history={history}
+                  today={today}
                   titleRef={inspectorTitle}
                   onChanged={refresh}
+                  onLogged={reloadHistory}
                   onError={setError}
                   onClose={closeInspector}
                 />
@@ -346,6 +364,9 @@ export default function PlanPage() {
           leaving={shownPicker.leaving}
           householdSize={members.length}
           ingredients={ingredients}
+          history={history}
+          today={today}
+          plannedDays={plannedDays}
           onIngredientAdded={addIngredient}
           onPlan={planItem}
           onError={setError}
