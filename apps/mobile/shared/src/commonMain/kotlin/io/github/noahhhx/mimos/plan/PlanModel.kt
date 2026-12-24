@@ -286,6 +286,9 @@ class PlanModel(
 
     fun isToday(date: LocalDate): Boolean = date == today()
 
+    /** The phone's date, which the history's ago and strip count from. */
+    fun dateToday(): LocalDate = today()
+
     private fun goToWeek(next: LocalDate) {
         mutableRoute.value = PlanRoute.Week
         mutableError.value = null
