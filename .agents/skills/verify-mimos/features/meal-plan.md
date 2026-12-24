@@ -64,6 +64,17 @@ Preconditions:
   `$S/harness ui country-wheel --run latest`.
 - **Fuel.** `$S/harness ui fuel-profile`, `fuel-targets`, and
   `intervals-icu`, each with `--run latest`.
+- **Options.** `$S/harness ui recipe-options --run latest`, steps from
+  `the meal picker asks for a recipe's options` on. In the picker, a recipe
+  with options shows `Version` (a select) or its tiles and a `Plan` button
+  instead of planning at once; a recipe without options plans in one click.
+  The ledger entry lists the picks (`Oily`, `Oil, Salt`). In the inspector,
+  `Version` or the tiles save each change (PATCH `optionIds` in the HAR), the
+  `kcal per serving` line follows, and the title link ends in
+  `?options=<uuid>`. Second view: `$S/harness api GET /api/v1/plans/<monday>
+  --run latest` lists each entry's `options`, and `POST
+  /api/v1/plans/<monday>/shopping-list` has the picked options'
+  ingredients.
 - **Kitchen rail.** `$S/harness ui kitchen-home --run latest`. It plans
   the week's earlier evenings and restores them.
 

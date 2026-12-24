@@ -14,6 +14,10 @@ In the [plan](planning.md), select a meal you've eaten and choose
 servings. A recipe without nutrition still logs and adds nothing to the
 totals.
 
+A meal planned with [options](recipes.md#options) logs them too: their
+nutrition is added, and the entry names them, like "Margherita pizza
+(Pepperoni)".
+
 In a [household](household.md), you log your share of a shared meal.
 **Log** asks for **Your share**, starting at the servings divided by the
 people eating, to the nearest 0.1: 3 servings for 2 people is 1.5 each.
@@ -37,6 +41,10 @@ To log a recipe:
 3. Choose the recipe and the meal.
 4. In **Servings**, enter how much you ate, from 0.1 to 100.
 5. Choose **Log meal**.
+
+If the recipe has [options](recipes.md#options), they appear under
+**What**. Pick the ones you had. The total shown includes them, and the
+entry names them.
 
 Nutrition comes from the recipe, as for a planned meal. If you type over
 the recipe's name, the entry stops being that recipe.

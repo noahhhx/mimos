@@ -14,6 +14,7 @@ survive reloads and expire cleanly.
 - `auth-session`: stay signed in across reloads, and expire cleanly.
 - `profile-menu`: the banner's `Profile` button (`aria-expanded`), the user's name, `Member since …`, and Escape to close.
 - `kitchen-home`: Tonight, the week rail, and the plugin's suggestion.
+- `kitchen-options`: tonight's dinner names its picks, counts them in `kcal each`, and `Start cooking` carries `?options=`.
 - `account-data`: `Your data` exports and imports the account.
 - `app-pages`: every signed-in page loads without errors, and the nav does not overflow.
 
@@ -46,6 +47,11 @@ Preconditions:
 - **Session.** `$S/harness ui stay-signed-in --run latest` and
   `$S/harness ui session-expiry --run latest`.
 - **Kitchen.** `$S/harness ui kitchen-home --run latest`.
+- **Kitchen with options.** `$S/harness ui recipe-options --run latest`, its
+  second test. A recipe with an option is planned for today through the
+  API; Tonight shows `.tonight-options` (`Extra oil`), `.facts` counts its
+  calories in `kcal each`, and `Start cooking` opens
+  `/app/recipes/<uuid>?options=<uuid>` with the option pressed.
 - **Every page.** `$S/harness ui app-pages --run latest` and
   `$S/harness ui app-nav --run latest`.
 

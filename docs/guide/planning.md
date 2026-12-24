@@ -24,6 +24,18 @@ details open at the bottom.
 
 A slot can hold more than one recipe, such as a main and a side.
 
+### A recipe with options
+
+A recipe with [options](recipes.md#options) asks which to plan before it
+goes in: a version, or a pick from each group. Choose them, then **Plan**.
+The calories per serving follow your picks. Any other recipe goes in with
+one choice, as above.
+
+The planned meal lists its options under its name. The Kitchen's
+**Tonight** shows them too, counts them in its calories, and **Start
+cooking** opens the recipe with them picked. The
+[shopping list](shopping-list.md) and the [food log](log.md) include them.
+
 ## Planning a single food
 
 Not everything needs a recipe. A slot can hold one ingredient, such as a
@@ -82,12 +94,13 @@ Select a meal. Its details show its name, linked to the recipe, and:
 | Control     | What it does                                                    |
 | ----------- | --------------------------------------------------------------- |
 | **Servings** **−** / **+** | Fewer or more servings of a recipe, half a serving at a time, with its calories per serving below. A planned food has an **Amount** field instead. |
+| **Options** | A recipe's versions (a **Version** menu with **Original** first) or groups of options to pick from. Each change is saved at once, and the calories per serving follow. |
 | **Who eats it** | Who in the household eats the meal. Only when you [share a household](#planning-for-a-household). |
 | **Log**     | Adds the meal to your [food log](log.md) for that day. Only on meals you eat. |
 | **Remove from plan** | Takes the meal out of the plan.                        |
 
 The [shopping list](shopping-list.md) and food log scale each recipe to
-the servings you planned.
+the servings you planned, with the options you picked.
 
 To swap a meal, use **Remove from plan** and add another. The Kitchen's
 **Swap meal** brings you here.
