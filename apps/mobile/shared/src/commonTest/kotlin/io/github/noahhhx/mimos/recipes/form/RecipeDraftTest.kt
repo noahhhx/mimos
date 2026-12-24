@@ -44,6 +44,22 @@ private class StyleCase(
 )
 
 @Serializable
+private class StepRemovalCase(
+    val name: String,
+    val options: OptionsSketch,
+    val removed: Int,
+    val expected: OptionsSketch,
+)
+
+@Serializable
+private class AfterStepChoiceCase(
+    val name: String,
+    val typed: String,
+    val rows: Int,
+    val expected: List<String>,
+)
+
+@Serializable
 private class DraftCases(
     val base: JsonObject,
     val inputCases: List<DraftInputCase>,
@@ -51,6 +67,8 @@ private class DraftCases(
     val estimateCases: List<EstimateCase>,
     val unitChoiceCases: List<UnitChoiceCase>,
     val styleCases: List<StyleCase>,
+    val stepRemovalCases: List<StepRemovalCase>,
+    val afterStepChoiceCases: List<AfterStepChoiceCase>,
 )
 
 private val cases = MimosJson.decodeFromString<DraftCases>(TestCases.read("recipe-input.json"))
@@ -135,6 +153,26 @@ class RecipeDraftTest {
                 case.options.toValues().withStyle(case.style),
                 case.name,
             )
+        }
+    }
+
+    @Test
+    fun `every shared step removal case renumbers the options' steps as the web's does`() {
+        assertTrue(cases.stepRemovalCases.isNotEmpty())
+        for (case in cases.stepRemovalCases) {
+            assertEquals(
+                case.expected.toValues(),
+                case.options.toValues().withStepRemoved(case.removed),
+                case.name,
+            )
+        }
+    }
+
+    @Test
+    fun `every shared after step case offers the web's choices`() {
+        assertTrue(cases.afterStepChoiceCases.isNotEmpty())
+        for (case in cases.afterStepChoiceCases) {
+            assertEquals(case.expected, afterStepChoices(case.typed, case.rows), case.name)
         }
     }
 
