@@ -5,8 +5,12 @@
  * trail of recipes followed to get here, carried in the URL as `?via=`.
  */
 
-/** What the tab remembers about one recipe while cooking it. */
-export type CookState = { title: string; ingredients: number[]; steps: number[] };
+/**
+ * What the tab remembers about one recipe while cooking it: what is ticked
+ * off, by the stable keys `withOptions` gives each line and step, so ticks
+ * survive changing the picked options, and the picked options' ids.
+ */
+export type CookState = { title: string; ingredients: string[]; steps: string[]; options: string[] };
 
 /** The part of `Storage` this needs, so tests can pass a stand-in. */
 export type CookStorage = Pick<Storage, "getItem" | "setItem">;
@@ -25,11 +29,12 @@ export function readCookState(storage: CookStorage, recipeId: string): CookState
     if (typeof value !== "object" || value === null) {
       return undefined;
     }
-    const { title, ingredients, steps } = value as Record<string, unknown>;
+    const { title, ingredients, steps, options } = value as Record<string, unknown>;
     return {
       title: typeof title === "string" ? title : "",
-      ingredients: indices(ingredients),
-      steps: indices(steps),
+      ingredients: keys(ingredients),
+      steps: keys(steps),
+      options: strings(options),
     };
   } catch {
     return undefined;
@@ -63,6 +68,16 @@ export function recipeHref(recipeId: string, via: string[]): string {
   return via.length > 0 ? `/app/recipes/${recipeId}?via=${via.join(",")}` : `/app/recipes/${recipeId}`;
 }
 
-function indices(value: unknown): number[] {
-  return Array.isArray(value) ? value.filter((n): n is number => Number.isInteger(n) && n >= 0) : [];
+/** Keys as stored. Before options, ticks were positions in the recipe's own lines; those are the keys of its lines now. */
+function keys(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.flatMap((item): string[] =>
+    typeof item === "string" && item !== "" ? [item] : Number.isInteger(item) && item >= 0 ? [String(item)] : [],
+  );
+}
+
+function strings(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && item !== "") : [];
 }

@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 
 import type { RecipeDetail } from "@mimos/api-client";
 
 import { PerServing } from "@/components/per-serving";
 import { Quantity } from "@/components/quantity";
+import { RecipeChoices } from "@/components/recipe-choices";
 import { Tick } from "@/components/tick";
 import { type PictureLoader, RecipePictures } from "@/components/recipe-pictures";
 import { SplitPage } from "@/components/split-page";
 import { readCookState, recipeHref, writeCookState } from "@/lib/cook-trail";
 import { countedName, formatServings, hasNutrition, knownKcal } from "@/lib/format";
+import { groupsOf, parseOptionsQuery, pickedIds, withOptions } from "@/lib/recipe-options";
 import { scaleQuantity } from "@/lib/scale";
 
 /**
@@ -19,7 +21,10 @@ import { scaleQuantity } from "@/lib/scale";
  * rail holds what you gather (tickable ingredients, nutrition per serving);
  * the main column holds the method, whose steps are ticked off by tapping
  * them: the flour-on-your-hands view. Ticks stay for the browser tab, so
- * leaving the recipe and coming back keeps them. An ingredient that is one
+ * leaving the recipe and coming back keeps them, and so do the picked
+ * options (ADR-0045), which `?options=` sets to start with. Ticks are kept
+ * by the stable keys of lines and steps, so they survive picking another
+ * option. An ingredient that is one
  * of your recipes links to it (ADR-0018), carrying `via`, the recipes
  * followed to reach this one, plus this one.
  * Pictures, when it has any, open the main column (ADR-0023).
@@ -41,60 +46,82 @@ export function RecipeView({
   loadPicture?: PictureLoader;
   children?: React.ReactNode;
 }) {
-  const [doneIngredients, setDoneIngredients] = useState<Set<number>>(new Set());
-  const [doneSteps, setDoneSteps] = useState<Set<number>>(new Set());
+  const [doneIngredients, setDoneIngredients] = useState<Set<string>>(new Set());
+  const [doneSteps, setDoneSteps] = useState<Set<string>>(new Set());
+  const [picked, setPicked] = useState<string[]>([]);
   const [servings, setServings] = useState(recipe.servings);
   const factor = servings / recipe.servings;
+  const groups = groupsOf(recipe);
+  const view = useMemo(() => withOptions(recipe, picked), [recipe, picked]);
 
   // Read after mount, not during render: the public page is server-rendered.
   useEffect(() => {
     setServings(recipe.servings);
     try {
       const saved = readCookState(window.sessionStorage, recipe.id);
-      setDoneIngredients(new Set(saved?.ingredients.filter((i) => i < recipe.ingredients.length)));
-      setDoneSteps(new Set(saved?.steps.filter((i) => i < recipe.steps.length)));
+      const asked = new URLSearchParams(window.location.search).get("options");
+      const options = pickedIds(groupsOf(recipe), asked === null ? (saved?.options ?? []) : parseOptionsQuery(asked));
+      setPicked(options);
+      setDoneIngredients(new Set(saved?.ingredients));
+      setDoneSteps(new Set(saved?.steps));
       writeCookState(window.sessionStorage, recipe.id, {
         title: recipe.title,
         ingredients: saved?.ingredients ?? [],
         steps: saved?.steps ?? [],
+        options,
       });
     } catch {
       // Storage can be unavailable (private windows, blocked site data); ticks then last as long as the page.
     }
   }, [recipe]);
 
-  const save = (ingredients: Set<number>, steps: Set<number>) => {
+  const save = (ingredients: Set<string>, steps: Set<string>, options: string[]) => {
     try {
       writeCookState(window.sessionStorage, recipe.id, {
         title: recipe.title,
         ingredients: [...ingredients],
         steps: [...steps],
+        options,
       });
     } catch {
       // As above: unsaved ticks still show.
     }
   };
 
-  const flip = (set: Set<number>, index: number) => {
+  const flip = (set: Set<string>, key: string) => {
     const next = new Set(set);
-    if (next.has(index)) {
-      next.delete(index);
+    if (next.has(key)) {
+      next.delete(key);
     } else {
-      next.add(index);
+      next.add(key);
     }
     return next;
   };
 
-  const toggleIngredient = (index: number) => {
-    const next = flip(doneIngredients, index);
+  const toggleIngredient = (key: string) => {
+    const next = flip(doneIngredients, key);
     setDoneIngredients(next);
-    save(next, doneSteps);
+    save(next, doneSteps, picked);
   };
 
-  const toggleStep = (index: number) => {
-    const next = flip(doneSteps, index);
+  const toggleStep = (key: string) => {
+    const next = flip(doneSteps, key);
     setDoneSteps(next);
-    save(doneIngredients, next);
+    save(doneIngredients, next, picked);
+  };
+
+  // The link carries the picks too, so a reload or a shared link opens as it is.
+  const choose = (next: string[]) => {
+    setPicked(next);
+    save(doneIngredients, doneSteps, next);
+    const rest = new URLSearchParams(window.location.search);
+    rest.delete("options");
+    const search = [rest.toString(), next.length > 0 ? `options=${next.join(",")}` : ""].filter(Boolean).join("&");
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`,
+    );
   };
 
   const rail = (
@@ -116,6 +143,8 @@ export function RecipeView({
           </p>
         )}
       </header>
+
+      {groups.length > 0 && <RecipeChoices className="in-rail" groups={groups} picked={picked} onChange={choose} />}
 
       <section>
         <h2>Ingredients</h2>
@@ -146,33 +175,39 @@ export function RecipeView({
           )}
         </div>
         <ul className="ingredients cook">
-          {recipe.ingredients.map((ingredient, index) => {
+          {view.ingredients.map((ingredient, index) => {
             const quantity = scaleQuantity(ingredient.quantity, factor);
-            const kcal = knownKcal(recipe.ingredientNutrition?.[index]?.calories, factor);
+            const kcal = knownKcal(view.ingredientNutrition[index]?.calories, factor);
             const linked = ingredient.recipeId ? recipeLink(ingredient.recipeId, [...via, recipe.id]) : null;
             return (
-              // biome-ignore lint/suspicious/noArrayIndexKey: a saved recipe's lines never move while it is shown, and the cook ticks are kept by position.
-              <li key={index}>
-                <Tick checked={doneIngredients.has(index)} onChange={() => toggleIngredient(index)}>
-                  <Quantity quantity={quantity} unit={ingredient.unit} />{" "}
-                  {linked ? (
-                    <Link href={linked}>{ingredient.name}</Link>
-                  ) : (
-                    countedName(ingredient.name, quantity, ingredient.unit)
-                  )}
-                  {ingredient.note ? ` ${ingredient.note}` : ""}
-                </Tick>
-                {kcal && <span className="line-kcal">{kcal}</span>}
-              </li>
+              <Fragment key={ingredient.key}>
+                {ingredient.from !== view.ingredients[index - 1]?.from && ingredient.from && (
+                  <li className="from-row">
+                    <span className="from">{ingredient.from}</span>
+                  </li>
+                )}
+                <li>
+                  <Tick checked={doneIngredients.has(ingredient.key)} onChange={() => toggleIngredient(ingredient.key)}>
+                    <Quantity quantity={quantity} unit={ingredient.unit} />{" "}
+                    {linked ? (
+                      <Link href={linked}>{ingredient.name}</Link>
+                    ) : (
+                      countedName(ingredient.name, quantity, ingredient.unit)
+                    )}
+                    {ingredient.note ? ` ${ingredient.note}` : ""}
+                  </Tick>
+                  {kcal && <span className="line-kcal">{kcal}</span>}
+                </li>
+              </Fragment>
             );
           })}
         </ul>
       </section>
 
-      {hasNutrition(recipe.nutrition) && (
+      {hasNutrition(view.nutrition) && (
         <section className="nutrition">
           <h2>Per serving</h2>
-          <PerServing nutrition={recipe.nutrition} />
+          <PerServing nutrition={view.nutrition} />
           {recipe.nutritionSource === "INGREDIENTS" && <p className="muted">Calculated from the ingredients.</p>}
         </section>
       )}
@@ -184,20 +219,23 @@ export function RecipeView({
       <SplitPage rail={rail}>
         <RecipePictures recipe={recipe} load={loadPicture} />
         <p className="lede">{recipe.description}</p>
+        {groups.length > 0 && <RecipeChoices className="in-main" groups={groups} picked={picked} onChange={choose} />}
         <section>
           <h2>Method</h2>
           <ol className="steps cook">
-            {recipe.steps.map((step, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: a saved recipe's steps never move while it is shown, and the cook ticks are kept by position.
-              <li key={index} className={doneSteps.has(index) ? "done" : undefined}>
+            {view.steps.map((step) => (
+              <li key={step.key} className={stepClass(doneSteps.has(step.key), step.from)}>
                 <label>
                   <input
                     type="checkbox"
                     className="visually-hidden"
-                    checked={doneSteps.has(index)}
-                    onChange={() => toggleStep(index)}
+                    checked={doneSteps.has(step.key)}
+                    onChange={() => toggleStep(step.key)}
                   />
-                  <span className="tick-text">{step.instruction}</span>
+                  <span className="tick-text">
+                    {step.from && <span className="from">{step.from}</span>}
+                    {step.instruction}
+                  </span>
                 </label>
               </li>
             ))}
@@ -207,4 +245,8 @@ export function RecipeView({
       </SplitPage>
     </article>
   );
+}
+
+function stepClass(done: boolean, from: string | undefined): string | undefined {
+  return [done && "done", from && "extra"].filter(Boolean).join(" ") || undefined;
 }
