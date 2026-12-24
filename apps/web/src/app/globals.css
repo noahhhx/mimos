@@ -1707,6 +1707,27 @@ label.file-button {
   cursor: pointer;
 }
 
+/* An ingredient's calories sit right of its tick, never wrapping; the name wraps instead. */
+.ingredients.cook li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ingredients.cook label.tick {
+  flex: 1;
+  min-width: 0;
+}
+
+.line-kcal {
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .log-entries .done {
   text-decoration: line-through;
   opacity: 0.5;

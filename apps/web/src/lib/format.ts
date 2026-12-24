@@ -204,6 +204,23 @@ export function formatKcal(value: number | null | undefined): string {
   return value != null ? `${formatNumber(value)} kcal` : "–";
 }
 
+/** "742 kcal" for calories scaled by `factor`; null when they are unknown, so nothing shows instead of a dash. */
+export function knownKcal(calories: number | null | undefined, factor = 1): string | null {
+  return calories != null ? formatKcal(calories * factor) : null;
+}
+
+/** What a recipe row says about itself: "4 servings · 497 kcal per serving · library". */
+export function recipeFacts(recipe: {
+  servings: number;
+  nutrition?: { calories?: number };
+  isLibrary: boolean;
+}): string {
+  const kcal = knownKcal(recipe.nutrition?.calories);
+  return [formatServings(recipe.servings), kcal && `${kcal} per serving`, recipe.isLibrary && "library"]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 /** The Log table's calories, protein, carbs, and fat cells; an unknown value is a dash. */
 export function nutritionCells(
   nutrition: { calories?: number; proteinG?: number; carbsG?: number; fatG?: number } | undefined,
