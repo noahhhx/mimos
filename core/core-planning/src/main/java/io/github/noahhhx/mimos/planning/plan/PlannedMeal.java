@@ -1,6 +1,7 @@
 package io.github.noahhhx.mimos.planning.plan;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -10,7 +11,8 @@ import org.jspecify.annotations.Nullable;
  * title or the ingredient's name). {@code amount} is what is planned for
  * all its diners together: servings of the recipe, or the food's quantity
  * in its unit (pieces without one). The diners are profile ids, never
- * empty.
+ * empty. {@code options} are the picks of a planned recipe, in the recipe's
+ * order (ADR-0045).
  */
 public record PlannedMeal(
         UUID id,
@@ -18,6 +20,7 @@ public record PlannedMeal(
         MealType mealType,
         PlannedItem item,
         String title,
+        List<PlannedOption> options,
         double amount,
         Set<UUID> dinerProfileIds) {
 

@@ -2,13 +2,16 @@ package io.github.noahhhx.mimos.planning.logging;
 
 import io.github.noahhhx.mimos.recipes.recipe.Nutrition;
 import io.github.noahhhx.mimos.recipes.recipe.Recipe;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeOption;
 import io.github.noahhhx.mimos.recipes.recipe.RecipeService;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,8 +19,9 @@ import org.springframework.util.IdGenerator;
 
 /**
  * Calorie and macro logging. Logging from a recipe copies the recipe's
- * per-serving nutrition scaled by servings (the log is historical: later
- * recipe edits don't rewrite history); ad-hoc logs carry manual totals.
+ * per-serving nutrition, with the options eaten with it, scaled by servings
+ * (the log is historical: later recipe edits don't rewrite history); ad-hoc
+ * logs carry manual totals.
  */
 @Service
 public class MealLogService {
@@ -49,13 +53,18 @@ public class MealLogService {
         }
         requireServings(draft.servings());
         MealLog log;
+        if (draft.recipeId() == null && !draft.optionIds().isEmpty()) {
+            throw new IllegalArgumentException("optionIds needs a recipeId");
+        }
         if (draft.recipeId() != null) {
             Recipe recipe = recipes.findVisible(draft.recipeId(), recipeOwnerId)
                     .orElseThrow(() -> new NoSuchElementException("recipe not found: " + draft.recipeId()));
+            recipe.requireSelection(draft.optionIds());
+            Recipe eaten = recipe.withOptions(draft.optionIds());
             String description =
                     draft.description() != null && !draft.description().isBlank()
                             ? draft.description().strip()
-                            : recipe.title();
+                            : describe(recipe, draft.optionIds());
             log = new MealLog(
                     ids.generateId(),
                     draft.date(),
@@ -63,7 +72,7 @@ public class MealLogService {
                     recipe.id(),
                     requireDescription(description),
                     draft.servings(),
-                    zerosForStorage(scaled(recipe.nutrition(), draft.servings())),
+                    zerosForStorage(scaled(eaten.nutrition(), draft.servings())),
                     clock.instant());
         } else {
             if (draft.description() == null || draft.description().isBlank()) {
@@ -112,6 +121,17 @@ public class MealLogService {
                 loggedAt);
         repository.insert(ownerProfileId, log);
         return log;
+    }
+
+    /** The recipe's title and the options eaten with it, "Margherita pizza (Pepperoni, Basil)"; the title alone if that is too long. */
+    private static String describe(Recipe recipe, Set<UUID> optionIds) {
+        List<RecipeOption> picked = recipe.picked(optionIds);
+        if (picked.isEmpty()) {
+            return recipe.title();
+        }
+        String named =
+                recipe.title() + " (" + picked.stream().map(RecipeOption::name).collect(Collectors.joining(", ")) + ")";
+        return named.length() > MAX_DESCRIPTION_LENGTH ? recipe.title() : named;
     }
 
     /** Every log the owner has, in display order. */

@@ -9,6 +9,7 @@ import io.github.noahhhx.mimos.recipes.recipe.Nutrition;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.openapitools.api.LoggingApi;
@@ -87,6 +88,7 @@ public class LoggingController implements LoggingApi {
                 input.getDate(),
                 MealType.valueOf(input.getMealType().name()),
                 input.getRecipeId(),
+                input.getOptionIds() == null ? Set.of() : Set.copyOf(input.getOptionIds()),
                 input.getServings() != null ? input.getServings().doubleValue() : 1,
                 input.getDescription(),
                 fromApiNutrition(input.getNutrition()));

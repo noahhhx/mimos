@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.openapitools.api.PlanningApi;
 import org.openapitools.model.MealPlanEntry;
@@ -27,6 +28,7 @@ import org.openapitools.model.PlanNoteInput;
 import org.openapitools.model.PlanNotePatch;
 import org.openapitools.model.PlannedFood;
 import org.openapitools.model.PlannedFoodInput;
+import org.openapitools.model.PlannedOption;
 import org.openapitools.model.PlannedTotals;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -151,8 +153,12 @@ public class MealPlansController implements PlanningApi {
         if ((recipeId == null) == (food == null)) {
             throw new IllegalArgumentException("a planned meal needs exactly one of recipeId and food");
         }
+        List<UUID> optionIds = input.getOptionIds();
         if (recipeId != null) {
-            return new PlannedItem.Recipe(recipeId);
+            return new PlannedItem.Recipe(recipeId, optionIds == null ? Set.of() : Set.copyOf(optionIds));
+        }
+        if (optionIds != null) {
+            throw new IllegalArgumentException("a planned food takes no optionIds");
         }
         if (food == null
                 || food.getCatalogSlug() == null
@@ -169,8 +175,9 @@ public class MealPlansController implements PlanningApi {
         UserProfileRecord caller = currentUser.requireProfile();
         BigDecimal servings = mealPlanEntryPatch.getServings();
         List<UUID> diners = mealPlanEntryPatch.getDiners();
-        if (servings == null && diners == null) {
-            throw new IllegalArgumentException("Send servings, diners, or both.");
+        List<UUID> optionIds = mealPlanEntryPatch.getOptionIds();
+        if (servings == null && diners == null && optionIds == null) {
+            throw new IllegalArgumentException("Send servings, diners, optionIds, or any of them.");
         }
         Membership household = households.holdMembership(caller);
         PlannedMeal entry = mealPlanService.updateEntry(
@@ -178,7 +185,8 @@ public class MealPlansController implements PlanningApi {
                 startDate,
                 entryId,
                 servings == null ? null : servings.doubleValue(),
-                diners == null ? null : Diners.requireMembers(diners, household.memberIds()));
+                diners == null ? null : Diners.requireMembers(diners, household.memberIds()),
+                optionIds == null ? null : Set.copyOf(optionIds));
         return ResponseEntity.ok(toApiEntry(entry, household.members(), caller.id()));
     }
 
@@ -210,7 +218,13 @@ public class MealPlansController implements PlanningApi {
             api.yourShare(BigDecimal.valueOf(share));
         }
         switch (entry.item()) {
-            case PlannedItem.Recipe recipe -> api.recipeId(recipe.recipeId()).recipeTitle(entry.title());
+            case PlannedItem.Recipe recipe ->
+                api.recipeId(recipe.recipeId())
+                        .recipeTitle(entry.title())
+                        .options(entry.options().stream()
+                                .map(option ->
+                                        new PlannedOption().id(option.id()).name(option.name()))
+                                .toList());
             case PlannedItem.Food food ->
                 api.food(new PlannedFood()
                         .catalogSlug(food.catalogSlug())
