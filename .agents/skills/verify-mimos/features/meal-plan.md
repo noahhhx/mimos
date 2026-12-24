@@ -15,7 +15,7 @@ suggests a cuisine for the week.
 - `plan-week-nav`: `Week of <date>`, with previous and next weeks.
 - `plan-shared-week`: household members see and plan the same week (the `Whose meals` tabs).
 - `plan-country-week`: opt in on Plugins, spin the wheel, choose or change a country.
-- `plan-history`: the picker's `Filter` group (`Longest ago`, `Most often`, `Not logged`, all off on open) and, for a selected planned recipe, the inspector's `Last eaten` / `Eaten` section with its eight-week strip.
+- `plan-history`: the picker's `Filter` group (`Longest ago`, `Most often`, `Not logged`, all off on open) and, for a selected planned recipe, the inspector's `Last eaten` section. Android: `$S/harness mobile flow recipe-history`.
 - `plan-fuel`: training-day targets from the fuel profile and intervals.icu.
 
 ## How to get to it (user POV)
