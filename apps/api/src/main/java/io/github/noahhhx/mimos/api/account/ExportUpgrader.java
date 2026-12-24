@@ -32,7 +32,8 @@ public final class ExportUpgrader {
             ExportUpgrader::allowRecipeRatings,
             ExportUpgrader::addRecipeCollections,
             ExportUpgrader::allowPlanNotes,
-            ExportUpgrader::allowItemAdjustments);
+            ExportUpgrader::allowItemAdjustments,
+            ExportUpgrader::allowRecipeOptions);
 
     /** The version this instance exports. */
     public static final int CURRENT_VERSION = STEPS.size() + 1;
@@ -183,6 +184,16 @@ public final class ExportUpgrader {
      * its data comes through unchanged.
      */
     private static ObjectNode allowItemAdjustments(ObjectNode document) {
+        return document;
+    }
+
+    /**
+     * Version 13 (ADR-0045): a recipe may have {@code optionGroups}, their
+     * options each with an {@code id} that planned meals name in
+     * {@code optionIds}. Version 12 had none, and a recipe or meal without them
+     * has no options, so its data comes through unchanged.
+     */
+    private static ObjectNode allowRecipeOptions(ObjectNode document) {
         return document;
     }
 

@@ -378,6 +378,61 @@ class ExportFixturesTests extends ApiIntegrationTestSupport {
         assertThat(exported.get(2).has("adjusted")).isFalse();
     }
 
+    @Test
+    void version13RestoresRecipeOptionsAndTheMealsThatPickedThem() {
+        RestClient api = api();
+        String token = accessToken(createUser());
+
+        JsonNode report = importFixture(api, token, 13);
+
+        assertThat(report.get("warnings")).isEmpty();
+        JsonNode recipes = get(api, token, "/api/v1/recipes");
+        String soupId = idOf(recipes, "Fixture Lentil Soup");
+        JsonNode soup = get(api, token, "/api/v1/recipes/" + soupId);
+        JsonNode groups = soup.get("optionGroups");
+        assertThat(groups).hasSize(2);
+        assertThat(groups.get(0).get("kind").asText()).isEqualTo("PICK_ANY");
+        assertThat(groups.get(0).get("name").asText()).isEqualTo("Toppings");
+        JsonNode cheddar = groups.get(0).get("options").get(0);
+        assertThat(cheddar.get("name").asText()).isEqualTo("Cheddar");
+        assertThat(cheddar.get("id").asText()).isNotEqualTo("6f1c2a7e-0b1d-4c55-9a52-0d6c1f0a1b11");
+        assertThat(cheddar.get("steps").get(0).get("afterStep").asInt()).isEqualTo(2);
+        // 30 g of cheddar over 4 servings.
+        assertThat(cheddar.get("nutrition").get("calories").asDouble()).isEqualTo(30);
+        assertThat(groups.get(0).get("options").get(1).get("steps")).isEmpty();
+        // An option linking a recipe of the document links its import.
+        JsonNode toastLink =
+                groups.get(1).get("options").get(0).get("ingredients").get(0);
+        assertThat(toastLink.get("recipeId").asText()).isEqualTo(idOf(recipes, "Fixture Toast"));
+        JsonNode toast = get(api, token, "/api/v1/recipes/" + idOf(recipes, "Fixture Toast"));
+        assertThat(toast.get("optionGroups").get(0).get("kind").asText()).isEqualTo("VERSION");
+        assertThat(toast.get("optionGroups").get(0).has("name")).isFalse();
+
+        JsonNode meal =
+                get(api, token, "/api/v1/plans/2026-09-28").get("entries").get(0);
+        assertThat(meal.get("recipeId").asText()).isEqualTo(soupId);
+        assertThat(meal.get("options").get(0).get("name").asText()).isEqualTo("Cheddar");
+        assertThat(meal.get("options").get(0).get("id").asText())
+                .isEqualTo(cheddar.get("id").asText());
+        assertThat(meal.get("options").get(1).get("name").asText()).isEqualTo("Toast");
+
+        JsonNode exportedMeal = get(api, token, "/api/v1/account/export")
+                .get("mealPlans")
+                .get(0)
+                .get("entries")
+                .get(0);
+        assertThat(exportedMeal.get("optionIds")).hasSize(2);
+    }
+
+    private static String idOf(JsonNode recipes, String title) {
+        for (JsonNode recipe : recipes) {
+            if (recipe.get("title").asText().equals(title)) {
+                return recipe.get("id").asText();
+            }
+        }
+        throw new AssertionError("no recipe titled " + title);
+    }
+
     private static List<String> texts(JsonNode notes) {
         List<String> texts = new ArrayList<>();
         notes.forEach(note -> texts.add(note.get("text").asText()));

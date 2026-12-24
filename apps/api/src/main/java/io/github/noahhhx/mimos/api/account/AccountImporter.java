@@ -30,8 +30,14 @@ import io.github.noahhhx.mimos.recipes.recipe.LinkRemap;
 import io.github.noahhhx.mimos.recipes.recipe.Nutrition;
 import io.github.noahhhx.mimos.recipes.recipe.NutritionBasis;
 import io.github.noahhhx.mimos.recipes.recipe.NutritionSource;
+import io.github.noahhhx.mimos.recipes.recipe.OptionGroupKind;
 import io.github.noahhhx.mimos.recipes.recipe.Recipe;
 import io.github.noahhhx.mimos.recipes.recipe.RecipeDraft;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeOption;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeOptionDraft;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeOptionGroup;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeOptionGroupDraft;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeOptionStep;
 import io.github.noahhhx.mimos.recipes.recipe.RecipePictureService;
 import io.github.noahhhx.mimos.recipes.recipe.RecipeService;
 import io.github.noahhhx.mimos.recipes.recipe.RecipeStep;
@@ -40,6 +46,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -66,6 +73,8 @@ import org.openapitools.model.ExportedTrainingSession;
 import org.openapitools.model.ImportReport;
 import org.openapitools.model.IngredientQuantity;
 import org.openapitools.model.PlannedFoodInput;
+import org.openapitools.model.RecipeOptionGroupInput;
+import org.openapitools.model.RecipeOptionInput;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
@@ -211,6 +220,11 @@ public class AccountImporter {
         /** Library slugs resolved so far; empty when the slug is not in this library. */
         private final Map<String, Optional<UUID>> librarySlugs = new HashMap<>();
 
+        /** What the export's options (by their id in the document) were imported as. */
+        private final Map<UUID, UUID> options = new HashMap<>();
+
+        private final Set<UUID> documentOptionIds = new HashSet<>();
+
         private final Map<String, MissingLibraryRecipe> missingSlugs = new LinkedHashMap<>();
         /** Catalog slugs not in this instance's catalog, and the recipes that linked them. */
         private final Map<String, Set<String>> missingCatalogSlugs = new LinkedHashMap<>();
@@ -268,15 +282,7 @@ public class AccountImporter {
 
         private void importRecipe(ExportedRecipe recipe) {
             UUID exportedId = present(recipe.getId(), "id");
-            List<Ingredient> lines = links.relink(present(recipe.getIngredients(), "ingredients").stream()
-                    .map(ingredient -> new Ingredient(
-                            fromBigDecimal(present(ingredient, "ingredient").getQuantity()),
-                            ingredient.getUnit(),
-                            ingredient.getName(),
-                            ingredient.getNote(),
-                            ingredient.getCatalogSlug(),
-                            ingredient.getRecipeId()))
-                    .toList());
+            List<Ingredient> lines = relinked(present(recipe.getIngredients(), "ingredients"));
             List<Ingredient> linkable = withoutUnknownIngredients(recipe.getTitle(), lines);
             NutritionSource source = NutritionSource.valueOf(
                     present(recipe.getNutritionSource(), "nutritionSource").name());
@@ -284,6 +290,8 @@ public class AccountImporter {
             if (unlinkedCount(linkable) > unlinkedCount(lines)) {
                 source = NutritionSource.MANUAL;
             }
+            // The options' ids in the document, in the order of the options they become.
+            List<UUID> optionKeys = new ArrayList<>();
             Recipe restored = recipes.restore(
                     household,
                     profile,
@@ -301,9 +309,18 @@ public class AccountImporter {
                                     .map(step ->
                                             new RecipeStep(present(step, "step").getInstruction()))
                                     .toList(),
-                            null),
+                            optionGroupsOf(recipe, optionKeys)),
                     present(recipe.getCreatedAt(), "createdAt").toInstant(),
                     present(recipe.getUpdatedAt(), "updatedAt").toInstant());
+            Iterator<UUID> keys = optionKeys.iterator();
+            for (RecipeOptionGroup group : restored.optionGroups()) {
+                for (RecipeOption option : group.options()) {
+                    UUID key = keys.next();
+                    if (key != null) {
+                        options.put(key, option.id());
+                    }
+                }
+            }
             links.recipe(exportedId, restored.id());
             Integer rating = recipe.getRating();
             if (rating != null) {
@@ -314,6 +331,51 @@ public class AccountImporter {
                     "pictures",
                     present(recipe.getPictures(), "pictures"),
                     picture -> pictures.add(household, restored.id(), present(picture.getData(), "data")));
+        }
+
+        private List<Ingredient> relinked(List<IngredientQuantity> exported) {
+            return links.relink(exported.stream()
+                    .map(ingredient -> new Ingredient(
+                            fromBigDecimal(present(ingredient, "ingredient").getQuantity()),
+                            ingredient.getUnit(),
+                            ingredient.getName(),
+                            ingredient.getNote(),
+                            ingredient.getCatalogSlug(),
+                            ingredient.getRecipeId()))
+                    .toList());
+        }
+
+        /**
+         * The recipe's options as drafts, new ones: their lines linked as the
+         * recipe's are, their ids in the document noted in {@code keys} (null
+         * for an option without one), and an id used twice a 400.
+         */
+        private List<RecipeOptionGroupDraft> optionGroupsOf(ExportedRecipe recipe, List<UUID> keys) {
+            List<RecipeOptionGroupDraft> groups = new ArrayList<>();
+            List<RecipeOptionGroupInput> exported = recipe.getOptionGroups();
+            eachAt("optionGroups", exported == null ? List.of() : exported, group -> {
+                List<RecipeOptionDraft> drafts = new ArrayList<>();
+                eachAt("options", present(group.getOptions(), "options"), option -> {
+                    UUID key = option.getId();
+                    if (key != null && !documentOptionIds.add(key)) {
+                        throw new IllegalArgumentException("id " + key + " is used by another option");
+                    }
+                    keys.add(key);
+                    drafts.add(new RecipeOptionDraft(
+                            null,
+                            present(option.getName(), "name"),
+                            withoutUnknownIngredients(
+                                    recipe.getTitle(), relinked(present(option.getIngredients(), "ingredients"))),
+                            present(option.getSteps(), "steps").stream()
+                                    .map(step -> new RecipeOptionStep(
+                                            present(present(step, "step").getAfterStep(), "afterStep"),
+                                            present(step.getInstruction(), "instruction")))
+                                    .toList()));
+                });
+                groups.add(new RecipeOptionGroupDraft(
+                        OptionGroupKind.valueOf(present(group.getKind(), "kind").name()), group.getName(), drafts));
+            });
+            return groups;
         }
 
         void importCollections(List<ExportedRecipeCollection> exported) {
@@ -460,10 +522,14 @@ public class AccountImporter {
                 throw new IllegalArgumentException(
                         "a planned meal needs exactly one of recipeId, librarySlug, and food");
             }
+            List<UUID> optionKeys = entry.getOptionIds() == null ? List.of() : entry.getOptionIds();
             if (recipeId != null) {
-                return new PlannedItem.Recipe(imported(recipeId), Set.of());
+                return new PlannedItem.Recipe(imported(recipeId), importedOptions(optionKeys));
             }
             if (food != null) {
+                if (!optionKeys.isEmpty()) {
+                    throw new IllegalArgumentException("optionIds: a planned food has no options");
+                }
                 return resolveFood(food);
             }
             String librarySlug = present(slug, "librarySlug");
@@ -471,7 +537,8 @@ public class AccountImporter {
             if (library.isEmpty()) {
                 missing(librarySlug).plannedMealsSkipped++;
             }
-            return library.map(id -> new PlannedItem.Recipe(id, Set.of())).orElse(null);
+            return library.map(id -> new PlannedItem.Recipe(id, importedOptions(optionKeys)))
+                    .orElse(null);
         }
 
         private @Nullable PlannedItem resolveFood(PlannedFoodInput food) {
@@ -505,6 +572,21 @@ public class AccountImporter {
                 missing(slug).loggedMealsUnlinked++;
             }
             return library.orElse(null);
+        }
+
+        /** The options a planned meal's document ids became; one that is not an option of the export is a 400. */
+        private Set<UUID> importedOptions(List<UUID> keys) {
+            Set<UUID> imported = new LinkedHashSet<>();
+            for (int i = 0; i < keys.size(); i++) {
+                UUID key = present(keys.get(i), "optionIds[" + i + "]");
+                UUID id = options.get(key);
+                if (id == null) {
+                    throw new IllegalArgumentException(
+                            "optionIds[" + i + "]: " + key + " is not one of the export's options");
+                }
+                imported.add(id);
+            }
+            return imported;
         }
 
         private UUID imported(UUID exportedId) {
@@ -608,6 +690,24 @@ public class AccountImporter {
             return order;
         }
 
+        /** Places the recipes the lines link first; a link to a recipe the document lacks is a 400 naming the line. */
+        private void checkLinks(String where, @Nullable List<IngredientQuantity> lines) {
+            List<IngredientQuantity> checked = lines == null ? List.of() : lines;
+            for (int line = 0; line < checked.size(); line++) {
+                IngredientQuantity ingredient = checked.get(line);
+                UUID linked = ingredient == null ? null : ingredient.getRecipeId();
+                if (linked == null) {
+                    continue;
+                }
+                Integer position = positions.get(linked);
+                if (position == null) {
+                    throw new IllegalArgumentException(
+                            where + "[" + line + "]: recipeId " + linked + " is not one of the export's recipes");
+                }
+                place(position);
+            }
+        }
+
         private void place(int index) {
             if (placed.contains(index)) {
                 return;
@@ -618,19 +718,22 @@ public class AccountImporter {
                 throw new IllegalArgumentException(at + ": \"" + recipe.getTitle()
                         + "\" uses itself as an ingredient, directly or through other recipes");
             }
-            List<IngredientQuantity> lines = recipe.getIngredients() == null ? List.of() : recipe.getIngredients();
-            for (int line = 0; line < lines.size(); line++) {
-                IngredientQuantity ingredient = lines.get(line);
-                UUID linked = ingredient == null ? null : ingredient.getRecipeId();
-                if (linked == null) {
-                    continue;
+            checkLinks(at + ".ingredients", recipe.getIngredients());
+            List<RecipeOptionGroupInput> groups =
+                    recipe.getOptionGroups() == null ? List.of() : recipe.getOptionGroups();
+            for (int g = 0; g < groups.size(); g++) {
+                List<RecipeOptionInput> options =
+                        groups.get(g) == null || groups.get(g).getOptions() == null
+                                ? List.of()
+                                : groups.get(g).getOptions();
+                for (int o = 0; o < options.size(); o++) {
+                    RecipeOptionInput option = options.get(o);
+                    if (option != null) {
+                        checkLinks(
+                                at + ".optionGroups[" + g + "].options[" + o + "].ingredients",
+                                option.getIngredients());
+                    }
                 }
-                Integer position = positions.get(linked);
-                if (position == null) {
-                    throw new IllegalArgumentException(at + ".ingredients[" + line + "]: recipeId " + linked
-                            + " is not one of the export's recipes");
-                }
-                place(position);
             }
             placing.remove(index);
             placed.add(index);

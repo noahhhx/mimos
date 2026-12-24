@@ -237,6 +237,20 @@ class ExportUpgraderTest {
         assertThat(upgraded).isEqualTo(v11);
     }
 
+    @Test
+    void version12PassesThroughToTheVersionThatAllowsRecipeOptions() throws IOException {
+        ObjectNode v12;
+        try (InputStream in = new ClassPathResource("export/v12.json").getInputStream()) {
+            v12 = (ObjectNode) MAPPER.readTree(in);
+        }
+
+        ObjectNode upgraded = ExportUpgrader.standard().upgrade(v12).document();
+
+        assertThat(upgraded.remove("version").asInt()).isEqualTo(ExportUpgrader.CURRENT_VERSION);
+        v12.remove("version");
+        assertThat(upgraded).isEqualTo(v12);
+    }
+
     private static void assertGainedNoRecipeCollections(ObjectNode upgraded) {
         JsonNode collections = upgraded.remove("recipeCollections");
         assertThat(collections).isNotNull();
