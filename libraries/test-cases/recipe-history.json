@@ -1,0 +1,955 @@
+{
+  "today": "2026-12-24",
+  "recipes": {
+    "stew": {
+      "id": "r-stew",
+      "title": "Stew",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "soup": {
+      "id": "r-soup",
+      "title": "Soup",
+      "tags": [
+        "lunch"
+      ]
+    },
+    "curry": {
+      "id": "r-curry",
+      "title": "Curry",
+      "tags": [
+        "Dinner",
+        "spicy"
+      ]
+    },
+    "oats": {
+      "id": "r-oats",
+      "title": "Oats",
+      "tags": [
+        "breakfast"
+      ]
+    },
+    "pie": {
+      "id": "r-pie",
+      "title": "Pie",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "tart": {
+      "id": "r-tart",
+      "title": "Tart",
+      "tags": []
+    },
+    "stir-fry": {
+      "id": "r-stir-fry",
+      "title": "Stir fry",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "salad": {
+      "id": "r-salad",
+      "title": "Salad",
+      "tags": [
+        "lunch",
+        "dinner"
+      ]
+    },
+    "m01": {
+      "id": "r-m01",
+      "title": "Meal 01",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m02": {
+      "id": "r-m02",
+      "title": "Meal 02",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m03": {
+      "id": "r-m03",
+      "title": "Meal 03",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m04": {
+      "id": "r-m04",
+      "title": "Meal 04",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m05": {
+      "id": "r-m05",
+      "title": "Meal 05",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m06": {
+      "id": "r-m06",
+      "title": "Meal 06",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m07": {
+      "id": "r-m07",
+      "title": "Meal 07",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m08": {
+      "id": "r-m08",
+      "title": "Meal 08",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m09": {
+      "id": "r-m09",
+      "title": "Meal 09",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m10": {
+      "id": "r-m10",
+      "title": "Meal 10",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m11": {
+      "id": "r-m11",
+      "title": "Meal 11",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m12": {
+      "id": "r-m12",
+      "title": "Meal 12",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m13": {
+      "id": "r-m13",
+      "title": "Meal 13",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m14": {
+      "id": "r-m14",
+      "title": "Meal 14",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m15": {
+      "id": "r-m15",
+      "title": "Meal 15",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m16": {
+      "id": "r-m16",
+      "title": "Meal 16",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m17": {
+      "id": "r-m17",
+      "title": "Meal 17",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m18": {
+      "id": "r-m18",
+      "title": "Meal 18",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m19": {
+      "id": "r-m19",
+      "title": "Meal 19",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m20": {
+      "id": "r-m20",
+      "title": "Meal 20",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m21": {
+      "id": "r-m21",
+      "title": "Meal 21",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m22": {
+      "id": "r-m22",
+      "title": "Meal 22",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m23": {
+      "id": "r-m23",
+      "title": "Meal 23",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m24": {
+      "id": "r-m24",
+      "title": "Meal 24",
+      "tags": [
+        "dinner"
+      ]
+    },
+    "m25": {
+      "id": "r-m25",
+      "title": "Meal 25",
+      "tags": [
+        "dinner"
+      ]
+    }
+  },
+  "history": {
+    "stew": {
+      "lastEaten": "2026-11-30",
+      "dates": [
+        "2026-11-30"
+      ],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "curry": {
+      "lastEaten": "2026-12-20",
+      "dates": [
+        "2026-12-06",
+        "2026-12-13",
+        "2026-12-20"
+      ],
+      "mealTypes": [
+        "LUNCH",
+        "DINNER"
+      ]
+    },
+    "pie": {
+      "lastEaten": "2026-12-20",
+      "dates": [
+        "2026-12-20"
+      ],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "soup": {
+      "lastEaten": "2026-12-01",
+      "dates": [
+        "2026-12-01"
+      ],
+      "mealTypes": [
+        "LUNCH"
+      ]
+    },
+    "oats": {
+      "lastEaten": "2026-10-01",
+      "dates": [],
+      "mealTypes": [
+        "BREAKFAST",
+        "DINNER"
+      ]
+    },
+    "salad": {
+      "lastEaten": "2026-12-20",
+      "dates": [
+        "2026-12-20"
+      ],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m01": {
+      "lastEaten": "2026-11-30",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m02": {
+      "lastEaten": "2026-11-29",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m03": {
+      "lastEaten": "2026-11-28",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m04": {
+      "lastEaten": "2026-11-27",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m05": {
+      "lastEaten": "2026-11-26",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m06": {
+      "lastEaten": "2026-11-25",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m07": {
+      "lastEaten": "2026-11-24",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m08": {
+      "lastEaten": "2026-11-23",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m09": {
+      "lastEaten": "2026-11-22",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m10": {
+      "lastEaten": "2026-11-21",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m11": {
+      "lastEaten": "2026-11-20",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m12": {
+      "lastEaten": "2026-11-19",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m13": {
+      "lastEaten": "2026-11-18",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m14": {
+      "lastEaten": "2026-11-17",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m15": {
+      "lastEaten": "2026-11-16",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m16": {
+      "lastEaten": "2026-11-15",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m17": {
+      "lastEaten": "2026-11-14",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m18": {
+      "lastEaten": "2026-11-13",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m19": {
+      "lastEaten": "2026-11-12",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m20": {
+      "lastEaten": "2026-11-11",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m21": {
+      "lastEaten": "2026-11-10",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m22": {
+      "lastEaten": "2026-11-09",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m23": {
+      "lastEaten": "2026-11-08",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m24": {
+      "lastEaten": "2026-11-07",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    },
+    "m25": {
+      "lastEaten": "2026-11-06",
+      "dates": [],
+      "mealTypes": [
+        "DINNER"
+      ]
+    }
+  },
+  "ingredients": {
+    "stew-cubes": "Stew cubes",
+    "stock": "Stock",
+    "tofu": "Tofu"
+  },
+  "historyFromCases": [
+    {
+      "today": "2026-12-24",
+      "expected": "2026-11-02"
+    },
+    {
+      "today": "2026-12-21",
+      "expected": "2026-11-02"
+    },
+    {
+      "today": "2026-12-27",
+      "expected": "2026-11-02"
+    },
+    {
+      "today": "2027-01-01",
+      "expected": "2026-11-09"
+    }
+  ],
+  "agoTextCases": [
+    {
+      "date": "2026-12-24",
+      "today": "2026-12-24",
+      "expected": "Today"
+    },
+    {
+      "date": "2026-12-23",
+      "today": "2026-12-24",
+      "expected": "Yesterday"
+    },
+    {
+      "date": "2026-12-22",
+      "today": "2026-12-24",
+      "expected": "2 days ago"
+    },
+    {
+      "date": "2026-12-12",
+      "today": "2026-12-24",
+      "expected": "12 days ago"
+    },
+    {
+      "date": "2026-12-11",
+      "today": "2026-12-24",
+      "expected": "13 days ago"
+    },
+    {
+      "date": "2026-12-10",
+      "today": "2026-12-24",
+      "expected": "2 weeks ago"
+    },
+    {
+      "date": "2026-12-04",
+      "today": "2026-12-24",
+      "expected": "2 weeks ago"
+    },
+    {
+      "date": "2026-12-03",
+      "today": "2026-12-24",
+      "expected": "3 weeks ago"
+    },
+    {
+      "date": "2026-11-02",
+      "today": "2026-12-24",
+      "expected": "7 weeks ago"
+    },
+    {
+      "date": "2026-10-01",
+      "today": "2026-12-24",
+      "expected": "12 weeks ago"
+    }
+  ],
+  "pickerCases": [
+    {
+      "about": "no filter, blank query: every recipe in the order given",
+      "recipes": [
+        "stew",
+        "soup",
+        "curry",
+        "oats",
+        "pie",
+        "tart",
+        "stir-fry",
+        "salad"
+      ],
+      "filter": null,
+      "mealType": "DINNER",
+      "query": "",
+      "expected": [
+        "recipe:stew",
+        "recipe:soup",
+        "recipe:curry",
+        "recipe:oats",
+        "recipe:pie",
+        "recipe:tart",
+        "recipe:stir-fry",
+        "recipe:salad"
+      ]
+    },
+    {
+      "about": "no filter, spaces only: the same",
+      "recipes": [
+        "stew",
+        "soup",
+        "curry",
+        "oats",
+        "pie",
+        "tart",
+        "stir-fry",
+        "salad"
+      ],
+      "filter": null,
+      "mealType": "DINNER",
+      "query": "  ",
+      "expected": [
+        "recipe:stew",
+        "recipe:soup",
+        "recipe:curry",
+        "recipe:oats",
+        "recipe:pie",
+        "recipe:tart",
+        "recipe:stir-fry",
+        "recipe:salad"
+      ]
+    },
+    {
+      "about": "no filter, typed: today's search, recipes and ingredients ranked together",
+      "recipes": [
+        "stew",
+        "soup",
+        "curry",
+        "oats",
+        "pie",
+        "tart",
+        "stir-fry",
+        "salad"
+      ],
+      "filter": null,
+      "mealType": "DINNER",
+      "query": "stew",
+      "expected": [
+        "recipe:stew",
+        "ingredient:stew-cubes"
+      ]
+    },
+    {
+      "about": "no filter, typed: cut to 20",
+      "recipes": [
+        "m01",
+        "m02",
+        "m03",
+        "m04",
+        "m05",
+        "m06",
+        "m07",
+        "m08",
+        "m09",
+        "m10",
+        "m11",
+        "m12",
+        "m13",
+        "m14",
+        "m15",
+        "m16",
+        "m17",
+        "m18",
+        "m19",
+        "m20",
+        "m21",
+        "m22",
+        "m23",
+        "m24",
+        "m25"
+      ],
+      "filter": null,
+      "mealType": "DINNER",
+      "query": "meal",
+      "expected": [
+        "recipe:m01",
+        "recipe:m02",
+        "recipe:m03",
+        "recipe:m04",
+        "recipe:m05",
+        "recipe:m06",
+        "recipe:m07",
+        "recipe:m08",
+        "recipe:m09",
+        "recipe:m10",
+        "recipe:m11",
+        "recipe:m12",
+        "recipe:m13",
+        "recipe:m14",
+        "recipe:m15",
+        "recipe:m16",
+        "recipe:m17",
+        "recipe:m18",
+        "recipe:m19",
+        "recipe:m20"
+      ]
+    },
+    {
+      "about": "longest ago: recipes eaten as this meal, oldest first, ties by title",
+      "recipes": [
+        "stew",
+        "soup",
+        "curry",
+        "oats",
+        "pie",
+        "tart",
+        "stir-fry",
+        "salad"
+      ],
+      "filter": "ago",
+      "mealType": "DINNER",
+      "query": "",
+      "expected": [
+        "recipe:oats",
+        "recipe:stew",
+        "recipe:curry",
+        "recipe:pie",
+        "recipe:salad"
+      ]
+    },
+    {
+      "about": "longest ago: only the slot's meal",
+      "recipes": [
+        "stew",
+        "soup",
+        "curry",
+        "oats",
+        "pie",
+        "tart",
+        "stir-fry",
+        "salad"
+      ],
+      "filter": "ago",
+      "mealType": "LUNCH",
+      "query": "",
+      "expected": [
+        "recipe:soup",
+        "recipe:curry"
+      ]
+    },
+    {
+      "about": "longest ago: a meal it was logged as, even with nothing in the window",
+      "recipes": [
+        "stew",
+        "soup",
+        "curry",
+        "oats",
+        "pie",
+        "tart",
+        "stir-fry",
+        "salad"
+      ],
+      "filter": "ago",
+      "mealType": "BREAKFAST",
+      "query": "",
+      "expected": [
+        "recipe:oats"
+      ]
+    },
+    {
+      "about": "longest ago: nothing eaten as this meal",
+      "recipes": [
+        "stew",
+        "soup",
+        "curry",
+        "oats",
+        "pie",
+        "tart",
+        "stir-fry",
+        "salad"
+      ],
+      "filter": "ago",
+      "mealType": "SNACK",
+      "query": "",
+      "expected": []
+    },
+    {
+      "about": "most often: more days first, then the later last day, then title",
+      "recipes": [
+        "stew",
+        "soup",
+        "curry",
+        "oats",
+        "pie",
+        "tart",
+        "stir-fry",
+        "salad"
+      ],
+      "filter": "often",
+      "mealType": "DINNER",
+      "query": "",
+      "expected": [
+        "recipe:curry",
+        "recipe:pie",
+        "recipe:salad",
+        "recipe:stew",
+        "recipe:oats"
+      ]
+    },
+    {
+      "about": "not logged: recipes with no history tagged with the meal, whatever the tag's case",
+      "recipes": [
+        "stew",
+        "soup",
+        "curry",
+        "oats",
+        "pie",
+        "tart",
+        "stir-fry",
+        "salad"
+      ],
+      "filter": "new",
+      "mealType": "DINNER",
+      "query": "",
+      "expected": [
+        "recipe:stir-fry"
+      ]
+    },
+    {
+      "about": "not logged: none for lunch",
+      "recipes": [
+        "stew",
+        "soup",
+        "curry",
+        "oats",
+        "pie",
+        "tart",
+        "stir-fry",
+        "salad"
+      ],
+      "filter": "new",
+      "mealType": "LUNCH",
+      "query": "",
+      "expected": []
+    },
+    {
+      "about": "longest ago, typed: no meal restriction, no history last, ingredients after",
+      "recipes": [
+        "stew",
+        "soup",
+        "curry",
+        "oats",
+        "pie",
+        "tart",
+        "stir-fry",
+        "salad"
+      ],
+      "filter": "ago",
+      "mealType": "DINNER",
+      "query": "s",
+      "expected": [
+        "recipe:stew",
+        "recipe:soup",
+        "recipe:salad",
+        "recipe:stir-fry",
+        "ingredient:stew-cubes",
+        "ingredient:stock"
+      ]
+    },
+    {
+      "about": "most often, typed: no history last",
+      "recipes": [
+        "stew",
+        "soup",
+        "curry",
+        "oats",
+        "pie",
+        "tart",
+        "stir-fry",
+        "salad"
+      ],
+      "filter": "often",
+      "mealType": "DINNER",
+      "query": "s",
+      "expected": [
+        "recipe:salad",
+        "recipe:soup",
+        "recipe:stew",
+        "recipe:stir-fry",
+        "ingredient:stew-cubes",
+        "ingredient:stock"
+      ]
+    },
+    {
+      "about": "not logged, typed: only recipes with no history",
+      "recipes": [
+        "stew",
+        "soup",
+        "curry",
+        "oats",
+        "pie",
+        "tart",
+        "stir-fry",
+        "salad"
+      ],
+      "filter": "new",
+      "mealType": "DINNER",
+      "query": "s",
+      "expected": [
+        "recipe:stir-fry",
+        "ingredient:stew-cubes",
+        "ingredient:stock"
+      ]
+    },
+    {
+      "about": "typed: ingredients follow the recipes",
+      "recipes": [
+        "stew",
+        "soup",
+        "curry",
+        "oats",
+        "pie",
+        "tart",
+        "stir-fry",
+        "salad"
+      ],
+      "filter": "ago",
+      "mealType": "DINNER",
+      "query": "stew",
+      "expected": [
+        "recipe:stew",
+        "ingredient:stew-cubes"
+      ]
+    },
+    {
+      "about": "typed: sorted before it is cut to 20",
+      "recipes": [
+        "m01",
+        "m02",
+        "m03",
+        "m04",
+        "m05",
+        "m06",
+        "m07",
+        "m08",
+        "m09",
+        "m10",
+        "m11",
+        "m12",
+        "m13",
+        "m14",
+        "m15",
+        "m16",
+        "m17",
+        "m18",
+        "m19",
+        "m20",
+        "m21",
+        "m22",
+        "m23",
+        "m24",
+        "m25"
+      ],
+      "filter": "ago",
+      "mealType": "DINNER",
+      "query": "meal",
+      "expected": [
+        "recipe:m25",
+        "recipe:m24",
+        "recipe:m23",
+        "recipe:m22",
+        "recipe:m21",
+        "recipe:m20",
+        "recipe:m19",
+        "recipe:m18",
+        "recipe:m17",
+        "recipe:m16",
+        "recipe:m15",
+        "recipe:m14",
+        "recipe:m13",
+        "recipe:m12",
+        "recipe:m11",
+        "recipe:m10",
+        "recipe:m09",
+        "recipe:m08",
+        "recipe:m07",
+        "recipe:m06"
+      ]
+    }
+  ]
+}
