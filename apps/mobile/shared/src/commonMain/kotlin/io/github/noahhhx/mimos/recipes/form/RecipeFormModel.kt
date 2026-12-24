@@ -49,8 +49,15 @@ sealed interface Estimate {
         Estimate
 }
 
-/** The new ingredient being added from ingredient row [row] (ADR-0016). */
-data class RowIngredient(val row: Int, val draft: NewIngredientDraft)
+/**
+ * The new ingredient being added from ingredient row [row] of [set], the recipe's own list unless
+ * it is an option's (ADR-0016).
+ */
+data class RowIngredient(
+    val row: Int,
+    val draft: NewIngredientDraft,
+    val set: RowSet = RowSet.Recipe,
+)
 
 sealed interface RecipeFormState {
     /** No form is open. */
@@ -73,13 +80,23 @@ sealed interface RecipeFormState {
         val catalog: List<CatalogIngredient>,
         val recipes: List<RecipeSummary>,
         val pictures: PictureDraft = PictureDraft(),
-        val estimate: Estimate = Estimate.None,
+        val estimates: Map<RowSet, Estimate> = emptyMap(),
         val adding: RowIngredient? = null,
         val errors: List<String> = emptyList(),
         val saving: Boolean = false,
         val shrinking: Boolean = false,
         val pictureProblems: List<String> = emptyList(),
     ) : RecipeFormState {
+        /** The recipe's own nutrition estimate. */
+        val estimate: Estimate
+            get() = estimateOf(RowSet.Recipe)
+
+        /**
+         * The estimate of one list of rows: nothing for a recipe's options until they are asked
+         * for.
+         */
+        fun estimateOf(set: RowSet): Estimate = estimates[set] ?: Estimate.None
+
         val bySlug: Map<String, CatalogIngredient> = catalog.associateBy { it.slug }
         val byRecipeId: Map<String, RecipeSummary> = recipes.associateBy { it.id }
     }
@@ -109,9 +126,11 @@ class RecipeFormModel(
     private var loadJob: Job? = null
     private var saveJob: Job? = null
     private var ingredientJob: Job? = null
-    private var estimateJob: Job? = null
     private var shrinkJob: Job? = null
-    private var requested: EstimateRequest? = null
+
+    /** What each list of rows was last asked about, and the answer awaited. */
+    private val requested = mutableMapOf<RowSet, EstimateRequest>()
+    private val estimateJobs = mutableMapOf<RowSet, Job>()
     private var picks = 0
 
     /** Opens the form for the recipe [recipeId], or for a new recipe. */
@@ -149,39 +168,49 @@ class RecipeFormModel(
 
     /** Closes the form, dropping what was typed and anything in flight. */
     fun close() {
-        for (job in listOf(loadJob, saveJob, ingredientJob, estimateJob, shrinkJob)) job?.cancel()
-        requested = null
+        for (job in listOf(loadJob, saveJob, ingredientJob, shrinkJob)) job?.cancel()
+        estimateJobs.values.forEach { it.cancel() }
+        estimateJobs.clear()
+        requested.clear()
         mutableState.value = RecipeFormState.Closed
     }
 
     /** Any change to the recipe's own fields: title, times, nutrition, and the like. */
     fun edit(change: (RecipeDraft) -> RecipeDraft) = changeDraft(change)
 
-    fun editRow(index: Int, change: (IngredientRow) -> IngredientRow) = changeRow(index, change)
+    /*
+     * The ingredient rows of the recipe or of one of its versions or options: each takes the [set]
+     * it is for, which is the recipe's own unless it is given.
+     */
+
+    fun editRow(index: Int, set: RowSet = RowSet.Recipe, change: (IngredientRow) -> IngredientRow) =
+        changeRow(set, index, change)
 
     /** Types a row's name, which may link it, keep its link, or drop it ([retype]). */
-    fun typeName(index: Int, name: String) = changeEditing { form ->
-        form.withRow(index) { retype(it, name, form.catalog, form.bySlug, form.byRecipeId) }
+    fun typeName(index: Int, name: String, set: RowSet = RowSet.Recipe) = changeEditing { form ->
+        form.withRow(set, index) { retype(it, name, form.catalog, form.bySlug, form.byRecipeId) }
     }
 
-    fun pick(index: Int, entry: CatalogIngredient) = changeRow(index) { pickEntry(it, entry) }
+    fun pick(index: Int, entry: CatalogIngredient, set: RowSet = RowSet.Recipe) =
+        changeRow(set, index) { pickEntry(it, entry) }
 
-    fun pick(index: Int, recipe: RecipeSummary) = changeRow(index) { pickRecipe(it, recipe) }
+    fun pick(index: Int, recipe: RecipeSummary, set: RowSet = RowSet.Recipe) =
+        changeRow(set, index) { pickRecipe(it, recipe) }
 
-    fun dontCount(index: Int) = changeRow(index, ::dontCount)
+    fun dontCount(index: Int, set: RowSet = RowSet.Recipe) = changeRow(set, index, ::dontCount)
 
-    fun addIngredient() = changeDraft { it.copy(ingredients = it.ingredients + IngredientRow()) }
+    fun addIngredient(set: RowSet = RowSet.Recipe) = changeDraft {
+        it.withRows(set) { rows -> rows + IngredientRow() }
+    }
 
-    fun removeIngredient(index: Int) = changeEditing { form ->
-        val adding = form.adding
+    fun removeIngredient(index: Int, set: RowSet = RowSet.Recipe) = changeEditing { form ->
+        val adding = form.adding?.takeIf { it.set == set }
         form.copy(
-            draft =
-                form.draft.copy(
-                    ingredients = form.draft.ingredients.filterIndexed { i, _ -> i != index }
-                ),
+            draft = form.draft.withRows(set) { rows -> rows.filterIndexed { i, _ -> i != index } },
             adding =
                 when {
-                    adding == null || adding.row < index -> adding
+                    adding == null -> form.adding
+                    adding.row < index -> adding
                     adding.row == index -> null
                     else -> adding.copy(row = adding.row - 1)
                 },
@@ -189,19 +218,57 @@ class RecipeFormModel(
     }
 
     /** Moves a row one place, and the new ingredient open on it, if any, with it. */
-    fun moveIngredient(from: Int, to: Int) = changeEditing { form ->
-        val rows = form.draft.ingredients
+    fun moveIngredient(from: Int, to: Int, set: RowSet = RowSet.Recipe) = changeEditing { form ->
+        val rows = form.draft.rowsOf(set).orEmpty()
         if (from !in rows.indices || to !in rows.indices) return@changeEditing form
         val moved = rows.toMutableList().apply { add(to, removeAt(from)) }
-        val adding = form.adding
+        val adding = form.adding?.takeIf { it.set == set }
         form.copy(
-            draft = form.draft.copy(ingredients = moved),
+            draft = form.draft.withRows(set) { moved },
             adding =
                 when (adding?.row) {
                     from -> adding.copy(row = to)
                     to -> adding.copy(row = from)
-                    else -> adding
+                    else -> form.adding
                 },
+        )
+    }
+
+    /*
+     * The recipe's options (ADR-0045). Taking a version, group, or option away or choosing another
+     * style closes the new ingredient open on one of their rows, whose place has changed.
+     */
+
+    /** Chooses None, Versions, or Build your own, keeping what was typed ([withStyle]). */
+    fun chooseStyle(style: OptionStyle) = changeOptions { it.withStyle(style) }
+
+    fun addVersion() = changeOptions { it.copy(versions = it.versions + OptionValues()) }
+
+    fun addGroup() = changeOptions { it.copy(groups = it.groups + GroupValues()) }
+
+    fun removeGroup(index: Int) = changeOptions {
+        it.copy(groups = it.groups.filterIndexed { i, _ -> i != index })
+    }
+
+    fun editGroup(index: Int, change: (GroupValues) -> GroupValues) = changeOptions {
+        it.copy(
+            groups = it.groups.mapIndexed { i, group -> if (i == index) change(group) else group }
+        )
+    }
+
+    fun addOption(group: Int) = editGroup(group) { it.copy(options = it.options + OptionValues()) }
+
+    /** Changes the name or the steps of the version or option at [at]. */
+    fun editOption(at: RowSet, change: (OptionValues) -> OptionValues) = changeOptions {
+        it.withOption(at, change)
+    }
+
+    fun removeOption(at: RowSet) = changeOptions { it.withoutOption(at) }
+
+    private fun changeOptions(change: (OptionsValues) -> OptionsValues) = changeEditing { form ->
+        form.copy(
+            draft = form.draft.copy(options = change(form.draft.options)),
+            adding = form.adding?.takeIf { it.set == RowSet.Recipe },
         )
     }
 
@@ -212,15 +279,22 @@ class RecipeFormModel(
     }
 
     fun removeStep(index: Int) = changeDraft { draft ->
-        draft.copy(steps = draft.steps.filterIndexed { i, _ -> i != index })
+        draft.copy(
+            steps = draft.steps.filterIndexed { i, _ -> i != index },
+            options = draft.options.withStepRemoved(index),
+        )
     }
 
     /** Opens the new ingredient on row [index], named as the row is, its basis from the unit. */
-    fun startNewIngredient(index: Int) = changeEditing { form ->
-        val row = form.draft.ingredients.getOrNull(index) ?: return@changeEditing form
+    fun startNewIngredient(index: Int, set: RowSet = RowSet.Recipe) = changeEditing { form ->
+        val row = form.draft.rowsOf(set)?.getOrNull(index) ?: return@changeEditing form
         form.copy(
             adding =
-                RowIngredient(index, NewIngredientDraft(row.name.trim(), basisForUnit(row.unit)))
+                RowIngredient(
+                    index,
+                    NewIngredientDraft(row.name.trim(), basisForUnit(row.unit)),
+                    set,
+                )
         )
     }
 
@@ -258,7 +332,10 @@ class RecipeFormModel(
                         val catalog = withIngredient(current.catalog, saved.ingredient)
                         if (open == null) current.copy(catalog = catalog)
                         else
-                            current.copy(catalog = catalog, adding = null).withRow(open.row) {
+                            current.copy(catalog = catalog, adding = null).withRow(
+                                open.set,
+                                open.row,
+                            ) {
                                 pickEntry(it, saved.ingredient)
                             }
                     }
@@ -344,9 +421,10 @@ class RecipeFormModel(
         it.copy(draft = change(it.draft))
     }
 
-    private fun changeRow(index: Int, change: (IngredientRow) -> IngredientRow) = changeEditing {
-        it.withRow(index, change)
-    }
+    private fun changeRow(set: RowSet, index: Int, change: (IngredientRow) -> IngredientRow) =
+        changeEditing {
+            it.withRow(set, index, change)
+        }
 
     private fun changeEditing(change: (RecipeFormState.Editing) -> RecipeFormState.Editing) {
         mutableState.update { if (it is RecipeFormState.Editing) change(it) else it }
@@ -354,30 +432,48 @@ class RecipeFormModel(
     }
 
     /**
-     * Asks for the estimate again when what it would be sent changes, rows included, so the
-     * statuses always land on the rows they are for. Typing anywhere else asks nothing.
+     * Asks for each list's estimate again when what it would be sent changes, rows included, so the
+     * statuses always land on the rows they are for. Typing anywhere else asks nothing. The
+     * recipe's own is asked for while it is calculated from its ingredients; a version's or an
+     * option's always is, as what it adds is always calculated.
      */
     private fun estimateIfChanged() {
         val form = mutableState.value as? RecipeFormState.Editing ?: return
+        val sets = form.draft.rowSets()
+        for (gone in requested.keys - sets.toSet()) {
+            requested.remove(gone)
+            estimateJobs.remove(gone)?.cancel()
+        }
+        mutableState.update {
+            if (it is RecipeFormState.Editing)
+                it.copy(estimates = it.estimates.filterKeys { k -> k in sets })
+            else it
+        }
+        for (set in sets) estimateIfChanged(set, form)
+    }
+
+    private fun estimateIfChanged(set: RowSet, form: RecipeFormState.Editing) {
         val request =
-            if (form.draft.nutritionSource == NutritionSource.INGREDIENTS) {
-                form.draft.toEstimateInput()
-            } else null
-        if (request == requested) return
-        requested = request
-        estimateJob?.cancel()
+            if (set == RowSet.Recipe) {
+                if (form.draft.nutritionSource == NutritionSource.INGREDIENTS) {
+                    form.draft.toEstimateInput()
+                } else null
+            } else form.draft.rowsOf(set)?.let { estimateOf(form.draft.servings, it) }
+        if (request == requested[set]) return
+        if (request == null) requested.remove(set) else requested[set] = request
+        estimateJobs.remove(set)?.cancel()
         if (request == null) {
-            setEstimate(Estimate.None)
+            setEstimate(set, Estimate.None)
             return
         }
         val last =
-            when (val shown = form.estimate) {
+            when (val shown = form.estimateOf(set)) {
                 is Estimate.Ready -> shown
                 is Estimate.Pending -> shown.last
                 else -> null
             }
-        setEstimate(Estimate.Pending(last))
-        estimateJob = scope.launch {
+        setEstimate(set, Estimate.Pending(last))
+        estimateJobs[set] = scope.launch {
             delay(estimateDelayMillis)
             val estimate =
                 try {
@@ -388,12 +484,13 @@ class RecipeFormModel(
                 } catch (_: Exception) {
                     Estimate.Failed
                 }
-            setEstimate(estimate)
+            setEstimate(set, estimate)
         }
     }
 
-    private fun setEstimate(estimate: Estimate) = mutableState.update {
-        if (it is RecipeFormState.Editing) it.copy(estimate = estimate) else it
+    private fun setEstimate(set: RowSet, estimate: Estimate) = mutableState.update {
+        if (it is RecipeFormState.Editing) it.copy(estimates = it.estimates + (set to estimate))
+        else it
     }
 
     private fun describe(failure: Exception, rejected: String): String =
@@ -405,13 +502,13 @@ class RecipeFormModel(
 }
 
 private fun RecipeFormState.Editing.withRow(
+    set: RowSet,
     index: Int,
     change: (IngredientRow) -> IngredientRow,
 ): RecipeFormState.Editing =
     copy(
         draft =
-            draft.copy(
-                ingredients =
-                    draft.ingredients.mapIndexed { i, row -> if (i == index) change(row) else row }
-            )
+            draft.withRows(set) { rows ->
+                rows.mapIndexed { i, row -> if (i == index) change(row) else row }
+            }
     )
