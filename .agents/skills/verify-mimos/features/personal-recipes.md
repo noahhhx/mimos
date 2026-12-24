@@ -25,7 +25,7 @@ into tabs, and shares them by link.
 - `duplicate-recipe`: `Duplicate` on a recipe page opens `<title> (1)`, an editable personal copy, for a library recipe too.
 - `recipe-sharing`: share by link; a guest views it and imports it.
 - `recipe-as-ingredient`: use one recipe as another's ingredient.
-- `recipe-options`: the form's `Options` section (`None`, `Versions`, `Build your own`) and the recipe page's picks (see Meal plan and Food log for planning and logging them).
+- `recipe-options`: the form's `Options` section (`None`, `Versions`, `Build your own`) and the recipe page's picks (see Meal plan and Food log for planning and logging them). Android: `$S/harness mobile flow recipe-options`, which writes a recipe with a version, cooks it, plans it from the Kitchen, changes the picks in the plan, and logs it, then writes a recipe with a Build your own group and cooks it with one option picked.
 - `ingredients`: the `Ingredients` nav tab (`/app/ingredients`): `Add ingredient`, `Edit <name>`, and `Delete <name>` for the household's own ingredients.
 
 ## How to get to it (user POV)

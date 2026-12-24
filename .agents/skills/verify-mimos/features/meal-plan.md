@@ -16,6 +16,7 @@ suggests a cuisine for the week.
 - `plan-shared-week`: household members see and plan the same week (the `Whose meals` tabs).
 - `plan-country-week`: opt in on Plugins, spin the wheel, choose or change a country.
 - `plan-history`: the picker's `Filter` group (`Longest ago`, `Most often`, `Not logged`, all off on open) and, for a selected planned recipe, the inspector's `Last eaten` section. Android: `$S/harness mobile flow recipe-history`.
+- `plan-options`: a recipe with options asks for them in the picker, lists them under its name in the plan, and saves each change in its details. Android: `$S/harness mobile flow recipe-options`.
 - `calorie-displays`: the picker rows' `kcal per serving` and the inspector's `kcal per serving` line.
 - `plan-fuel`: training-day targets from the fuel profile and intervals.icu.
 
