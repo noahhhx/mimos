@@ -7,56 +7,36 @@ import {
   addRecipePicture,
   createRecipe,
   deleteRecipePicture,
-  estimateRecipeNutrition,
   getRecipe,
   listIngredients,
   listLibraryRecipes,
   listMyRecipes,
   replaceRecipe,
   type CatalogIngredient,
-  type IngredientLineStatus,
-  type Nutrition,
-  type NutritionBasis,
   type RecipeDetail,
   type RecipeSummary,
 } from "@mimos/api-client";
 
 import { BusyLabel } from "@/components/busy-label";
 import { Combobox } from "@/components/combobox";
-import { IngredientPicker } from "@/components/ingredient-picker";
-import { NewIngredient } from "@/components/new-ingredient";
+import { type Estimate, IngredientRows } from "@/components/ingredient-rows";
 import { PerServing } from "@/components/per-serving";
 import { PicturesField } from "@/components/pictures-field";
+import { RecipeOptionsForm } from "@/components/recipe-options-form";
 import { apiClient } from "@/lib/api";
 import { apiCall, problemDetail } from "@/lib/api-call";
-import { basisForUnit } from "@/lib/catalog-match";
 import {
-  describeLink,
-  dontCount,
-  lineHint,
-  linkOf,
-  pickEntry,
-  pickRecipe,
-  retype,
-  type LineLink,
-} from "@/lib/ingredient-links";
-import {
-  EMPTY_INGREDIENT,
   formValuesOf,
   tagSuggestions,
   toEstimateInput,
   toRecipeInput,
-  unitChoices,
+  withStepRemoved,
   withTag,
-  type IngredientRow,
   type RecipeFormValues,
 } from "@/lib/recipe-input";
 import { draftOf, hasChanges, syncPictures, type PictureApi } from "@/lib/recipe-pictures";
 
-type TextField = Exclude<keyof RecipeFormValues, "ingredients" | "steps" | "nutritionSource">;
-
-/** The calculated nutrition for the form as it stands, with a status per form row that was sent. */
-type Estimate = { nutrition: Nutrition; statuses: Map<number, IngredientLineStatus> } | "failed";
+type TextField = Exclude<keyof RecipeFormValues, "ingredients" | "steps" | "nutritionSource" | "options">;
 
 const pictureApi: PictureApi = {
   remove: (recipeId, pictureId) =>
@@ -75,7 +55,8 @@ const pictureApi: PictureApi = {
  * Create/edit form for personal recipes. Same richness as the library:
  * ingredients, steps, times, tags, and per-serving nutrition, either
  * typed in or calculated from what each ingredient counts as in the
- * shared catalog (ADR-0015), live as the author types. It is a real
+ * shared catalog (ADR-0015), live as the author types, and options, as
+ * Versions or Build your own (ADR-0045). It is a real
  * form, so the browser checks each input's constraints and Enter submits.
  * Without `onSaved`, a save navigates to the recipe's page; an editor
  * already on that page passes `onSaved` instead, since navigating to the
@@ -104,12 +85,8 @@ export function RecipeForm({
   const [recipes, setRecipes] = useState<RecipeSummary[]>([]);
   const [knownTags, setKnownTags] = useState<string[]>([]);
   const [estimate, setEstimate] = useState<Estimate>();
-  const [adding, setAdding] = useState<{ index: number; name: string; basis: NutritionBasis }>();
   const calculated = values.nutritionSource === "INGREDIENTS";
-  const bySlug = useMemo(() => new Map(catalog.map((entry) => [entry.slug, entry])), [catalog]);
-  const byRecipeId = useMemo(() => new Map(recipes.map((recipe) => [recipe.id, recipe])), [recipes]);
-  const estimateRequest = useMemo(() => (calculated ? toEstimateInput(values) : undefined), [calculated, values]);
-  const estimateKey = estimateRequest ? JSON.stringify(estimateRequest.input) : undefined;
+  const sentRows = useMemo(() => (calculated ? toEstimateInput(values)?.rows.length : undefined), [calculated, values]);
 
   useEffect(() => {
     void listIngredients({ client: apiClient }).then((result) => setCatalog(result.data ?? []));
@@ -122,35 +99,6 @@ export function RecipeForm({
       },
     );
   }, [initial?.id]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: estimateKey stands for estimateRequest, so it refetches when what is sent changes, not on every keystroke elsewhere.
-  useEffect(() => {
-    if (!estimateRequest) {
-      setEstimate(undefined);
-      return;
-    }
-    let current = true;
-    const timer = setTimeout(() => {
-      void estimateRecipeNutrition({ client: apiClient, body: estimateRequest.input }).then((result) => {
-        if (!current) {
-          return;
-        }
-        if (!result.data) {
-          setEstimate("failed");
-          return;
-        }
-        const statuses = new Map<number, IngredientLineStatus>();
-        for (const [line, status] of result.data.lines.entries()) {
-          statuses.set(estimateRequest.rows[line], status);
-        }
-        setEstimate({ nutrition: result.data.nutrition, statuses });
-      });
-    }, 300);
-    return () => {
-      current = false;
-      clearTimeout(timer);
-    };
-  }, [estimateKey]);
 
   const set = (patch: Partial<RecipeFormValues>) => setValues((current) => ({ ...current, ...patch }));
   const field = (name: TextField) => ({
@@ -180,6 +128,8 @@ export function RecipeForm({
       const synced = await syncPictures(pictureApi, saved.id, pictures);
       setPictures(synced.draft);
       if (synced.error) {
+        // The recipe now has its options with ids, so saving again keeps them, not replaces them.
+        set({ options: formValuesOf(saved).options });
         setSaving(false);
         setErrors([synced.error]);
         return;
@@ -258,101 +208,18 @@ export function RecipeForm({
         Search ingredients or your recipes, or add your own. Measure in grams, millilitres, spoons, or pieces (a recipe
         in servings or whole) to count toward nutrition. Leave the amount blank for salt to taste.
       </p>
-      {values.ingredients.map((row, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id; every field is controlled, and the one uncontrolled state, the name's open list, closes when focus leaves for Remove.
-        <div className="field-row ingredient-row" key={index}>
-          <label className="narrow">
-            Amount
-            <input
-              type="number"
-              min={0}
-              step="any"
-              value={row.quantity}
-              onChange={(e) => updateIngredient(index, { quantity: e.target.value })}
-              placeholder="to taste"
-              aria-label={`Ingredient ${index + 1} amount`}
-            />
-          </label>
-          <label className="narrow">
-            Unit
-            <select
-              value={row.unit}
-              onChange={(e) => updateIngredient(index, { unit: e.target.value })}
-              aria-label={`Ingredient ${index + 1} unit`}
-            >
-              {unitChoices(row.unit, Boolean(row.recipeId)).map((unit) => (
-                <option key={unit} value={unit}>
-                  {unit === "" ? "pieces" : unit}
-                </option>
-              ))}
-            </select>
-          </label>
-          <IngredientPicker
-            label={`Ingredient ${index + 1} name`}
-            name={row.name}
-            catalog={catalog}
-            recipes={recipes}
-            onType={(name) => replaceRow(index, retype(row, name, catalog, bySlug, byRecipeId))}
-            onPick={(entry) => replaceRow(index, pickEntry(row, entry))}
-            onPickRecipe={(recipe) => replaceRow(index, pickRecipe(row, recipe))}
-            onAdd={(name) => setAdding({ index, name, basis: basisForUnit(row.unit) })}
-          />
-          <label>
-            Note
-            <input
-              value={row.note ?? ""}
-              onChange={(e) => updateIngredient(index, { note: e.target.value })}
-              placeholder="minced"
-              maxLength={200}
-              aria-label={`Ingredient ${index + 1} note`}
-            />
-          </label>
-          <button
-            type="button"
-            className="button secondary"
-            onClick={() => moveIngredient(index, index - 1)}
-            disabled={index === 0}
-            aria-label={`Move ingredient ${index + 1} up`}
-          >
-            Up
-          </button>
-          <button
-            type="button"
-            className="button secondary"
-            onClick={() => moveIngredient(index, index + 1)}
-            disabled={index === values.ingredients.length - 1}
-            aria-label={`Move ingredient ${index + 1} down`}
-          >
-            Down
-          </button>
-          <button type="button" className="button secondary" onClick={() => removeRow("ingredient", index)}>
-            Remove
-          </button>
-          <MatchedTo link={linkOf(row, bySlug, byRecipeId)} onUnlink={() => replaceRow(index, dontCount(row))} />
-          {calculated && estimate !== "failed" && (
-            <IngredientHint hint={lineHint(estimate?.statuses.get(index), linkOf(row, bySlug, byRecipeId))} />
-          )}
-          {adding?.index === index && (
-            <NewIngredient
-              initialName={adding.name}
-              initialBasis={adding.basis}
-              onCreated={(entry) => {
-                setCatalog((current) => [...current, entry].sort((a, b) => a.name.localeCompare(b.name)));
-                replaceRow(index, pickEntry(row, entry));
-                setAdding(undefined);
-              }}
-              onCancel={() => setAdding(undefined)}
-            />
-          )}
-        </div>
-      ))}
-      <button
-        type="button"
-        className="button secondary"
-        onClick={() => set({ ingredients: [...values.ingredients, { ...EMPTY_INGREDIENT }] })}
-      >
-        + Ingredient
-      </button>
+      <IngredientRows
+        rows={values.ingredients}
+        onChange={(ingredients) => set({ ingredients })}
+        servings={values.servings}
+        calculate={calculated}
+        catalog={catalog}
+        recipes={recipes}
+        onCatalogAdded={(entry) =>
+          setCatalog((current) => [...current, entry].sort((a, b) => a.name.localeCompare(b.name)))
+        }
+        onEstimate={setEstimate}
+      />
 
       <h2>Nutrition per serving</h2>
       <div className="choices" role="radiogroup" aria-label="Nutrition">
@@ -376,7 +243,7 @@ export function RecipeForm({
         </label>
       </div>
       {calculated ? (
-        <CalculatedNutrition estimate={estimate} sent={estimateRequest?.rows.length ?? 0} />
+        <CalculatedNutrition estimate={estimate} sent={sentRows ?? 0} />
       ) : (
         <div className="field-row">
           <label>
@@ -411,7 +278,7 @@ export function RecipeForm({
               maxLength={4000}
             />
           </label>
-          <button type="button" className="button secondary" onClick={() => removeRow("step", index)}>
+          <button type="button" className="button secondary" onClick={() => removeStep(index)}>
             Remove
           </button>
         </div>
@@ -419,6 +286,18 @@ export function RecipeForm({
       <button type="button" className="button secondary" onClick={() => set({ steps: [...values.steps, ""] })}>
         + Step
       </button>
+
+      <RecipeOptionsForm
+        options={values.options}
+        onChange={(options) => set({ options })}
+        servings={values.servings}
+        stepCount={values.steps.length}
+        catalog={catalog}
+        recipes={recipes}
+        onCatalogAdded={(entry) =>
+          setCatalog((current) => [...current, entry].sort((a, b) => a.name.localeCompare(b.name)))
+        }
+      />
 
       <p className="actions">
         <button type="submit" className="button" disabled={saving}>
@@ -433,52 +312,9 @@ export function RecipeForm({
     </form>
   );
 
-  function updateIngredient(index: number, patch: Partial<IngredientRow>) {
-    replaceRow(index, { ...values.ingredients[index], ...patch });
+  function removeStep(index: number) {
+    set({ steps: values.steps.filter((_, i) => i !== index), options: withStepRemoved(values.options, index) });
   }
-
-  function replaceRow(index: number, next: IngredientRow) {
-    set({ ingredients: values.ingredients.map((row, i) => (i === index ? next : row)) });
-  }
-
-  function moveIngredient(from: number, to: number) {
-    const ingredients = [...values.ingredients];
-    const [row] = ingredients.splice(from, 1);
-    ingredients.splice(to, 0, row);
-    set({ ingredients });
-    if (adding?.index === from) {
-      setAdding({ ...adding, index: to });
-    } else if (adding?.index === to) {
-      setAdding({ ...adding, index: from });
-    }
-  }
-
-  function removeRow(kind: "ingredient" | "step", index: number) {
-    if (kind === "ingredient") {
-      set({ ingredients: values.ingredients.filter((_, i) => i !== index) });
-    } else {
-      set({ steps: values.steps.filter((_, i) => i !== index) });
-    }
-  }
-}
-
-/** What a linked line counts as, with a way to stop counting it. */
-function MatchedTo({ link, onUnlink }: { link: LineLink | undefined; onUnlink: () => void }) {
-  if (!link) {
-    return null;
-  }
-  return (
-    <p className="ingredient-hint muted">
-      {describeLink(link)}{" "}
-      <button type="button" className="button secondary small" onClick={onUnlink}>
-        Don&apos;t count it
-      </button>
-    </p>
-  );
-}
-
-function IngredientHint({ hint }: { hint: string | undefined }) {
-  return hint ? <p className="muted ingredient-hint">{hint}</p> : null;
 }
 
 function CalculatedNutrition({ estimate, sent }: { estimate: Estimate | undefined; sent: number }) {

@@ -5,12 +5,17 @@ import { describe, it } from "node:test";
 import type { RecipeDetail } from "@mimos/api-client";
 
 import {
+  afterStepChoices,
   formValuesOf,
   tagSuggestions,
   toEstimateInput,
   toRecipeInput,
   withTag,
   unitChoices,
+  withStepRemoved,
+  withStyle,
+  type OptionStyle,
+  type OptionsValues,
   type RecipeFormValues,
 } from "../src/lib/recipe-input.ts";
 
@@ -36,6 +41,9 @@ const cases = JSON.parse(
     expected: { input: unknown; rows: number[] } | null;
   }[];
   unitChoiceCases: { current: string; isRecipe: boolean; expected: string[] }[];
+  stepRemovalCases: { name: string; options: OptionsValues; removed: number; expected: OptionsValues }[];
+  afterStepChoiceCases: { name: string; typed: string; rows: number; expected: string[] }[];
+  styleCases: { name: string; options: OptionsValues; style: OptionStyle; expected: OptionsValues }[];
 };
 
 /** What the API is sent: undefined fields are left out, as `JSON.stringify` leaves them. */
@@ -90,6 +98,30 @@ describe("unitChoices", () => {
   for (const { current, isRecipe, expected } of cases.unitChoiceCases) {
     it(`offers ${JSON.stringify(expected)} for ${JSON.stringify(current)}${isRecipe ? " on a recipe row" : ""}`, () => {
       assert.deepEqual(unitChoices(current, isRecipe), expected);
+    });
+  }
+});
+
+describe("withStyle", () => {
+  for (const { name, options, style, expected } of cases.styleCases) {
+    it(name, () => {
+      assert.deepEqual(withStyle(options, style), expected);
+    });
+  }
+});
+
+describe("withStepRemoved", () => {
+  for (const { name, options, removed, expected } of cases.stepRemovalCases) {
+    it(name, () => {
+      assert.deepEqual(withStepRemoved(options, removed), expected);
+    });
+  }
+});
+
+describe("afterStepChoices", () => {
+  for (const { name, typed, rows, expected } of cases.afterStepChoiceCases) {
+    it(name, () => {
+      assert.deepEqual(afterStepChoices(typed, rows), expected);
     });
   }
 });
