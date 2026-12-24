@@ -300,7 +300,8 @@ public class AccountImporter {
                             present(recipe.getSteps(), "steps").stream()
                                     .map(step ->
                                             new RecipeStep(present(step, "step").getInstruction()))
-                                    .toList()),
+                                    .toList(),
+                            null),
                     present(recipe.getCreatedAt(), "createdAt").toInstant(),
                     present(recipe.getUpdatedAt(), "updatedAt").toInstant());
             links.recipe(exportedId, restored.id());

@@ -2,7 +2,10 @@ package io.github.noahhhx.mimos.recipes.recipe;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
@@ -10,6 +13,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +36,9 @@ public class RecipeService {
     static final int MAX_SERVINGS = 50;
     static final int MAX_INGREDIENTS = 100;
     static final int MAX_STEPS = 50;
+    static final int MAX_OPTION_GROUPS = 10;
+    static final int MAX_OPTIONS = 40;
+    static final int MAX_OPTION_NAME_LENGTH = 100;
     static final int MAX_TAGS = 12;
     static final int MAX_TAG_LENGTH = 30;
     static final int MIN_RATING = 1;
@@ -53,7 +60,7 @@ public class RecipeService {
     @Transactional
     public Recipe create(UUID ownerId, UUID createdByProfileId, RecipeDraft submitted) {
         Instant now = clock.instant();
-        return save(ids.generateId(), ownerId, createdByProfileId, null, submitted, now, now, true);
+        return save(ids.generateId(), ownerId, createdByProfileId, null, submitted, now, now, null);
     }
 
     /**
@@ -63,7 +70,7 @@ public class RecipeService {
     @Transactional
     public Recipe restore(
             UUID ownerId, UUID createdByProfileId, RecipeDraft submitted, Instant createdAt, Instant updatedAt) {
-        return save(ids.generateId(), ownerId, createdByProfileId, null, submitted, createdAt, updatedAt, true);
+        return save(ids.generateId(), ownerId, createdByProfileId, null, submitted, createdAt, updatedAt, null);
     }
 
     /** Replaces a personal recipe; library recipes are read-only. */
@@ -78,7 +85,7 @@ public class RecipeService {
                 submitted,
                 existing.createdAt(),
                 clock.instant(),
-                false);
+                existing);
     }
 
     /**
@@ -121,11 +128,19 @@ public class RecipeService {
             RecipeDraft submitted,
             Instant createdAt,
             Instant updatedAt,
-            boolean isNew) {
+            @Nullable Recipe existing) {
+        boolean isNew = existing == null;
         RecipeDraft draft = withDistinctTags(submitted);
         validate(draft);
-        requireCatalogEntries(ownerId, draft.ingredients());
-        requireLinkedRecipes(ownerId, isNew ? null : id, draft.ingredients());
+        List<RecipeOptionGroup> optionGroups = validatedOptions(draft, existing);
+        List<Ingredient> allLines = Stream.concat(
+                        draft.ingredients().stream(),
+                        optionGroups.stream()
+                                .flatMap(group -> group.options().stream())
+                                .flatMap(option -> option.ingredients().stream()))
+                .toList();
+        requireCatalogEntries(ownerId, allLines);
+        requireLinkedRecipes(ownerId, isNew ? null : id, allLines);
         Recipe recipe = new Recipe(
                 id,
                 ownerId,
@@ -141,6 +156,7 @@ public class RecipeService {
                 draft.tags(),
                 draft.ingredients(),
                 draft.steps(),
+                optionGroups,
                 createdAt,
                 updatedAt,
                 null,
@@ -288,6 +304,91 @@ public class RecipeService {
         return query == null || query.isBlank() ? null : query.strip();
     }
 
+    /**
+     * Checks the options a save gives the recipe and gives each its id: the one
+     * it was sent with, which must be one of the recipe's own options (never
+     * another recipe's), or a new one. When none were sent (older clients) the
+     * recipe keeps its options, with steps that point past a shortened method
+     * moved to its end.
+     */
+    private List<RecipeOptionGroup> validatedOptions(RecipeDraft draft, @Nullable Recipe existing) {
+        List<RecipeOptionGroupDraft> groups = draft.optionGroups();
+        if (groups == null) {
+            groups = existing == null
+                    ? List.of()
+                    : existing.optionGroups().stream()
+                            .map(group -> RecipeOptionGroupDraft.keeping(
+                                    group, draft.steps().size()))
+                            .toList();
+        }
+        if (groups.size() > MAX_OPTION_GROUPS) {
+            throw new IllegalArgumentException("a recipe can have at most " + MAX_OPTION_GROUPS + " option groups");
+        }
+        if (groups.stream().mapToInt(group -> group.options().size()).sum() > MAX_OPTIONS) {
+            throw new IllegalArgumentException("a recipe can have at most " + MAX_OPTIONS + " options");
+        }
+        if (groups.size() > 1 && groups.stream().anyMatch(group -> group.kind() == OptionGroupKind.VERSION)) {
+            throw new IllegalArgumentException("a version group must be the only group");
+        }
+        Set<UUID> own = existing == null
+                ? Set.of()
+                : existing.optionGroups().stream()
+                        .flatMap(group -> group.options().stream())
+                        .map(RecipeOption::id)
+                        .collect(Collectors.toSet());
+        Set<UUID> sent = new HashSet<>();
+        return groups.stream()
+                .map(group -> validatedGroup(group, draft.steps().size(), own, sent))
+                .toList();
+    }
+
+    private RecipeOptionGroup validatedGroup(
+            RecipeOptionGroupDraft group, int stepCount, Set<UUID> own, Set<UUID> sent) {
+        // A version group has no name; one that is sent is dropped.
+        String name = group.kind() == OptionGroupKind.VERSION ? null : group.name();
+        if (group.kind() != OptionGroupKind.VERSION) {
+            requireText("group name", name, MAX_OPTION_NAME_LENGTH);
+        }
+        if (group.options().isEmpty()) {
+            throw new IllegalArgumentException("an option group needs at least one option");
+        }
+        Set<String> names = new HashSet<>();
+        List<RecipeOption> options = new ArrayList<>();
+        for (RecipeOptionDraft option : group.options()) {
+            requireText("option name", option.name(), MAX_OPTION_NAME_LENGTH);
+            if (!names.add(option.name().strip().toLowerCase(Locale.ROOT))) {
+                throw new IllegalArgumentException("option names in a group must differ: " + option.name());
+            }
+            if (option.ingredients().isEmpty() && option.steps().isEmpty()) {
+                throw new IllegalArgumentException("option \"" + option.name() + "\" needs an ingredient or a step");
+            }
+            if (option.ingredients().size() > MAX_INGREDIENTS) {
+                throw new IllegalArgumentException("an option can have at most " + MAX_INGREDIENTS + " ingredients");
+            }
+            option.ingredients().forEach(RecipeService::validateIngredient);
+            if (option.steps().size() > MAX_STEPS) {
+                throw new IllegalArgumentException("an option can have at most " + MAX_STEPS + " steps");
+            }
+            for (RecipeOptionStep step : option.steps()) {
+                requireText("step instruction", step.instruction(), 4000);
+                if (step.afterStep() < 0 || step.afterStep() > stepCount) {
+                    throw new IllegalArgumentException("afterStep must be between 0 and " + stepCount);
+                }
+            }
+            UUID id = option.id();
+            if (id == null) {
+                id = ids.generateId();
+            } else if (!own.contains(id)) {
+                throw new IllegalArgumentException("the recipe has no option " + id);
+            } else if (!sent.add(id)) {
+                throw new IllegalArgumentException("option " + id + " is sent twice");
+            }
+            options.add(new RecipeOption(
+                    id, option.name(), option.ingredients(), option.steps(), Nutrition.UNKNOWN, List.of()));
+        }
+        return new RecipeOptionGroup(group.kind(), name, options);
+    }
+
     /** A tag is a set member: repeating one is harmless, not an error (and not a duplicate row). */
     private static RecipeDraft withDistinctTags(RecipeDraft draft) {
         return new RecipeDraft(
@@ -300,7 +401,8 @@ public class RecipeService {
                 draft.nutrition(),
                 draft.nutritionSource(),
                 draft.ingredients(),
-                draft.steps());
+                draft.steps(),
+                draft.optionGroups());
     }
 
     private static void validate(RecipeDraft draft) {
@@ -355,7 +457,7 @@ public class RecipeService {
         }
     }
 
-    private static void requireText(String field, String value, int maxLength) {
+    private static void requireText(String field, @Nullable String value, int maxLength) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(field + " is required");
         }

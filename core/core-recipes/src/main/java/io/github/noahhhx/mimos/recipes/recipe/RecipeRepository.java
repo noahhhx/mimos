@@ -81,9 +81,13 @@ public class RecipeRepository {
                 Timestamp.from(recipe.createdAt()),
                 Timestamp.from(recipe.updatedAt()));
         insertChildren(recipe);
+        saveOptions(recipe);
     }
 
-    /** Replaces content and children of an existing recipe (slug and owner are immutable). */
+    /**
+     * Replaces content and children of an existing recipe (slug and owner are immutable). Options
+     * the recipe still has keep their ids, so the meals planned with them keep their picks.
+     */
     public void replace(Recipe recipe) {
         jdbc.update(
                 UPDATE_RECIPE,
@@ -99,10 +103,11 @@ public class RecipeRepository {
                 recipe.nutritionSource().name(),
                 Timestamp.from(recipe.updatedAt()),
                 recipe.id());
-        jdbc.update("delete from recipe_ingredient where recipe_id = ?", recipe.id());
-        jdbc.update("delete from recipe_step where recipe_id = ?", recipe.id());
+        jdbc.update("delete from recipe_ingredient where recipe_id = ? and option_id is null", recipe.id());
+        jdbc.update("delete from recipe_step where recipe_id = ? and option_id is null", recipe.id());
         jdbc.update("delete from recipe_tag where recipe_id = ?", recipe.id());
         insertChildren(recipe);
+        saveOptions(recipe);
     }
 
     /** Sets or clears a recipe's rating without touching anything else, updated_at included. */
@@ -225,6 +230,75 @@ public class RecipeRepository {
         return byId;
     }
 
+    /**
+     * Makes the stored options the recipe's: groups by position, options by id
+     * (so one may move between groups), and those no longer sent are deleted,
+     * which drops them from the meals planned with them. Groups go in first and
+     * surplus ones out last, so options always have a group to belong to.
+     */
+    private void saveOptions(Recipe recipe) {
+        List<RecipeOptionGroup> groups = recipe.optionGroups();
+        List<Object[]> groupRows = new ArrayList<>();
+        List<Object[]> optionRows = new ArrayList<>();
+        List<Object[]> lineRows = new ArrayList<>();
+        List<Object[]> stepRows = new ArrayList<>();
+        List<UUID> kept = new ArrayList<>();
+        for (int g = 0; g < groups.size(); g++) {
+            RecipeOptionGroup group = groups.get(g);
+            groupRows.add(new Object[] {recipe.id(), g, group.kind().name(), group.name()});
+            for (int o = 0; o < group.options().size(); o++) {
+                RecipeOption option = group.options().get(o);
+                kept.add(option.id());
+                optionRows.add(new Object[] {option.id(), recipe.id(), g, o, option.name()});
+                for (int i = 0; i < option.ingredients().size(); i++) {
+                    Ingredient line = option.ingredients().get(i);
+                    lineRows.add(new Object[] {
+                        recipe.id(),
+                        option.id(),
+                        i,
+                        line.quantity(),
+                        line.unit(),
+                        line.name(),
+                        line.note(),
+                        line.catalogSlug(),
+                        line.recipeId()
+                    });
+                }
+                for (int i = 0; i < option.steps().size(); i++) {
+                    RecipeOptionStep step = option.steps().get(i);
+                    stepRows.add(new Object[] {recipe.id(), option.id(), i, step.afterStep(), step.instruction()});
+                }
+            }
+        }
+        jdbc.batchUpdate("""
+                insert into recipe_option_group (recipe_id, position, kind, name) values (?, ?, ?, ?)
+                on conflict (recipe_id, position) do update set kind = excluded.kind, name = excluded.name
+                """, groupRows);
+        jdbc.update(
+                "delete from recipe_option where recipe_id = ?"
+                        + (kept.isEmpty() ? "" : " and id not in (" + placeholders(kept.size()) + ")"),
+                concat(List.of(recipe.id()), kept).toArray());
+        jdbc.update("delete from recipe_ingredient where recipe_id = ? and option_id is not null", recipe.id());
+        jdbc.update("delete from recipe_step where recipe_id = ? and option_id is not null", recipe.id());
+        // The recipe guard keeps an id that is another recipe's from being taken over; the service refuses it first.
+        jdbc.batchUpdate("""
+                insert into recipe_option (id, recipe_id, group_position, position, name) values (?, ?, ?, ?, ?)
+                on conflict (id) do update
+                    set group_position = excluded.group_position, position = excluded.position, name = excluded.name
+                    where recipe_option.recipe_id = excluded.recipe_id
+                """, optionRows);
+        jdbc.batchUpdate(
+                "insert into recipe_ingredient (recipe_id, option_id, position, quantity, unit, name, note,"
+                        + " catalog_slug, linked_recipe_id) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                lineRows);
+        jdbc.batchUpdate(
+                "insert into recipe_step (recipe_id, option_id, position, after_step, instruction)"
+                        + " values (?, ?, ?, ?, ?)",
+                stepRows);
+        jdbc.update(
+                "delete from recipe_option_group where recipe_id = ? and position >= ?", recipe.id(), groups.size());
+    }
+
     private void insertChildren(Recipe recipe) {
         List<Object[]> ingredientRows = new ArrayList<>();
         for (int i = 0; i < recipe.ingredients().size(); i++) {
@@ -278,7 +352,10 @@ public class RecipeRepository {
 
     private record Sql(String text, List<Object> args) {}
 
-    /** Runs a recipe query and hydrates children in three batch queries, plus what calculated nutrition needs. */
+    /**
+     * Runs a recipe query and hydrates children in batch queries (a recipe's
+     * options take three more when any has them), plus what calculated nutrition needs.
+     */
     private List<Recipe> loadAll(String sql, List<Object> args) {
         List<RecipeRow> rows = jdbc.query(sql, RECIPE_ROW_MAPPER, args.toArray());
         if (rows.isEmpty()) {
@@ -288,10 +365,11 @@ public class RecipeRepository {
         Map<UUID, List<Ingredient>> ingredients = loadIngredients(ids);
         Map<UUID, List<RecipeStep>> steps = loadSteps(ids);
         Map<UUID, List<String>> tags = loadTags(ids);
-        Map<UUID, NutritionEstimate> estimates = estimates(rows, ingredients);
+        Map<UUID, List<StoredGroup>> options = loadOptions(ids);
+        NutritionCalculator.Estimates estimates = estimates(rows, ingredients, options);
         return rows.stream()
                 .map(row -> {
-                    NutritionEstimate estimate = estimates.get(row.id());
+                    NutritionEstimate estimate = estimates.recipes().get(row.id());
                     return new Recipe(
                             row.id(),
                             row.ownerId(),
@@ -307,6 +385,9 @@ public class RecipeRepository {
                             tags.getOrDefault(row.id(), List.of()),
                             ingredients.getOrDefault(row.id(), List.of()),
                             steps.getOrDefault(row.id(), List.of()),
+                            options.getOrDefault(row.id(), List.of()).stream()
+                                    .map(group -> group.withNutrition(estimates.options()))
+                                    .toList(),
                             row.createdAt(),
                             row.updatedAt(),
                             row.rating(),
@@ -316,14 +397,17 @@ public class RecipeRepository {
     }
 
     /**
-     * Nutrition estimates of the rows. The recipes that calculated ones
-     * link to are loaded a level of links at a time (rows and lines only),
+     * Nutrition estimates of the rows and of their options. The recipes that
+     * their calculated lines and options' lines link to are loaded a level of
+     * links at a time (rows and lines only: a linked recipe counts as written),
      * then the catalog entries of all of them at once.
      */
-    private Map<UUID, NutritionEstimate> estimates(List<RecipeRow> rows, Map<UUID, List<Ingredient>> ingredients) {
+    private NutritionCalculator.Estimates estimates(
+            List<RecipeRow> rows, Map<UUID, List<Ingredient>> ingredients, Map<UUID, List<StoredGroup>> options) {
         Map<UUID, NutritionCalculator.Node> graph = new HashMap<>();
         List<RecipeRow> level = rows;
         Map<UUID, List<Ingredient>> levelLines = ingredients;
+        Map<UUID, List<StoredGroup>> levelOptions = options;
         while (!level.isEmpty()) {
             for (RecipeRow row : level) {
                 graph.put(
@@ -332,9 +416,14 @@ public class RecipeRepository {
                                 row.servings(),
                                 row.nutritionSource(),
                                 row.nutrition(),
-                                levelLines.getOrDefault(row.id(), List.of())));
+                                levelLines.getOrDefault(row.id(), List.of()),
+                                levelOptions.getOrDefault(row.id(), List.of()).stream()
+                                        .flatMap(group -> group.options().stream())
+                                        .map(option ->
+                                                new NutritionCalculator.OptionLines(option.id(), option.ingredients()))
+                                        .toList()));
             }
-            List<UUID> linked = calculatedLines(level.stream().map(RecipeRow::id), graph)
+            List<UUID> linked = linesRead(level.stream().map(RecipeRow::id), graph)
                     .map(Ingredient::recipeId)
                     .filter(Objects::nonNull)
                     .filter(id -> !graph.containsKey(id))
@@ -348,19 +437,122 @@ public class RecipeRepository {
                     RECIPE_ROW_MAPPER,
                     linked.toArray());
             levelLines = loadIngredients(level.stream().map(RecipeRow::id).toList());
+            levelOptions = Map.of();
         }
-        Map<String, CatalogIngredient> entries = catalog.findBySlugs(calculatedLines(graph.keySet().stream(), graph)
+        Map<String, CatalogIngredient> entries = catalog.findBySlugs(linesRead(graph.keySet().stream(), graph)
                 .map(Ingredient::catalogSlug)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet()));
         return NutritionCalculator.estimates(graph, entries);
     }
 
-    /** The lines of the calculated recipes among {@code ids}: the only lines nutrition reads. */
-    private static Stream<Ingredient> calculatedLines(Stream<UUID> ids, Map<UUID, NutritionCalculator.Node> graph) {
-        return ids.map(graph::get)
-                .filter(node -> node != null && node.source() == NutritionSource.INGREDIENTS)
-                .flatMap(node -> node.lines().stream());
+    /** The lines of the recipes among {@code ids} that nutrition reads: calculated ones' own and all options'. */
+    private static Stream<Ingredient> linesRead(Stream<UUID> ids, Map<UUID, NutritionCalculator.Node> graph) {
+        return ids.map(graph::get).filter(Objects::nonNull).flatMap(NutritionCalculator.Node::linesRead);
+    }
+
+    /** An option as stored, before its nutrition is calculated. */
+    private record StoredOption(UUID id, String name, List<Ingredient> ingredients, List<RecipeOptionStep> steps) {
+
+        RecipeOption withNutrition(Map<UUID, NutritionEstimate> estimates) {
+            NutritionEstimate estimate = estimates.get(id);
+            return new RecipeOption(
+                    id,
+                    name,
+                    ingredients,
+                    steps,
+                    estimate == null ? Nutrition.UNKNOWN : estimate.perServing(),
+                    estimate == null ? List.of() : estimate.ingredientNutrition());
+        }
+    }
+
+    private record StoredGroup(
+            OptionGroupKind kind, @Nullable String name, List<StoredOption> options) {
+
+        RecipeOptionGroup withNutrition(Map<UUID, NutritionEstimate> estimates) {
+            return new RecipeOptionGroup(
+                    kind,
+                    name,
+                    options.stream()
+                            .map(option -> option.withNutrition(estimates))
+                            .toList());
+        }
+    }
+
+    /** The recipes' option groups, in display order; the lines and steps are read only when some recipe has options. */
+    private Map<UUID, List<StoredGroup>> loadOptions(List<UUID> ids) {
+        record Row(
+                UUID recipeId,
+                int groupPosition,
+                OptionGroupKind kind,
+                @Nullable String groupName,
+                UUID id,
+                String name) {}
+        List<Row> rows = jdbc.query(
+                """
+                select g.recipe_id, g.position as group_position, g.kind, g.name as group_name, o.id, o.name
+                from recipe_option_group g
+                join recipe_option o on o.recipe_id = g.recipe_id and o.group_position = g.position
+                where g.recipe_id in (%s)
+                order by g.recipe_id, g.position, o.position
+                """.formatted(placeholders(ids.size())),
+                (rs, i) -> new Row(
+                        rs.getObject("recipe_id", UUID.class),
+                        rs.getInt("group_position"),
+                        OptionGroupKind.valueOf(rs.getString("kind")),
+                        rs.getString("group_name"),
+                        rs.getObject("id", UUID.class),
+                        rs.getString("name")),
+                ids.toArray());
+        if (rows.isEmpty()) {
+            return Map.of();
+        }
+        Object[] recipeIds = rows.stream().map(Row::recipeId).distinct().toArray();
+        Map<UUID, List<Ingredient>> lines = new HashMap<>();
+        jdbc.query(
+                "select option_id, quantity, unit, name, note, catalog_slug, linked_recipe_id from recipe_ingredient"
+                        + " where option_id is not null and recipe_id in (" + placeholders(recipeIds.length) + ")"
+                        + " order by option_id, position",
+                rs -> {
+                    lines.computeIfAbsent(rs.getObject("option_id", UUID.class), id -> new ArrayList<>())
+                            .add(new Ingredient(
+                                    nullableDouble(rs, "quantity"),
+                                    rs.getString("unit"),
+                                    rs.getString("name"),
+                                    rs.getString("note"),
+                                    rs.getString("catalog_slug"),
+                                    rs.getObject("linked_recipe_id", UUID.class)));
+                },
+                recipeIds);
+        Map<UUID, List<RecipeOptionStep>> steps = new HashMap<>();
+        jdbc.query(
+                "select option_id, after_step, instruction from recipe_step"
+                        + " where option_id is not null and recipe_id in (" + placeholders(recipeIds.length) + ")"
+                        + " order by option_id, position",
+                rs -> {
+                    steps.computeIfAbsent(rs.getObject("option_id", UUID.class), id -> new ArrayList<>())
+                            .add(new RecipeOptionStep(rs.getInt("after_step"), rs.getString("instruction")));
+                },
+                recipeIds);
+        Map<UUID, List<StoredGroup>> byRecipe = new LinkedHashMap<>();
+        Row previous = null;
+        for (Row row : rows) {
+            List<StoredGroup> groups = byRecipe.computeIfAbsent(row.recipeId(), id -> new ArrayList<>());
+            if (previous == null
+                    || !previous.recipeId().equals(row.recipeId())
+                    || previous.groupPosition() != row.groupPosition()) {
+                groups.add(new StoredGroup(row.kind(), row.groupName(), new ArrayList<>()));
+            }
+            groups.getLast()
+                    .options()
+                    .add(new StoredOption(
+                            row.id(),
+                            row.name(),
+                            lines.getOrDefault(row.id(), List.of()),
+                            steps.getOrDefault(row.id(), List.of())));
+            previous = row;
+        }
+        return byRecipe;
     }
 
     private Map<UUID, List<Ingredient>> loadIngredients(List<UUID> ids) {
@@ -370,7 +562,7 @@ public class RecipeRepository {
         return jdbc
                 .query(
                         "select recipe_id, position, quantity, unit, name, note, catalog_slug, linked_recipe_id"
-                                + " from recipe_ingredient where recipe_id in ("
+                                + " from recipe_ingredient where option_id is null and recipe_id in ("
                                 + placeholders(ids.size()) + ") order by recipe_id, position",
                         (rs, i) -> Map.entry(
                                 rs.getObject("recipe_id", UUID.class),
@@ -393,8 +585,8 @@ public class RecipeRepository {
     private Map<UUID, List<RecipeStep>> loadSteps(List<UUID> ids) {
         return jdbc
                 .query(
-                        "select recipe_id, position, instruction from recipe_step where recipe_id in ("
-                                + placeholders(ids.size()) + ") order by recipe_id, position",
+                        "select recipe_id, position, instruction from recipe_step where option_id is null"
+                                + " and recipe_id in (" + placeholders(ids.size()) + ") order by recipe_id, position",
                         (rs, i) -> Map.entry(
                                 rs.getObject("recipe_id", UUID.class), new RecipeStep(rs.getString("instruction"))),
                         ids.toArray())
