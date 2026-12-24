@@ -4,9 +4,11 @@ import java.util.List;
 
 /**
  * Calculated per-serving nutrition and, for each ingredient line in order,
- * whether it counted (ADR-0015).
+ * whether it counted (ADR-0015) and what it contributed: its whole amount
+ * as written, not per serving, and {@link Nutrition#UNKNOWN} when it did not
+ * count.
  */
-public record NutritionEstimate(Nutrition perServing, List<LineStatus> lines) {
+public record NutritionEstimate(Nutrition perServing, List<LineStatus> lines, List<Nutrition> ingredientNutrition) {
 
     public enum LineStatus {
         COUNTED,

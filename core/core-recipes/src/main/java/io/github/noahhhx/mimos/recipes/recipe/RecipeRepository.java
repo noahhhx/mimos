@@ -288,35 +288,39 @@ public class RecipeRepository {
         Map<UUID, List<Ingredient>> ingredients = loadIngredients(ids);
         Map<UUID, List<RecipeStep>> steps = loadSteps(ids);
         Map<UUID, List<String>> tags = loadTags(ids);
-        Map<UUID, Nutrition> nutrition = perServing(rows, ingredients);
+        Map<UUID, NutritionEstimate> estimates = estimates(rows, ingredients);
         return rows.stream()
-                .map(row -> new Recipe(
-                        row.id(),
-                        row.ownerId(),
-                        row.createdByProfileId(),
-                        row.slug(),
-                        row.title(),
-                        row.description(),
-                        row.servings(),
-                        row.prepMinutes(),
-                        row.cookMinutes(),
-                        nutrition.getOrDefault(row.id(), Nutrition.UNKNOWN),
-                        row.nutritionSource(),
-                        tags.getOrDefault(row.id(), List.of()),
-                        ingredients.getOrDefault(row.id(), List.of()),
-                        steps.getOrDefault(row.id(), List.of()),
-                        row.createdAt(),
-                        row.updatedAt(),
-                        row.rating()))
+                .map(row -> {
+                    NutritionEstimate estimate = estimates.get(row.id());
+                    return new Recipe(
+                            row.id(),
+                            row.ownerId(),
+                            row.createdByProfileId(),
+                            row.slug(),
+                            row.title(),
+                            row.description(),
+                            row.servings(),
+                            row.prepMinutes(),
+                            row.cookMinutes(),
+                            estimate == null ? Nutrition.UNKNOWN : estimate.perServing(),
+                            row.nutritionSource(),
+                            tags.getOrDefault(row.id(), List.of()),
+                            ingredients.getOrDefault(row.id(), List.of()),
+                            steps.getOrDefault(row.id(), List.of()),
+                            row.createdAt(),
+                            row.updatedAt(),
+                            row.rating(),
+                            estimate == null ? List.of() : estimate.ingredientNutrition());
+                })
                 .toList();
     }
 
     /**
-     * Per-serving nutrition of the rows. The recipes that calculated ones
+     * Nutrition estimates of the rows. The recipes that calculated ones
      * link to are loaded a level of links at a time (rows and lines only),
      * then the catalog entries of all of them at once.
      */
-    private Map<UUID, Nutrition> perServing(List<RecipeRow> rows, Map<UUID, List<Ingredient>> ingredients) {
+    private Map<UUID, NutritionEstimate> estimates(List<RecipeRow> rows, Map<UUID, List<Ingredient>> ingredients) {
         Map<UUID, NutritionCalculator.Node> graph = new HashMap<>();
         List<RecipeRow> level = rows;
         Map<UUID, List<Ingredient>> levelLines = ingredients;
@@ -349,7 +353,7 @@ public class RecipeRepository {
                 .map(Ingredient::catalogSlug)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet()));
-        return NutritionCalculator.perServing(graph, entries);
+        return NutritionCalculator.estimates(graph, entries);
     }
 
     /** The lines of the calculated recipes among {@code ids}: the only lines nutrition reads. */
