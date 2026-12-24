@@ -2448,6 +2448,48 @@ button.ledger-day,
   margin-top: 0;
 }
 
+/* The picker's history filter: at most one is on, and on reads as the accent. */
+.picker-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.picker-filter .button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* A filtered row: title and when last eaten. */
+.picker-results .button:has(.picker-title) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  padding-block: 8px;
+}
+
+.picker-when {
+  font-size: 14px;
+}
+
+.history-facts {
+  width: 100%;
+  margin: 0;
+}
+
+.history-facts dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.history-facts dd {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1.2;
+}
+
 /* Who eats a meal (ADR-0019): one chip per member, filled for a diner. */
 .diners {
   display: flex;

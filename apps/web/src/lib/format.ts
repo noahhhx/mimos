@@ -47,6 +47,11 @@ export function weekdayName(isoDate: string): string {
   return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString(undefined, { weekday: "long", timeZone: "UTC" });
 }
 
+/** "Mon": an ISO date's short weekday. */
+export function shortWeekday(isoDate: string): string {
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" });
+}
+
 /** "Mon 28": an ISO date's short weekday and day of the month. */
 export function shortDayLabel(isoDate: string): string {
   const day = new Date(`${isoDate}T00:00:00Z`);
