@@ -261,8 +261,15 @@ class RecipesModel(
     /** Opens a recipe from the list, or follows an ingredient that is one. */
     fun open(id: RecipeId) = go(route.value.follow(id))
 
-    /** Opens a recipe from another tab, starting a new trail. */
-    fun show(id: RecipeId) = go(RecipeRoute.Recipe(emptyList(), id))
+    /**
+     * Opens a recipe from another tab, starting a new trail. A planned meal opens with its own
+     * [optionIds] picked, none included; opened any other way ([optionIds] null), the recipe keeps
+     * the picks it had.
+     */
+    fun show(id: RecipeId, optionIds: List<String>? = null) {
+        if (optionIds != null) cookBook.choose(id, optionIds)
+        go(RecipeRoute.Recipe(emptyList(), id))
+    }
 
     /** Opens the form for a new recipe. */
     fun newRecipe() = go(RecipeRoute.New)

@@ -2,6 +2,7 @@ package io.github.noahhhx.mimos.recipes
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -16,7 +17,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.github.noahhhx.mimos.api.models.IngredientQuantity
-import io.github.noahhhx.mimos.api.models.RecipeStep
 import io.github.noahhhx.mimos.ui.MimosTheme
 import io.github.noahhhx.mimos.ui.Text
 import io.github.noahhhx.mimos.ui.TickBox
@@ -85,9 +85,31 @@ fun IngredientRow(
     }
 }
 
-/** One step of the method, ticked by tapping its row; a done step is muted and struck through. */
+/**
+ * The name of the option the lines or steps under it came from (ADR-0045): small capitals in the
+ * accent, as the web's `.from`.
+ */
 @Composable
-fun StepRow(number: Int, step: RecipeStep, checked: Boolean, onToggle: () -> Unit) {
+fun FromLabel(name: String, modifier: Modifier = Modifier) {
+    Text(
+        name.uppercase(),
+        modifier,
+        style = MimosTheme.typography.label,
+        color = MimosTheme.colors.accent,
+    )
+}
+
+/**
+ * One step of the method, ticked by tapping its row; a done step is muted and struck through. A
+ * step an option adds names the option above it.
+ */
+@Composable
+fun StepRow(
+    number: Int,
+    step: ViewStep,
+    checked: Boolean,
+    onToggle: () -> Unit,
+) {
     val colors = MimosTheme.colors
     Row(
         Modifier.fillMaxWidth()
@@ -96,14 +118,17 @@ fun StepRow(number: Int, step: RecipeStep, checked: Boolean, onToggle: () -> Uni
         horizontalArrangement = Arrangement.spacedBy(MimosTheme.spacing.s),
     ) {
         Text("$number.", Modifier.width(25.dp), color = colors.muted)
-        Text(
-            step.instruction,
-            style =
-                MimosTheme.typography.body.copy(
-                    textDecoration =
-                        if (checked) TextDecoration.LineThrough else TextDecoration.None
-                ),
-            color = if (checked) colors.muted else colors.fg,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            step.from?.let { FromLabel(it) }
+            Text(
+                step.instruction,
+                style =
+                    MimosTheme.typography.body.copy(
+                        textDecoration =
+                            if (checked) TextDecoration.LineThrough else TextDecoration.None
+                    ),
+                color = if (checked) colors.muted else colors.fg,
+            )
+        }
     }
 }
