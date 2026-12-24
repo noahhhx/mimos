@@ -15,6 +15,7 @@ suggests a cuisine for the week.
 - `plan-week-nav`: `Week of <date>`, with previous and next weeks.
 - `plan-shared-week`: household members see and plan the same week (the `Whose meals` tabs).
 - `plan-country-week`: opt in on Plugins, spin the wheel, choose or change a country.
+- `plan-history`: the picker's `Filter` group (`Longest ago`, `Most often`, `Not logged`, all off on open) and, for a selected planned recipe, the inspector's `Last eaten` / `Eaten` section with its eight-week strip.
 - `plan-fuel`: training-day targets from the fuel profile and intervals.icu.
 
 ## How to get to it (user POV)
@@ -42,6 +43,7 @@ Preconditions:
   "banana"` and no `recipeId`. From outside, run `$S/harness sql "select
   count(*) from meal_plan_entry where created_at > now() - interval '10
   minutes'" --run latest`.
+- **Recipe history.** `$S/harness ui recipe-history`. In a fresh account with recipes logged on past days through the API, it proves the plain picker list, each filter, turning one off, a typed search under a filter, the failed load, and the inspector section before and after `Log`. Screenshots at desktop and 390 px, light and dark, land in the run.
 - **Food search.** `$S/harness ui food-search`. In a fresh account with
   `Fresh egg pasta` and `Salt and pepper chicken` (an egg line), typing
   `egg` in `Pick a meal`, the recipe form's `Ingredient 1 name`, and the
