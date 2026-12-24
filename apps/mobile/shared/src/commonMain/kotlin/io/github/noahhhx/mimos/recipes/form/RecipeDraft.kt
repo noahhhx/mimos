@@ -52,6 +52,7 @@ data class RecipeDraft(
     val fatG: String = "",
     val ingredients: List<IngredientRow> = listOf(IngredientRow()),
     val steps: List<String> = listOf(""),
+    val options: OptionsValues = OptionsValues(),
 )
 
 /** The units the form offers: metric only (ADR-0015), with "" for a count of pieces. */
@@ -93,26 +94,26 @@ fun draftOf(recipe: RecipeDetail?): RecipeDraft {
         proteinG = numberText(recipe.nutrition.proteinG),
         carbsG = numberText(recipe.nutrition.carbsG),
         fatG = numberText(recipe.nutrition.fatG),
-        ingredients =
-            recipe.ingredients
-                .map {
-                    IngredientRow(
-                        quantity = numberText(it.quantity),
-                        unit = metricOrAsWritten(it.unit ?: ""),
-                        name = it.name,
-                        note = it.note ?: "",
-                        link =
-                            when {
-                                !it.recipeId.isNullOrEmpty() -> RowLink.Recipe(it.recipeId)
-                                !it.catalogSlug.isNullOrEmpty() -> RowLink.Entry(it.catalogSlug)
-                                else -> RowLink.Unlinked
-                            },
-                    )
-                }
-                .ifEmpty { listOf(IngredientRow()) },
+        ingredients = recipe.ingredients.map(::rowOf).ifEmpty { listOf(IngredientRow()) },
         steps = recipe.steps.map { it.instruction }.ifEmpty { listOf("") },
+        options = optionsOf(recipe),
     )
 }
+
+/** An ingredient line as typed. */
+internal fun rowOf(line: IngredientQuantity) =
+    IngredientRow(
+        quantity = numberText(line.quantity),
+        unit = metricOrAsWritten(line.unit ?: ""),
+        name = line.name,
+        note = line.note ?: "",
+        link =
+            when {
+                !line.recipeId.isNullOrEmpty() -> RowLink.Recipe(line.recipeId)
+                !line.catalogSlug.isNullOrEmpty() -> RowLink.Entry(line.catalogSlug)
+                else -> RowLink.Unlinked
+            },
+    )
 
 sealed interface CheckedRecipe {
     data class Valid(val input: RecipeInput) : CheckedRecipe
@@ -122,9 +123,10 @@ sealed interface CheckedRecipe {
 }
 
 /**
- * The [RecipeInput] for this form, or every problem with it. Beyond the web's checks, it checks
- * what the web leaves to the browser's own input constraints: whole numbers in range for servings
- * and the times, and typed nutrition of 0 or more.
+ * The [RecipeInput] for this form, or every problem with it. It always sends `optionGroups`, an
+ * empty list for a recipe without options: left out, a server would keep the options a recipe has
+ * (ADR-0045). Beyond the web's checks, it checks what the web leaves to the browser's own input
+ * constraints: whole numbers in range for servings and the times, and typed nutrition of 0 or more.
  */
 fun RecipeDraft.toRecipeInput(): CheckedRecipe {
     val errors = mutableListOf<String>()
@@ -137,28 +139,7 @@ fun RecipeDraft.toRecipeInput(): CheckedRecipe {
     val prep = optionalMinutes(prepMinutes, "Prep minutes", errors)
     val cook = optionalMinutes(cookMinutes, "Cook minutes", errors)
 
-    val lines = mutableListOf<IngredientQuantity>()
-    ingredients.forEachIndexed { index, row ->
-        val name = row.name.trim()
-        val unit = row.unit.trim()
-        val amount = row.quantity.trim()
-        if (name == "" && unit == "" && amount == "") return@forEachIndexed
-        val label = "Ingredient ${index + 1}"
-        if (name == "") errors += "$label needs a name."
-        val quantity = if (amount == "") null else jsNumber(amount)
-        if (quantity != null && !(quantity.isFinite() && quantity > 0)) {
-            errors += "$label's amount must be more than 0, or blank."
-        }
-        lines +=
-            IngredientQuantity(
-                name = name,
-                quantity = quantity,
-                unit = unit.ifEmpty { null },
-                note = row.note.trim().ifEmpty { null },
-                catalogSlug = (row.link as? RowLink.Entry)?.slug,
-                recipeId = (row.link as? RowLink.Recipe)?.id,
-            )
-    }
+    val lines = linesOf(ingredients, { "Ingredient $it" }, errors)
     if (lines.isEmpty()) errors += "Add at least one ingredient."
 
     val instructions = steps.map { it.trim() }.filter { it != "" }.map { RecipeStep(it) }
@@ -179,6 +160,8 @@ fun RecipeDraft.toRecipeInput(): CheckedRecipe {
         }
     }
 
+    val optionGroups = options.toGroupInputs(instructions.size, errors)
+
     if (errors.isNotEmpty() || servingsNumber == null) return CheckedRecipe.Invalid(errors)
     return CheckedRecipe.Valid(
         RecipeInput(
@@ -198,6 +181,7 @@ fun RecipeDraft.toRecipeInput(): CheckedRecipe {
             nutritionSource = nutritionSource,
             ingredients = lines,
             steps = instructions,
+            optionGroups = optionGroups,
         )
     )
 }
@@ -210,7 +194,10 @@ data class EstimateRequest(val input: NutritionEstimateInput, val rows: List<Int
  * until servings is a whole number from 1 to 50. Rows without a name and amounts that are not
  * positive numbers are left out, so a half-typed row never makes the estimate fail.
  */
-fun RecipeDraft.toEstimateInput(): EstimateRequest? {
+fun RecipeDraft.toEstimateInput(): EstimateRequest? = estimateOf(servings, ingredients)
+
+/** The estimate for some rows, the recipe's own or an option's, for a recipe of [servings]. */
+internal fun estimateOf(servings: String, ingredients: List<IngredientRow>): EstimateRequest? {
     val count = wholeNumber(servings)?.takeIf { it in 1..50 } ?: return null
     val rows = mutableListOf<Int>()
     val lines = mutableListOf<IngredientQuantity>()
