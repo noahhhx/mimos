@@ -21,6 +21,7 @@ here, so the two cannot drift apart. Each file is plain JSON.
 | `barcode.json` | What a typed barcode is, the lookup's messages and the product's page, and the ingredient a scanned product becomes and when one already exists | `apps/web/test/barcode.test.ts` and `planned-item.test.ts`; the app's `commonTest` (`BarcodeTest`) |
 | `kitchen.json` | The Kitchen home's greeting by hour, tonight's meal and the heading it goes under, the week's dinners, the plugin thought for an open evening, what is still to buy, and a recipe's total minutes | `apps/web/test/kitchen.test.ts`; the app's `commonTest` (`KitchenRulesTest`) |
 | `fuel.json` | The fuel profile's goals, sexes, and field errors, which fields a 400 names, how a training session reads, the intervals.icu connection's summary, note, and suggestions, and a day's planned calories against its target | `apps/web/test/fuel.test.ts`, `fuel-fields.test.ts`, `intervals-icu.test.ts`, and `plan-ledger.test.ts`; the app's `commonTest` (`FuelRulesTest`) |
+| `recipe-history.json` | How long ago and how often a recipe was eaten reads, the eight-week window and its strip, and the meal picker's list under each history filter | `apps/web/test/recipe-history.test.ts`; the app's `commonTest` (`RecipeHistoryTest`, not yet written) |
 
 A recipe in a case is a sketch: `id` and `title`, with `tags`, `createdAt`,
 and `updatedAt` defaulting to none and `2025-01-01T00:00:00Z`. Expected
