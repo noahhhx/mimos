@@ -59,6 +59,29 @@ private val STEW =
         nutrition = Nutrition(500.0),
     )
 
+/** A recipe with a Toppings group, listed as one with options (ADR-0045). */
+private val PIZZA =
+    RecipeSummary(
+        "r-pizza",
+        "Pizza",
+        "",
+        2,
+        isLibrary = false,
+        createdAt = Instant.parse("2025-01-01T00:00:00Z"),
+        updatedAt = Instant.parse("2025-01-01T00:00:00Z"),
+        tags = emptyList(),
+        nutrition = Nutrition(700.0),
+        hasOptions = true,
+    )
+
+private const val PIZZA_DETAIL =
+    """{"id":"r-pizza","title":"Pizza","description":"","servings":2,"isLibrary":false,
+        "tags":[],"nutrition":{"calories":700},"nutritionSource":"INGREDIENTS",
+        "ingredients":[{"name":"flour"}],"steps":[{"instruction":"Bake."}],"pictures":[],
+        "optionGroups":[{"kind":"PICK_ANY","name":"Toppings","options":[
+          {"id":"pep","name":"Pepperoni","ingredients":[{"name":"pepperoni"}],
+           "ingredientNutrition":[{"calories":330}],"steps":[],"nutrition":{"calories":165}}]}]}"""
+
 /** A person's log, kept as the API would, with what each list read and write was sent. */
 private class LogServer {
     val logs = mutableListOf<MealLog>()
@@ -70,6 +93,7 @@ private class LogServer {
     /** Each day's target calories while targets are on; [failFuel] makes the read fail. */
     var targets = mapOf<LocalDate, Int>()
     var failFuel = false
+    var failPizza = false
 
     val engine = MockEngine { request ->
         val json = headersOf(HttpHeaders.ContentType, "application/json")
@@ -156,11 +180,14 @@ private class LogServer {
                         "basis":"PER_100_G","servingSize":8,"nutrition":{"calories":260}}""",
                     headers = json,
                 )
+            path == "/api/v1/recipes/r-pizza" ->
+                if (failPizza) respondError(HttpStatusCode.InternalServerError)
+                else respond(PIZZA_DETAIL, headers = json)
             path == "/api/v1/recipes" ->
                 respond(
                     MimosJson.encodeToString(
                         ListSerializer(RecipeSummary.serializer()),
-                        listOf(STEW),
+                        listOf(STEW, PIZZA),
                     ),
                     headers = json,
                 )
@@ -367,7 +394,7 @@ class LogModelTest {
             model.opened()
             model.loaded()
             val withoutCatalog = model.choices.first { it.recipes.isNotEmpty() }
-            assertEquals(listOf(STEW), withoutCatalog.recipes)
+            assertEquals(listOf(STEW, PIZZA), withoutCatalog.recipes)
             assertTrue(withoutCatalog.ingredients.isEmpty())
 
             server.failCatalog = false
@@ -397,5 +424,72 @@ class LogModelTest {
         assertEquals("Yeast Extract (Marmite)", whatText(form.what))
         assertEquals(AmountFields("8", "g"), form.amount)
         assertEquals(null, model.scanner.scan.value)
+    }
+
+    @Test
+    fun `a recipe with options is read to offer them, and logs with the picked ones`() = runTest {
+        val server = LogServer()
+        val model = model(server)
+        model.opened()
+        model.loaded()
+
+        model.pick(LogWhat.Recipe(PIZZA))
+        assertEquals(LogOptions.Loading, model.form.value.options)
+        assertEquals(null, model.form.value.body(THURSDAY), "its total would leave them out")
+        val read = model.form.first { it.options is LogOptions.Loaded }
+        assertEquals(
+            "Comes to 700 kcal.",
+            describeTotal(read.total(read.what as LogWhat.Recipe, 1.0)),
+        )
+
+        model.chooseOptions(listOf("pep"))
+        val picked = model.form.value
+        assertEquals(
+            "Comes to 865 kcal.",
+            describeTotal(picked.total(picked.what as LogWhat.Recipe, 1.0)),
+        )
+        model.add()
+        model.adding.first { !it }
+
+        assertEquals(listOf("pep"), server.created.single().optionIds)
+        assertEquals("r-pizza", server.created.single().recipeId)
+        assertEquals(emptyList(), model.form.value.optionIds, "the form clears")
+        assertEquals(LogOptions.None, model.form.value.options)
+    }
+
+    @Test
+    fun `a recipe without options logs without reading it or sending any`() = runTest {
+        val server = LogServer()
+        val model = model(server)
+        model.opened()
+        model.loaded()
+
+        model.pick(LogWhat.Recipe(STEW))
+        assertEquals(LogOptions.None, model.form.value.options)
+        model.add()
+        model.adding.first { !it }
+
+        assertEquals(null, server.created.single().optionIds)
+    }
+
+    @Test
+    fun `options that failed to load are read again on retry, and typing drops them`() = runTest {
+        val server = LogServer().apply { failPizza = true }
+        val model = model(server)
+        model.opened()
+        model.loaded()
+
+        model.pick(LogWhat.Recipe(PIZZA))
+        model.form.first { it.options == LogOptions.Failed }
+        assertEquals(null, model.form.value.body(THURSDAY))
+
+        server.failPizza = false
+        model.retryOptions()
+        model.form.first { it.options is LogOptions.Loaded }
+
+        model.chooseOptions(listOf("pep"))
+        model.type("Toast")
+        assertEquals(LogOptions.None, model.form.value.options)
+        assertEquals(emptyList(), model.form.value.optionIds)
     }
 }

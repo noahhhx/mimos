@@ -9,9 +9,13 @@ import io.github.noahhhx.mimos.api.models.DailyLogSummary
 import io.github.noahhhx.mimos.api.models.FuelTarget
 import io.github.noahhhx.mimos.api.models.MealLog
 import io.github.noahhhx.mimos.api.models.MealType
+import io.github.noahhhx.mimos.api.models.Nutrition
+import io.github.noahhhx.mimos.api.models.RecipeDetail
 import io.github.noahhhx.mimos.api.models.RecipeSummary
 import io.github.noahhhx.mimos.barcode.ScanModel
 import io.github.noahhhx.mimos.plan.mondayOf
+import io.github.noahhhx.mimos.recipes.hasOptions
+import io.github.noahhhx.mimos.recipes.withOptions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -50,6 +54,18 @@ sealed interface LogWeekState {
     data object Failed : LogWeekState
 }
 
+/** The options of the recipe picked into What, when it has any (ADR-0045). */
+sealed interface LogOptions {
+    /** No recipe, or one without options. */
+    data object None : LogOptions
+
+    data object Loading : LogOptions
+
+    data object Failed : LogOptions
+
+    data class Loaded(val recipe: RecipeDetail) : LogOptions
+}
+
 /** The "Log something else" form, as typed. */
 data class LogForm(
     val what: LogWhat = LogWhat.Custom(""),
@@ -57,8 +73,22 @@ data class LogForm(
     val servings: String = "1",
     val nutrition: NutritionFields = NutritionFields(),
     val amount: AmountFields = AmountFields("100", "g"),
+    val options: LogOptions = LogOptions.None,
+    val optionIds: List<String> = emptyList(),
 ) {
-    fun body(date: LocalDate) = logBody(what, date, mealType, servings, nutrition, amount)
+    /** A recipe with options is not logged until they are read: the total would leave them out. */
+    fun body(date: LocalDate) =
+        if (what is LogWhat.Recipe && hasOptions(what.recipe) && options !is LogOptions.Loaded) null
+        else logBody(what, date, mealType, servings, nutrition, amount, optionIds)
+
+    /** What the servings add to the day, with the picked options counted in. */
+    fun total(recipe: LogWhat.Recipe, servings: Double): Nutrition? {
+        val picked = (options as? LogOptions.Loaded)?.recipe?.withOptions(optionIds)?.nutrition
+        return recipeTotal(
+            if (picked == null) recipe.recipe else recipe.recipe.copy(nutrition = picked),
+            servings,
+        )
+    }
 }
 
 /** What the What search searches: the household's and the library's recipes, and the catalog. */
@@ -121,6 +151,7 @@ class LogModel(
     private var weekJob: Job? = null
     private var choicesJob: Job? = null
     private var choicesLoaded = false
+    private var optionsJob: Job? = null
     private val jobs = mutableListOf<Job>()
 
     /**
@@ -169,13 +200,66 @@ class LogModel(
     }
 
     /** Typing makes a custom log, so typing over a picked recipe's title unpicks it. */
-    fun type(text: String) = mutableForm.update { it.copy(what = typeWhat(text)) }
+    fun type(text: String) {
+        optionsJob?.cancel()
+        mutableForm.update {
+            it.copy(what = typeWhat(text), options = LogOptions.None, optionIds = emptyList())
+        }
+    }
 
-    /** A picked food starts at its default amount, a picked recipe at one serving. */
-    fun pick(picked: LogWhat) = mutableForm.update { form ->
-        val food = measuredOf(picked)
-        if (food != null) form.copy(what = picked, amount = defaultAmount(food))
-        else form.copy(what = picked, servings = "1")
+    /**
+     * A picked food starts at its default amount, a picked recipe at one serving, and a recipe with
+     * options is read, to offer them, with none picked.
+     */
+    fun pick(picked: LogWhat) {
+        optionsJob?.cancel()
+        val offered = picked is LogWhat.Recipe && hasOptions(picked.recipe)
+        mutableForm.update { form ->
+            val food = measuredOf(picked)
+            val next =
+                if (food != null) form.copy(what = picked, amount = defaultAmount(food))
+                else form.copy(what = picked, servings = "1")
+            next.copy(
+                options = if (offered) LogOptions.Loading else LogOptions.None,
+                optionIds = emptyList(),
+            )
+        }
+        if (picked is LogWhat.Recipe && offered) loadOptions(picked.recipe.id)
+    }
+
+    /**
+     * The picks that follow a tap on
+     * [RecipeChoices][io.github.noahhhx.mimos.recipes.RecipeChoices].
+     */
+    fun chooseOptions(optionIds: List<String>) = mutableForm.update {
+        it.copy(optionIds = optionIds)
+    }
+
+    /** Reads the picked recipe again after its options failed to load. */
+    fun retryOptions() {
+        val what = form.value.what as? LogWhat.Recipe ?: return
+        mutableForm.update { it.copy(options = LogOptions.Loading) }
+        loadOptions(what.recipe.id)
+    }
+
+    private fun loadOptions(recipeId: String) {
+        optionsJob?.cancel()
+        optionsJob = scope.launch {
+            val read =
+                try {
+                    LogOptions.Loaded(recipes().getRecipe(recipeId).body())
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    LogOptions.Failed
+                }
+            // Another pick may have come meanwhile.
+            mutableForm.update { form ->
+                if ((form.what as? LogWhat.Recipe)?.recipe?.id == recipeId)
+                    form.copy(options = read)
+                else form
+            }
+        }
     }
 
     fun chooseMeal(mealType: MealType) = mutableForm.update { it.copy(mealType = mealType) }
@@ -205,6 +289,8 @@ class LogModel(
                         what = LogWhat.Custom(""),
                         servings = "1",
                         nutrition = NutritionFields(),
+                        options = LogOptions.None,
+                        optionIds = emptyList(),
                     )
                 }
                 load()
@@ -313,6 +399,8 @@ class LogModel(
         weekJob = null
         choicesJob?.cancel()
         choicesJob = null
+        optionsJob?.cancel()
+        optionsJob = null
         choicesLoaded = false
         jobs.forEach { it.cancel() }
         jobs.clear()

@@ -44,6 +44,7 @@ private class LogBodyCase(
     val servings: String = "1",
     val nutrition: TypedNutrition? = null,
     val amount: TypedAmount? = null,
+    val optionIds: List<String> = emptyList(),
     val expected: MealLogInput? = null,
     val logsNothing: Boolean = false,
     val description: String? = null,
@@ -162,10 +163,34 @@ class LogRulesTest {
                     } ?: NutritionFields(),
                     case.amount?.let { AmountFields(it.quantity, it.unit) }
                         ?: AmountFields("1", "g"),
+                    case.optionIds,
                 )
             if (case.logsNothing) assertEquals(null, body, case.about)
             case.expected?.let { assertEquals(it, body, case.about) }
             case.description?.let { assertEquals(it, body?.description, case.about) }
+        }
+    }
+
+    @Test
+    fun `a food or a custom meal never sends option ids, as the API refuses them`() {
+        for (what in
+            listOf(
+                typeWhat("Toast"),
+                LogWhat.Ingredient(cases.ingredients.getValue("sugar")),
+                LogWhat.Product(cases.products.getValue("marmite")),
+            )) {
+            val body =
+                logBody(
+                    what,
+                    cases.date,
+                    MealType.SNACK,
+                    "1",
+                    NutritionFields(),
+                    measuredOf(what)?.let(::defaultAmount) ?: AmountFields("1", "g"),
+                    listOf("o-1"),
+                )
+            assertEquals(null, body?.optionIds, whatText(what))
+            assertEquals(true, body != null, whatText(what))
         }
     }
 
