@@ -1,6 +1,7 @@
 package io.github.noahhhx.mimos.plan
 
 import io.github.noahhhx.mimos.api.models.CatalogIngredient
+import io.github.noahhhx.mimos.api.models.MealPlanEntry
 import io.github.noahhhx.mimos.api.models.MealType
 import io.github.noahhhx.mimos.api.models.RecipeHistory
 import io.github.noahhhx.mimos.api.models.RecipeSummary
@@ -107,3 +108,11 @@ fun pickerOptions(
     val listed = found.map { LogWhat.Recipe(it) } + foods
     return if (typed) listed.take(PICKER_LIMIT) else listed
 }
+
+/** The weekdays each recipe the caller eats is planned on in [entries], like "Mon", in order. */
+fun plannedDays(entries: List<MealPlanEntry>): Map<String, List<String>> =
+    entries
+        .filter { it.recipeId != null && it.eatenByYou() }
+        .sortedBy { it.date }
+        .groupBy({ it.recipeId!! }, { dayLabel(it.date).substringBefore(' ') })
+        .mapValues { it.value.distinct() }

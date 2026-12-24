@@ -517,6 +517,12 @@ private fun MealInspector(
                 }
             }
         }
+        if (what is PlannedWhat.Recipe) {
+            val history by model.history.collectAsState()
+            (history as? HistoryState.Loaded)?.let {
+                HistorySection(it.byRecipe[what.recipeId], model.dateToday(), gutter)
+            }
+        }
         if (entry.eatenByYou()) LogAction(model, entry, gutter)
         error?.let { Notice(it, gutter) }
         Button(
@@ -783,6 +789,11 @@ private fun Picker(model: PlanModel, slot: PlanRoute.Pick) {
     val picker by model.picker.collectAsState()
     val error by model.error.collectAsState()
     val busy by model.busy.collectAsState()
+    val history by model.history.collectAsState()
+    val week by model.week.collectAsState()
+    val planned =
+        remember(week) { plannedDays((week as? WeekState.Loaded)?.week?.entries.orEmpty()) }
+    val today = model.dateToday()
     val title = "${mealLabel(slot.mealType)} · ${dayLabel(slot.date)}"
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -809,6 +820,25 @@ private fun Picker(model: PlanModel, slot: PlanRoute.Pick) {
             )
         }
         item(key = "scan") { ScanButton(model.scanner, gutter) }
+        item(key = "filter") {
+            Column(gutter, verticalArrangement = Arrangement.spacedBy(MimosTheme.spacing.s)) {
+                Label("Filter")
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(MimosTheme.spacing.s),
+                    verticalArrangement = Arrangement.spacedBy(MimosTheme.spacing.s),
+                ) {
+                    for (filter in HistoryFilter.entries) {
+                        val on = picker.filter == filter
+                        Button(
+                            filter.label,
+                            { model.chooseFilter(filter) },
+                            kind = if (on) ButtonKind.Primary else ButtonKind.Secondary,
+                            pressed = on,
+                        )
+                    }
+                }
+            }
+        }
         error?.let { message -> item(key = "error") { Notice(message, gutter) } }
         val adding = picker.adding
         val results = picker.results
@@ -825,6 +855,8 @@ private fun Picker(model: PlanModel, slot: PlanRoute.Pick) {
                         modifier = gutter,
                     )
                 }
+            picker.filter != null && history is HistoryState.Failed ->
+                item(key = "history-failed") { Notice("Could not load your food log.", gutter) }
             results == null ->
                 item(key = "searching") {
                     Text("Searching…", gutter, color = MimosTheme.colors.muted)
@@ -839,11 +871,26 @@ private fun Picker(model: PlanModel, slot: PlanRoute.Pick) {
                         is LogWhat.Recipe -> {
                             val recipe = option.recipe
                             val whose = if (recipe.isLibrary) " · library" else ""
-                            ListRow(
-                                recipe.title,
-                                detail = "${formatServings(recipe.servings.toDouble())}$whose",
-                                onClick = { if (!busy) model.plan(recipe) },
-                            )
+                            val detail = "${formatServings(recipe.servings.toDouble())}$whose"
+                            if (picker.filter == null) {
+                                ListRow(
+                                    recipe.title,
+                                    detail = detail,
+                                    onClick = {
+                                        if (!busy) model.plan(recipe)
+                                    },
+                                )
+                            } else {
+                                val days = planned[recipe.id]?.joinToString(", ")
+                                HistoryRow(
+                                    recipe,
+                                    detail + (days?.let { " · Planned $it" } ?: ""),
+                                    (history as? HistoryState.Loaded)?.byRecipe?.get(recipe.id),
+                                    today,
+                                ) {
+                                    if (!busy) model.plan(recipe)
+                                }
+                            }
                         }
                         is LogWhat.Ingredient -> {
                             val food = option.entry
