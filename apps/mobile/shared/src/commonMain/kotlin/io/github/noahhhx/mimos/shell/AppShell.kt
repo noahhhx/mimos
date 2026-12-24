@@ -58,8 +58,8 @@ import io.github.noahhhx.mimos.ui.ThemeModel
 class ShellActions(
     val onSignOut: () -> Unit,
     val onChangeInstance: () -> Unit,
-    /** Shows a planned recipe in the Recipes tab. */
-    val onOpenRecipe: (String) -> Unit,
+    /** Shows a planned recipe, with the options it is planned with, in the Recipes tab. */
+    val onOpenRecipe: (String, List<String>) -> Unit,
     /** The Plan tab's picker for tonight's dinner. */
     val onPlanTonight: () -> Unit,
     /** The Plan tab at a planned meal. */

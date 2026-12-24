@@ -34,9 +34,13 @@ import io.github.noahhhx.mimos.plan.dayLabel
 import io.github.noahhhx.mimos.plan.name
 import io.github.noahhhx.mimos.plan.weekdayName
 import io.github.noahhhx.mimos.plan.what
+import io.github.noahhhx.mimos.recipes.FromLabel
 import io.github.noahhhx.mimos.recipes.countedName
 import io.github.noahhhx.mimos.recipes.form.numberText
 import io.github.noahhhx.mimos.recipes.formatQuantity
+import io.github.noahhhx.mimos.recipes.plannedOptionIds
+import io.github.noahhhx.mimos.recipes.plannedOptionNames
+import io.github.noahhhx.mimos.recipes.withOptions
 import io.github.noahhhx.mimos.ui.Button
 import io.github.noahhhx.mimos.ui.ButtonKind
 import io.github.noahhhx.mimos.ui.ErrorState
@@ -53,7 +57,7 @@ import kotlinx.datetime.LocalDate
 
 /** Where the home's links go: each block leads to its own tab. */
 class KitchenActions(
-    val onOpenRecipe: (String) -> Unit,
+    val onOpenRecipe: (String, List<String>) -> Unit,
     /** The Plan tab's picker for tonight's dinner. */
     val onPlanTonight: () -> Unit,
     /** The Plan tab at this meal, to change or remove it. */
@@ -118,6 +122,9 @@ private fun Tonight(
         val entry = tonight.entry
         val what = entry.what()
         Text(entry.name(), style = MimosTheme.typography.heading)
+        // A recipe planned with options names them, and counts them in its kcal (ADR-0045).
+        val picks = plannedOptionNames(entry)
+        if (picks.isNotEmpty()) FromLabel(picks)
         if (what is PlannedWhat.Recipe) {
             when (val current = recipe) {
                 Block.Failed -> Notice("Could not load the recipe.", Modifier.fillMaxWidth())
@@ -126,7 +133,11 @@ private fun Tonight(
                         if (current.value.description.isNotBlank()) {
                             Text(current.value.description, color = MimosTheme.colors.muted)
                         }
-                        Facts(current.value, entry.servings)
+                        Facts(
+                            current.value,
+                            current.value.withOptions(plannedOptionIds(entry)).nutrition.calories,
+                            entry.servings,
+                        )
                     }
                 Block.Loading -> {}
             }
@@ -135,20 +146,23 @@ private fun Tonight(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
             if (what is PlannedWhat.Recipe) {
-                Button("Start cooking", { actions.onOpenRecipe(what.recipeId) })
+                Button(
+                    "Start cooking",
+                    { actions.onOpenRecipe(what.recipeId, plannedOptionIds(entry)) },
+                )
             }
             Button("Swap meal", { actions.onSwapMeal(entry) }, kind = ButtonKind.Secondary)
         }
     }
 }
 
-/** Tonight's minutes, servings, and kcal per serving, each shown only when known. */
+/** Tonight's minutes, servings, and [calories] per serving, each shown only when known. */
 @Composable
-private fun Facts(recipe: RecipeDetail, servings: Double) {
+private fun Facts(recipe: RecipeDetail, calories: Double?, servings: Double) {
     val facts = buildList {
         totalMinutes(recipe.prepMinutes, recipe.cookMinutes)?.let { add("$it" to "minutes") }
         add(numberText(servings) to if (servings == 1.0) "serving" else "servings")
-        recipe.nutrition.calories?.let { add("${it.roundToInt()}" to "kcal each") }
+        calories?.let { add("${it.roundToInt()}" to "kcal each") }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(MimosTheme.spacing.xl)) {
         for ((value, unit) in facts) {
@@ -289,7 +303,7 @@ private fun ThisWeek(
                         if (recipeId == null) Modifier
                         else
                             Modifier.clickable(role = Role.Button) {
-                                actions.onOpenRecipe(recipeId)
+                                actions.onOpenRecipe(recipeId, plannedOptionIds(dinner))
                             }
                     )
                     .padding(horizontal = spacing.page, vertical = spacing.s)

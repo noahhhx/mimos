@@ -249,10 +249,10 @@ class AppModel(
         household.openJoin(invite)
     }
 
-    /** Shows a planned recipe in the Recipes tab. */
-    fun openRecipe(recipeId: String) {
+    /** Shows a planned recipe in the Recipes tab, with the options it is planned with picked. */
+    fun openRecipe(recipeId: String, optionIds: List<String>) {
         shell.go(Destination.Recipes)
-        recipes.show(RecipeId(recipeId))
+        recipes.show(RecipeId(recipeId), optionIds)
     }
 
     /** The Plan tab's picker for tonight's dinner. */
