@@ -14,6 +14,7 @@ import io.github.noahhhx.mimos.planning.plan.PlanNote;
 import io.github.noahhhx.mimos.planning.plan.PlanNoteService;
 import io.github.noahhhx.mimos.planning.plan.PlannedItem;
 import io.github.noahhhx.mimos.planning.plan.PlannedMeal;
+import io.github.noahhhx.mimos.planning.plan.PlannedOption;
 import io.github.noahhhx.mimos.planning.shopping.ShoppingList;
 import io.github.noahhhx.mimos.planning.shopping.ShoppingListService;
 import io.github.noahhhx.mimos.recipes.collection.RecipeCollection;
@@ -21,6 +22,7 @@ import io.github.noahhhx.mimos.recipes.collection.RecipeCollectionService;
 import io.github.noahhhx.mimos.recipes.recipe.IngredientService;
 import io.github.noahhhx.mimos.recipes.recipe.Nutrition;
 import io.github.noahhhx.mimos.recipes.recipe.Recipe;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeOptionGroup;
 import io.github.noahhhx.mimos.recipes.recipe.RecipePictureService;
 import io.github.noahhhx.mimos.recipes.recipe.RecipeService;
 import java.math.BigDecimal;
@@ -51,6 +53,8 @@ import org.openapitools.model.ExportedShoppingList;
 import org.openapitools.model.ExportedShoppingListItem;
 import org.openapitools.model.ExportedTrainingSession;
 import org.openapitools.model.PlannedFoodInput;
+import org.openapitools.model.RecipeOptionGroupInput;
+import org.openapitools.model.RecipeOptionInput;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -202,6 +206,9 @@ public class AccountExporter {
                 .steps(recipe.steps().stream()
                         .map(step -> new org.openapitools.model.RecipeStep().instruction(step.instruction()))
                         .toList())
+                .optionGroups(recipe.optionGroups().stream()
+                        .map(AccountExporter::toExported)
+                        .toList())
                 .pictures(pictures.list(recipe.id()).stream()
                         .map(picture -> new ExportedRecipePicture()
                                 .data(pictures.content(householdId, recipe.id(), picture.id())
@@ -210,6 +217,25 @@ public class AccountExporter {
                 .rating(recipe.rating())
                 .createdAt(toOffset(recipe.createdAt()))
                 .updatedAt(toOffset(recipe.updatedAt()));
+    }
+
+    /** A group as the document keeps it: each option's id is its key for the planned meals that picked it. */
+    private static RecipeOptionGroupInput toExported(RecipeOptionGroup group) {
+        return new RecipeOptionGroupInput()
+                .kind(org.openapitools.model.RecipeOptionGroupKind.valueOf(
+                        group.kind().name()))
+                .name(group.name())
+                .options(group.options().stream()
+                        .map(option -> new RecipeOptionInput()
+                                .id(option.id())
+                                .name(option.name())
+                                .ingredients(RecipeApiMapper.toApiIngredients(option.ingredients()))
+                                .steps(option.steps().stream()
+                                        .map(step -> new org.openapitools.model.RecipeOptionStep()
+                                                .afterStep(step.afterStep())
+                                                .instruction(step.instruction()))
+                                        .toList()))
+                        .toList());
     }
 
     private ExportedRecipeCollection toExported(
@@ -256,7 +282,10 @@ public class AccountExporter {
                             switch (entry.item()) {
                                 case PlannedItem.Recipe recipe ->
                                     exported.recipeId(ownedIds.contains(recipe.recipeId()) ? recipe.recipeId() : null)
-                                            .librarySlug(librarySlugs.get(recipe.recipeId()));
+                                            .librarySlug(librarySlugs.get(recipe.recipeId()))
+                                            .optionIds(entry.options().stream()
+                                                    .map(PlannedOption::id)
+                                                    .toList());
                                 case PlannedItem.Food food ->
                                     exported.food(new PlannedFoodInput()
                                             .catalogSlug(food.catalogSlug())
