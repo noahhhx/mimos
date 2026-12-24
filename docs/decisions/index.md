@@ -48,6 +48,7 @@ right at the time.
 | [ADR-0041](adr-0041-java-25.md)                                   | Java 25                                          |
 | [ADR-0042](adr-0042-edit-shopping-list-items.md)                  | Change and remove shopping list items            |
 | [ADR-0043](adr-0043-observability.md)                             | Opt-in observability for operators               |
+| [ADR-0044](adr-0044-recipe-history.md)                            | When a recipe was last eaten, while planning     |
 
 New ADRs are sequential: `adr-NNNN-title.md`, with the numbering in this
 index. Once accepted, an ADR is never rewritten — superseding decisions get

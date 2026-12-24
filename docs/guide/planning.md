@@ -53,6 +53,27 @@ A planned food works like any meal: **Log** logs your share, the
 it, and the [shopping list](shopping-list.md) lists it by name and
 amount.
 
+## What you've eaten lately
+
+The picker can list recipes by what's in your [food log](log.md). Choose
+one of:
+
+- **Longest ago**: what you've had at this meal, starting with what you
+  haven't eaten for longest.
+- **Most often**: the same recipes, starting with the ones you ate most in
+  the last eight weeks.
+- **Not logged**: recipes tagged with this meal, such as `dinner`, that
+  you have never logged.
+
+Each recipe shows when you last ate it. Choose the same button again to go
+back to the full list. Searching looks through every recipe, not only this
+meal's. Under **Not logged**, it finds only recipes you have never logged.
+
+Select a planned recipe to see when you last ate that one.
+
+Only recipes you log count, once a day at most. Your household's logs, and
+foods that aren't recipes, don't.
+
 ## Changing a planned meal
 
 Select a meal. Its details show its name, linked to the recipe, and:
