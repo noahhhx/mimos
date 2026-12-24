@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -49,8 +50,23 @@ final class NutritionCalculator {
         }
     }
 
+    /** An option's lines, which are calculated whatever the recipe's own source is (ADR-0045). */
+    record OptionLines(UUID id, List<Ingredient> lines) {}
+
     /** A recipe as far as its per-serving nutrition goes. */
-    record Node(int servings, NutritionSource source, Nutrition typed, List<Ingredient> lines) {}
+    record Node(
+            int servings, NutritionSource source, Nutrition typed, List<Ingredient> lines, List<OptionLines> options) {
+
+        /** The lines whose links the calculation reads: the recipe's own when calculated, and its options'. */
+        Stream<Ingredient> linesRead() {
+            return Stream.concat(
+                    source == NutritionSource.INGREDIENTS ? lines.stream() : Stream.empty(),
+                    options.stream().flatMap(option -> option.lines().stream()));
+        }
+    }
+
+    /** What each recipe holds per serving, and what each option adds per serving of its recipe. */
+    record Estimates(Map<UUID, NutritionEstimate> recipes, Map<UUID, NutritionEstimate> options) {}
 
     static NutritionEstimate estimate(List<Ingredient> lines, int servings, Links links) {
         List<LineStatus> statuses = new ArrayList<>();
@@ -114,14 +130,22 @@ final class NutritionCalculator {
     }
 
     /**
-     * The estimate of every recipe in {@code recipes}, which must
-     * hold each recipe a calculated one among them links to; {@code catalog}
-     * holds the entries their lines link to.
+     * The estimates of every recipe in {@code recipes}, which must
+     * hold each recipe their lines link to; {@code catalog} holds the
+     * entries their lines link to. A linked recipe counts as written, so
+     * options are worked out after the recipes and never take part in a walk.
      */
-    static Map<UUID, NutritionEstimate> estimates(Map<UUID, Node> recipes, Map<String, CatalogIngredient> catalog) {
+    static Estimates estimates(Map<UUID, Node> recipes, Map<String, CatalogIngredient> catalog) {
         Walk walk = new Walk(recipes, catalog);
         recipes.keySet().forEach(walk::estimate);
-        return walk.done;
+        Map<UUID, NutritionEstimate> options = new HashMap<>();
+        recipes.values()
+                .forEach(node -> node.options()
+                        .forEach(option -> options.put(
+                                option.id(),
+                                NutritionCalculator.estimate(
+                                        option.lines(), node.servings(), walk.linksOf(option.lines())))));
+        return new Estimates(walk.done, options);
     }
 
     /** A memoised depth-first walk of the recipes' links. */
@@ -150,23 +174,27 @@ final class NutritionCalculator {
             }
             NutritionEstimate result = new NutritionEstimate(node.typed(), List.of(), List.of());
             if (node.source() == NutritionSource.INGREDIENTS) {
-                Map<UUID, LinkedRecipe> linked = new HashMap<>();
-                for (Ingredient line : node.lines()) {
-                    UUID recipeId = line.recipeId();
-                    if (recipeId != null) {
-                        Node target = recipes.get(recipeId);
-                        linked.put(
-                                recipeId,
-                                new LinkedRecipe(
-                                        target == null ? 1 : target.servings(),
-                                        estimate(recipeId).perServing()));
-                    }
-                }
-                result = NutritionCalculator.estimate(node.lines(), node.servings(), new Links(catalog, linked));
+                result = NutritionCalculator.estimate(node.lines(), node.servings(), linksOf(node.lines()));
             }
             walking.remove(id);
             done.put(id, result);
             return result;
+        }
+
+        Links linksOf(List<Ingredient> lines) {
+            Map<UUID, LinkedRecipe> linked = new HashMap<>();
+            for (Ingredient line : lines) {
+                UUID recipeId = line.recipeId();
+                if (recipeId != null) {
+                    Node target = recipes.get(recipeId);
+                    linked.put(
+                            recipeId,
+                            new LinkedRecipe(
+                                    target == null ? 1 : target.servings(),
+                                    estimate(recipeId).perServing()));
+                }
+            }
+            return new Links(catalog, linked);
         }
     }
 

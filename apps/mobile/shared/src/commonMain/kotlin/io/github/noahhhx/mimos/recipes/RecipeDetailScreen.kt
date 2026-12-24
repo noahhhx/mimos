@@ -179,7 +179,11 @@ private fun LoadedRecipe(
     val sharing by model.sharing.collectAsState()
     var servings by remember(recipe.id) { mutableStateOf(recipe.servings) }
     var confirmDelete by remember { mutableStateOf(false) }
-    val ticks = (states[id] ?: CookState()).within(recipe.ingredients.size, recipe.steps.size)
+    val ticks = states[id] ?: CookState()
+    // What the recipe is with its picks: the picks that stand, and what they add (ADR-0045).
+    val groups = groupsOf(recipe)
+    val picked = pickedIds(groups, ticks.options)
+    val view = remember(recipe, picked) { recipe.withOptions(picked) }
     val gutter = Modifier.padding(horizontal = spacing.page)
     val origin = webOrigin.trimEnd('/')
 
@@ -261,11 +265,20 @@ private fun LoadedRecipe(
             )
         }
 
+        if (groups.isNotEmpty()) {
+            RecipeChoices(
+                groups,
+                picked,
+                onChange = { model.cookBook.choose(id, it) },
+                modifier = gutter,
+            )
+        }
+
         Column {
             Tabs(
                 listOf(
-                    "Ingredients · ${recipe.ingredients.size}",
-                    "Method · ${recipe.steps.size}",
+                    "Ingredients · ${view.ingredients.size}",
+                    "Method · ${view.steps.size}",
                 ),
                 selected = shown.ordinal,
                 onSelect = { onShow(CookList.entries[it]) },
@@ -303,29 +316,33 @@ private fun LoadedRecipe(
                             )
                         }
                     }
-                    recipe.ingredients.forEachIndexed { index, ingredient ->
+                    view.ingredients.forEachIndexed { index, ingredient ->
+                        // An option's lines come under its name, once.
+                        ingredient.from
+                            ?.takeIf { it != view.ingredients.getOrNull(index - 1)?.from }
+                            ?.let { FromLabel(it, gutter.padding(top = spacing.s)) }
                         IngredientRow(
-                            ingredient,
-                            checked = index in ticks.ingredients,
-                            onToggle = { model.cookBook.toggleIngredient(id, index) },
+                            ingredient.line,
+                            checked = ingredient.key in ticks.ingredients,
+                            onToggle = { model.cookBook.toggleIngredient(id, ingredient.key) },
                             onFollow = model::open,
                             factor = servings.toDouble() / recipe.servings,
                         )
                     }
                 } else {
-                    recipe.steps.forEachIndexed { index, step ->
+                    view.steps.forEachIndexed { index, step ->
                         StepRow(
                             number = index + 1,
                             step = step,
-                            checked = index in ticks.steps,
-                            onToggle = { model.cookBook.toggleStep(id, index) },
+                            checked = step.key in ticks.steps,
+                            onToggle = { model.cookBook.toggleStep(id, step.key) },
                         )
                     }
                 }
             }
         }
 
-        if (recipe.nutrition.isKnown()) {
+        if (view.nutrition.isKnown()) {
             Column(
                 gutter.padding(top = spacing.s),
                 verticalArrangement = Arrangement.spacedBy(spacing.s),
@@ -335,7 +352,7 @@ private fun LoadedRecipe(
                     style = type.subheading,
                     modifier = Modifier.semantics { heading() },
                 )
-                PerServing(recipe.nutrition)
+                PerServing(view.nutrition)
                 if (recipe.nutritionSource == NutritionSource.INGREDIENTS) {
                     Text(
                         "Calculated from the ingredients.",

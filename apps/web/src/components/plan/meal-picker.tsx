@@ -4,22 +4,26 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 import {
   createIngredient,
+  getRecipe,
   listLibraryRecipes,
   listMyRecipes,
   type CatalogIngredient,
   type FoodProduct,
   type MealPlanEntryInput,
+  type RecipeDetail,
   type RecipeHistory,
   type RecipeSummary,
 } from "@mimos/api-client";
 
 import type { RecipeHistoryState } from "@/components/plan/use-recipe-history";
 import { NewIngredient } from "@/components/new-ingredient";
+import { RecipeChoices } from "@/components/recipe-choices";
 import { ScanBarcode } from "@/components/scan-barcode";
 import { apiClient } from "@/lib/api";
 import { defaultServings } from "@/lib/diners";
-import { type MEAL_TYPES, dayLabel, mealLabel, recipeFacts } from "@/lib/format";
+import { type MEAL_TYPES, dayLabel, knownKcal, mealLabel, recipeFacts } from "@/lib/format";
 import { type HistoryFilter, agoText, pickerOptions } from "@/lib/recipe-history";
+import { groupsOf, hasOptions, withOptions } from "@/lib/recipe-options";
 import {
   type UnitSymbol,
   type WhatOption,
@@ -37,7 +41,10 @@ import {
 } from "@/lib/planned-item";
 
 export type PlanSlot = { date: string; mealType: (typeof MEAL_TYPES)[number] };
-export type PlanItem = Pick<MealPlanEntryInput, "recipeId" | "food" | "servings">;
+export type PlanItem = Pick<MealPlanEntryInput, "recipeId" | "food" | "servings" | "optionIds">;
+
+/** A recipe with options, picked in the list, until its options are chosen: the recipe once read, or why it was not. */
+type Choosing = { recipe: RecipeSummary; detail: RecipeDetail | "loading" | "failed"; picked: string[] };
 
 const FILTERS: { key: HistoryFilter; label: string }[] = [
   { key: "ago", label: "Longest ago" },
@@ -51,7 +58,8 @@ const FILTERS: { key: HistoryFilter; label: string }[] = [
  * that makes a product one of the household's ingredients first. Its search
  * lasts while it stays open, even when another slot's + retargets it. One
  * of three filters, off until chosen, lists recipes by when and how often
- * they were eaten.
+ * they were eaten. A recipe with options asks for them before it is planned
+ * (ADR-0045), as a food asks for its amount; any other plans in one click.
  */
 export function MealPicker({
   slot,
@@ -90,6 +98,8 @@ export function MealPicker({
   const [choosing, setChoosing] = useState<{ food: CatalogIngredient; servingSize?: number } | null>(null);
   const [amountText, setAmountText] = useState("");
   const [unit, setUnit] = useState<UnitSymbol>("");
+  // A recipe with options picked, until its options are chosen.
+  const [choosingRecipe, setChoosingRecipe] = useState<Choosing | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -125,8 +135,22 @@ export function MealPicker({
     [recipes, ingredients, byRecipe, filter, slot.mealType, query],
   );
 
-  const planRecipe = (recipeId: string) =>
-    onPlan({ recipeId, servings: defaultServings(slot.mealType, householdSize) });
+  const planRecipe = (recipeId: string, optionIds?: string[]) =>
+    onPlan({ recipeId, servings: defaultServings(slot.mealType, householdSize), ...(optionIds ? { optionIds } : {}) });
+
+  // A recipe with options is read first, to pick from; any other is planned at once.
+  const chooseRecipe = (recipe: RecipeSummary) => {
+    if (!hasOptions(recipe)) {
+      void planRecipe(recipe.id);
+      return;
+    }
+    setChoosingRecipe({ recipe, detail: "loading", picked: [] });
+    void getRecipe({ client: apiClient, path: { recipeId: recipe.id } }).then((result) =>
+      setChoosingRecipe((current) =>
+        current?.recipe.id === recipe.id ? { ...current, detail: result.data ?? "failed" } : current,
+      ),
+    );
+  };
 
   // Asks for the amount, starting at the default one.
   const chooseFood = (food: CatalogIngredient, servingSize?: number) => {
@@ -188,6 +212,7 @@ export function MealPicker({
           onChange={(e) => {
             setQuery(e.target.value);
             setChoosing(null);
+            setChoosingRecipe(null);
           }}
           placeholder="Search recipes and ingredients…"
           aria-label="Search recipes and ingredients"
@@ -210,7 +235,14 @@ export function MealPicker({
           ))}
         </div>
       </div>
-      {choosing ? (
+      {choosingRecipe ? (
+        <RecipeOptions
+          choosing={choosingRecipe}
+          onPick={(picked) => setChoosingRecipe({ ...choosingRecipe, picked })}
+          onPlan={() => void planRecipe(choosingRecipe.recipe.id, choosingRecipe.picked)}
+          onBack={() => setChoosingRecipe(null)}
+        />
+      ) : choosing ? (
         <form className="picker-amount" onSubmit={submitAmount}>
           <strong>{choosing.food.name}</strong>
           <label className="food-amount">
@@ -271,7 +303,7 @@ export function MealPicker({
           {results.map((option) =>
             option.kind === "recipe" ? (
               <li key={`recipe:${option.recipe.id}`}>
-                <button type="button" className="button secondary" onClick={() => void planRecipe(option.recipe.id)}>
+                <button type="button" className="button secondary" onClick={() => chooseRecipe(option.recipe)}>
                   {filter === null ? (
                     <span>
                       {option.recipe.title}
@@ -305,6 +337,44 @@ export function MealPicker({
           )}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** The options of a recipe about to be planned, to pick from, with what they come to per serving. */
+function RecipeOptions({
+  choosing,
+  onPick,
+  onPlan,
+  onBack,
+}: {
+  choosing: Choosing;
+  onPick: (picked: string[]) => void;
+  onPlan: () => void;
+  onBack: () => void;
+}) {
+  const { detail, picked, recipe } = choosing;
+  const ready = typeof detail === "object";
+  const kcal = ready ? knownKcal(withOptions(detail, picked).nutrition.calories) : null;
+  return (
+    <div className="picker-amount">
+      <strong>{recipe.title}</strong>
+      {detail === "loading" && <p className="muted">Loading…</p>}
+      {detail === "failed" && (
+        <p className="error-text" role="alert">
+          Could not load the options.
+        </p>
+      )}
+      {ready && (
+        <RecipeChoices groups={groupsOf(detail)} picked={picked} onChange={onPick} versionsAs="select" compact />
+      )}
+      {kcal && <p className="muted">{kcal} per serving</p>}
+      <button type="button" className="button" disabled={!ready} onClick={onPlan}>
+        Plan
+      </button>
+      <button type="button" className="button secondary" onClick={onBack}>
+        Back
+      </button>
     </div>
   );
 }

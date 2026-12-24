@@ -47,6 +47,49 @@ internal data class RowSketch(
         )
 }
 
+@Serializable internal data class OptionStepSketch(val afterStep: String, val instruction: String)
+
+@Serializable
+internal data class OptionSketch(
+    val id: String? = null,
+    val name: String,
+    val ingredients: List<RowSketch>,
+    val steps: List<OptionStepSketch>,
+) {
+    fun toValues() =
+        OptionValues(
+            id,
+            name,
+            ingredients.map { it.toRow() },
+            steps.map { OptionStepRow(it.afterStep, it.instruction) },
+        )
+}
+
+@Serializable
+internal data class GroupSketch(
+    val name: String,
+    val kind: GroupRule,
+    val options: List<OptionSketch>,
+) {
+    fun toValues() = GroupValues(name, kind, options.map { it.toValues() })
+}
+
+@Serializable
+internal data class OptionsSketch(
+    val style: OptionStyle,
+    val versions: List<OptionSketch>,
+    val groups: List<GroupSketch>,
+    val linked: Boolean = false,
+) {
+    fun toValues() =
+        OptionsValues(
+            style,
+            versions.map { it.toValues() },
+            groups.map { it.toValues() },
+            linked,
+        )
+}
+
 @Serializable
 internal data class DraftSketch(
     val title: String,
@@ -62,6 +105,7 @@ internal data class DraftSketch(
     val fatG: String,
     val ingredients: List<RowSketch>,
     val steps: List<String>,
+    val options: OptionsSketch,
 ) {
     fun toDraft() =
         RecipeDraft(
@@ -78,6 +122,7 @@ internal data class DraftSketch(
             fatG,
             ingredients.map { it.toRow() },
             steps,
+            options.toValues(),
         )
 }
 

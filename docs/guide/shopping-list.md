@@ -5,8 +5,9 @@
 servings, with the same ingredient added up across recipes. Things bought
 by the piece are rounded up: half a recipe that needs one onion still
 lists one onion. A recipe used as an ingredient lists its own ingredients,
-however deep. A [planned food](planning.md#planning-a-single-food) is
-listed by name and amount.
+however deep. The [options](recipes.md#options) you picked for a meal add
+their ingredients too. A [planned food](planning.md#planning-a-single-food)
+is listed by name and amount.
 
 ![The week's shopping list, grouped by aisle](../assets/screenshots/shopping-list.png)
 

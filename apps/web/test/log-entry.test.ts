@@ -51,6 +51,7 @@ const cases = JSON.parse(
     servings?: string;
     nutrition?: NutritionFields;
     amount?: AmountFields;
+    optionIds?: string[];
     expected?: MealLogInput;
     logsNothing?: boolean;
     description?: string;
@@ -117,6 +118,7 @@ describe("logBody", () => {
         each.servings ?? "1",
         each.nutrition ?? EMPTY_NUTRITION,
         each.amount ?? { quantity: "1", unit: "g" },
+        each.optionIds,
       );
       if (each.logsNothing) {
         assert.equal(body, undefined);

@@ -101,8 +101,8 @@ public class RecipeShareService {
      * Copies the shared recipe into a household: it and every sub-recipe its
      * household owns, with new ids, the sub-recipe links pointing at the
      * copies, and the household ingredients they name, pictures included.
-     * Each call makes a new copy. A link to a recipe that was not copied is
-     * cleared. Returns the copy of the shared recipe.
+     * Each call makes a new copy, with new options (ADR-0045) whose lines are
+     * linked the same way. A link to a recipe that was not copied is cleared. Returns the copy of the shared recipe.
      */
     public Recipe importInto(UUID householdId, UUID profileId, String token) {
         Recipe root = sharedRecipe(token);
@@ -122,7 +122,10 @@ public class RecipeShareService {
         Recipe copy = recipes.create(
                 householdId,
                 profileId,
-                RecipeDraft.of(original, links.relink(copiedLinksOnly(original.ingredients(), links))));
+                RecipeDraft.copyOf(
+                        original,
+                        links.relink(copiedLinksOnly(original.ingredients(), links)),
+                        lines -> links.relink(copiedLinksOnly(lines, links))));
         links.recipe(original.id(), copy.id());
         for (byte[] picture : pictures.bytesOf(original.id())) {
             pictures.add(householdId, copy.id(), picture);
@@ -167,7 +170,7 @@ public class RecipeShareService {
     }
 
     private static void placeLinked(Recipe recipe, Map<UUID, Recipe> reached, Set<UUID> visited, List<Recipe> order) {
-        for (Ingredient line : recipe.ingredients()) {
+        for (Ingredient line : recipe.allIngredients()) {
             Recipe linked = line.recipeId() == null ? null : reached.get(line.recipeId());
             if (linked != null && visited.add(linked.id())) {
                 placeLinked(linked, reached, visited, order);
@@ -180,7 +183,7 @@ public class RecipeShareService {
     private void copyIngredients(UUID householdId, UUID sharer, List<Recipe> subRecipes, Recipe root, LinkRemap links) {
         Set<String> slugs = new HashSet<>();
         Stream.concat(subRecipes.stream(), Stream.of(root))
-                .flatMap(recipe -> recipe.ingredients().stream())
+                .flatMap(recipe -> recipe.allIngredients().stream())
                 .map(Ingredient::catalogSlug)
                 .filter(Objects::nonNull)
                 .forEach(slugs::add);

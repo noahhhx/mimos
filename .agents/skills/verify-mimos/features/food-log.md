@@ -12,6 +12,7 @@ and totals.
 - `log-delete`: an entry's `Delete` button removes it.
 - `log-barcode`: the scan dialog with a typed barcode or the fake camera, for unknown products, outages, and serving sizes.
 - `log-from-plan`: `Log` on a planned meal in the plan inspector.
+- `log-options`: a recipe with options offers them under `What`; the total includes them and the entry names them.
 
 ## How to get to it (user POV)
 
@@ -42,6 +43,13 @@ Preconditions:
   apart. `--as` takes only `test`, `test2`, or a `harness user create`
   account, not one a scenario registered. For a new log journey, have the
   scenario reload `/app/log` and assert the row before it deletes anything.
+- **Options.** `$S/harness ui recipe-options --run latest`, steps `logging
+  from the inspector` and `the Log page offers`. From the inspector, `Log`
+  sends `optionIds` and the entry reads `<title> (Oily)` with the picked
+  version's calories added. On `/app/log`, picking a recipe with options
+  shows its `Version` select or tiles, and `.log-total` rises when one is
+  picked. Second view: `$S/harness api GET "/api/v1/logs?from=<date>&to=<date>"
+  --run latest`.
 - **Barcode.** `$S/harness ui log-barcode --run latest`. It uses full
   Chromium and the fake camera. Expect 30 g of Nutella logged, with no
   request to any host other than localhost in the HAR.

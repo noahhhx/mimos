@@ -274,7 +274,7 @@ class RecipesModelTest {
         val model = model(Server())
         model.open(RecipeId("sandwich"))
         model.detail.first { it is RecipeDetailState.Loaded }
-        model.cookBook.toggleStep(RecipeId("sandwich"), 0)
+        model.cookBook.toggleStep(RecipeId("sandwich"), "0")
 
         model.open(RecipeId("focaccia"))
         assertEquals(
@@ -287,12 +287,35 @@ class RecipesModelTest {
         assertTrue(model.back())
         assertEquals(RecipeRoute.Recipe(emptyList(), RecipeId("sandwich")), model.route.value)
         model.detail.first { it is RecipeDetailState.Loaded }
-        assertEquals(setOf(0), model.cookBook.read(RecipeId("sandwich"), 1, 1).steps)
+        assertEquals(setOf("0"), model.cookBook.read(RecipeId("sandwich")).steps)
 
         assertTrue(model.back())
         assertEquals(RecipeRoute.List, model.route.value)
         assertEquals(false, model.back())
     }
+
+    @Test
+    fun `a planned meal opens its recipe with its own picks, none too, and any other way keeps them`() =
+        runTest {
+            val model = model(Server())
+
+            model.show(RecipeId("pizza"), listOf("pep"))
+            assertEquals(listOf("pep"), model.cookBook.read(RecipeId("pizza")).options)
+            assertEquals(RecipeRoute.Recipe(emptyList(), RecipeId("pizza")), model.route.value)
+
+            model.show(RecipeId("pizza"))
+            assertEquals(listOf("pep"), model.cookBook.read(RecipeId("pizza")).options)
+
+            model.show(RecipeId("pizza"), listOf("burrata"))
+            assertEquals(listOf("burrata"), model.cookBook.read(RecipeId("pizza")).options)
+
+            model.show(RecipeId("pizza"), emptyList())
+            assertEquals(emptyList(), model.cookBook.read(RecipeId("pizza")).options)
+
+            model.cookBook.choose(RecipeId("pizza"), listOf("pep"))
+            model.open(RecipeId("pizza"))
+            assertEquals(listOf("pep"), model.cookBook.read(RecipeId("pizza")).options)
+        }
 
     @Test
     fun `a crumb returns to its recipe and the first crumb to the list`() = runTest {
@@ -329,7 +352,7 @@ class RecipesModelTest {
         val recipe =
             (model.detail.first { it is RecipeDetailState.Loaded } as RecipeDetailState.Loaded)
                 .recipe
-        model.cookBook.toggleStep(RecipeId("m1"), 0)
+        model.cookBook.toggleStep(RecipeId("m1"), "0")
         model.delete(recipe)
         server.awaitRequest(HttpMethod.Delete, "/api/v1/recipes/m1")
         server.searched.receive()

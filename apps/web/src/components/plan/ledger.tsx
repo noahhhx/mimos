@@ -7,6 +7,7 @@ import { MEAL_TYPES, dayLabel, mealLabel } from "@/lib/format";
 import { TRAINING_LABEL, trainingLabelFor } from "@/lib/fuel";
 import { dayHead, laneNotes, ledgerFuel, ledgerFuelLabel, sessionShort, type LedgerSelection } from "@/lib/plan-ledger";
 import { amountText, entryName } from "@/lib/planned-item";
+import { plannedOptionNames } from "@/lib/recipe-options";
 
 type Entry = MealPlan["entries"][number];
 
@@ -222,6 +223,9 @@ export function Ledger({
                           onClick={(event) => onChoose({ kind: "entry", id: entry.id }, event.currentTarget)}
                         >
                           <span className="ledger-entry-name">{entryName(entry)}</span>
+                          {plannedOptionNames(entry) && (
+                            <span className="ledger-entry-options">{plannedOptionNames(entry)}</span>
+                          )}
                           <span className="ledger-entry-meta">
                             {amountText(entry)}
                             {shared && (

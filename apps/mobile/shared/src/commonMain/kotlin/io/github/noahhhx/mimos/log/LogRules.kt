@@ -176,8 +176,8 @@ fun parseAmount(text: String): Double? {
 }
 
 /**
- * The request that logs [what], or null while it cannot be logged. A recipe sends only itself and
- * servings: the API counts its nutrition.
+ * The request that logs [what], or null while it cannot be logged. A recipe sends only itself, its
+ * picked options, and servings: the API counts its nutrition. No picks send no `optionIds` at all.
  */
 fun logBody(
     what: LogWhat,
@@ -186,11 +186,18 @@ fun logBody(
     servings: String,
     nutrition: NutritionFields,
     amount: AmountFields,
+    optionIds: List<String> = emptyList(),
 ): MealLogInput? =
     when (what) {
         is LogWhat.Recipe ->
             parseServings(servings)?.let {
-                MealLogInput(date, mealType, recipeId = what.recipe.id, servings = it)
+                MealLogInput(
+                    date,
+                    mealType,
+                    recipeId = what.recipe.id,
+                    optionIds = optionIds.takeIf { ids -> ids.isNotEmpty() },
+                    servings = it,
+                )
             }
         is MeasuredWhat -> measuredBody(measured(what), date, mealType, amount)
         is LogWhat.Custom -> customBody(what.description, date, mealType, nutrition)

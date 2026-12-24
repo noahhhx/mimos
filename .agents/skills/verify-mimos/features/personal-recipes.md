@@ -24,6 +24,7 @@ into tabs, and shares them by link.
 - `hide-recipe-tabs`: `Hide tab`, `Show hidden`, and `Hide again` on the tab bar.
 - `recipe-sharing`: share by link; a guest views it and imports it.
 - `recipe-as-ingredient`: use one recipe as another's ingredient.
+- `recipe-options`: the form's `Options` section (`None`, `Versions`, `Build your own`) and the recipe page's picks (see Meal plan and Food log for planning and logging them). Android: `$S/harness mobile flow recipe-options`, which writes a recipe with a version, cooks it, plans it from the Kitchen, changes the picks in the plan, and logs it, then writes a recipe with a Build your own group and cooks it with one option picked.
 - `ingredients`: the `Ingredients` nav tab (`/app/ingredients`): `Add ingredient`, `Edit <name>`, and `Delete <name>` for the household's own ingredients.
 
 ## How to get to it (user POV)
@@ -72,6 +73,22 @@ Preconditions:
 - **Share.** `$S/harness ui recipe-sharing --run latest`. A guest browser
   opens the link.
 - **Recipe as ingredient.** `$S/harness ui recipe-as-ingredient --run latest`.
+- **Options.** `$S/harness ui recipe-options --run latest`. In a fresh
+  account it writes a recipe with `Versions` and one with `Build your own`
+  through the form: the radio group `Options`, the tabs and `+ Version`,
+  `Group 1 name` and `Group 1 rule`, and the option rows (`Version 1
+  ingredient 1 name`, `Group 1 option 1 step 1 comes after`). It proves the
+  per-row error (`Version "Oily", ingredient 1's amount must be more than 0,
+  or blank.`), that switching style keeps what was typed, and `Adds <n> kcal
+  per serving.` under an option. On the recipe page it picks a version or
+  tiles (`aria-pressed`), and checks the ingredients under the option's
+  name (`li.from-row`), its steps in place (`li.extra`), the nutrition, the
+  `?options=` in the URL, and that ticks survive a pick. Screenshots at
+  desktop and 390 px land in the run, `cook-*` and `form-*`. Check them: the
+  choices come before the ingredients on the phone, and nothing scrolls
+  sideways.
+  Its second view is `$S/harness api GET /api/v1/recipes/<id> --run latest`,
+  whose `optionGroups` hold the kinds, names, and options in order.
 - **Ingredients tab.** `$S/harness ui ingredients --run latest`.
 
 ## Gotchas
@@ -85,3 +102,9 @@ Preconditions:
   there is real layout, not flakiness.
 - `harness api POST /api/v1/recipes` is fine for preconditions (as in
   `scale-recipe`), but it does not prove `recipe-create`.
+- Two copies of a recipe's choices are in the page, one hidden by the
+  screen's width. `getByRole` sees only the shown one; a CSS locator needs
+  `.recipe-choices:visible`.
+- In a form with options, `getByLabel("Ingredient 1 name")` also matches
+  `Version 1 ingredient 1 name`. Use `{ exact: true }` for the recipe's own
+  rows.

@@ -2,6 +2,7 @@ package io.github.noahhhx.mimos.recipes.form
 
 import io.github.noahhhx.mimos.api.models.NutritionSource
 import io.github.noahhhx.mimos.api.models.RecipeDetail
+import io.github.noahhhx.mimos.api.models.RecipeInput
 import io.github.noahhhx.mimos.client.MimosJson
 import io.github.noahhhx.mimos.testcases.TestCases
 import kotlin.test.Test
@@ -35,12 +36,39 @@ private class EstimateCase(val name: String, val patch: JsonObject, val expected
 private class UnitChoiceCase(val current: String, val isRecipe: Boolean, val expected: List<String>)
 
 @Serializable
+private class StyleCase(
+    val name: String,
+    val options: OptionsSketch,
+    val style: OptionStyle,
+    val expected: OptionsSketch,
+)
+
+@Serializable
+private class StepRemovalCase(
+    val name: String,
+    val options: OptionsSketch,
+    val removed: Int,
+    val expected: OptionsSketch,
+)
+
+@Serializable
+private class AfterStepChoiceCase(
+    val name: String,
+    val typed: String,
+    val rows: Int,
+    val expected: List<String>,
+)
+
+@Serializable
 private class DraftCases(
     val base: JsonObject,
     val inputCases: List<DraftInputCase>,
     val draftCases: List<DraftCase>,
     val estimateCases: List<EstimateCase>,
     val unitChoiceCases: List<UnitChoiceCase>,
+    val styleCases: List<StyleCase>,
+    val stepRemovalCases: List<StepRemovalCase>,
+    val afterStepChoiceCases: List<AfterStepChoiceCase>,
 )
 
 private val cases = MimosJson.decodeFromString<DraftCases>(TestCases.read("recipe-input.json"))
@@ -114,6 +142,49 @@ class RecipeDraftTest {
         }
         assertEquals("pieces", unitLabel(""))
         assertEquals("g", unitLabel("g"))
+    }
+
+    @Test
+    fun `every shared style case keeps what was typed as the web's does`() {
+        assertTrue(cases.styleCases.isNotEmpty())
+        for (case in cases.styleCases) {
+            assertEquals(
+                case.expected.toValues(),
+                case.options.toValues().withStyle(case.style),
+                case.name,
+            )
+        }
+    }
+
+    @Test
+    fun `every shared step removal case renumbers the options' steps as the web's does`() {
+        assertTrue(cases.stepRemovalCases.isNotEmpty())
+        for (case in cases.stepRemovalCases) {
+            assertEquals(
+                case.expected.toValues(),
+                case.options.toValues().withStepRemoved(case.removed),
+                case.name,
+            )
+        }
+    }
+
+    @Test
+    fun `every shared after step case offers the web's choices`() {
+        assertTrue(cases.afterStepChoiceCases.isNotEmpty())
+        for (case in cases.afterStepChoiceCases) {
+            assertEquals(case.expected, afterStepChoices(case.typed, case.rows), case.name)
+        }
+    }
+
+    @Test
+    fun `a recipe saved without options sends an empty list, never leaves it out`() {
+        val sent = draft().toRecipeInput()
+        assertIs<CheckedRecipe.Valid>(sent)
+        assertEquals(emptyList(), sent.input.optionGroups)
+        assertTrue(
+            MimosJson.encodeToString(RecipeInput.serializer(), sent.input)
+                .contains("\"optionGroups\":[]")
+        )
     }
 
     @Test

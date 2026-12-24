@@ -1,0 +1,284 @@
+appId: io.github.noahhhx.mimos.debug
+---
+- runFlow: subflows/signed-in.yaml
+- evalScript: ${output.stamp = new Date().getTime()}
+- evalScript: ${output.title = 'Harness pizza ' + output.stamp}
+# Write a recipe with a version: its own lines and steps, calculated from the catalog.
+- tapOn: Recipes
+- tapOn: \+ New recipe
+- assertVisible: New recipe
+- tapOn: Title
+- inputText: ${output.title}
+- tapOn: Description
+- inputText: Written by the app's recipe-options flow.
+- tapOn: Servings
+- eraseText
+- inputText: "2"
+- hideKeyboard
+- scrollUntilVisible:
+    element: Ingredient 1 note
+- tapOn: Ingredient 1 amount
+- inputText: "300"
+- hideKeyboard
+- tapOn: Ingredient 1 unit
+- tapOn: g
+- tapOn: Ingredient 1 name
+- inputText: tomatoes
+- tapOn: Canned tomatoes
+- hideKeyboard
+- scrollUntilVisible:
+    element: Step 1
+- tapOn: Step 1
+- inputText: Bake it.
+- hideKeyboard
+- scrollUntilVisible:
+    element: Versions
+    centerElement: true
+- tapOn: Versions
+- scrollUntilVisible:
+    element: Version 1 name
+- tapOn: Version 1 name
+- inputText: With olive oil
+- hideKeyboard
+- scrollUntilVisible:
+    element: Version 1 ingredient 1 note
+- tapOn: Version 1 ingredient 1 amount
+- inputText: "2"
+- hideKeyboard
+- tapOn: Version 1 ingredient 1 unit
+- tapOn: tbsp
+- tapOn: Version 1 ingredient 1 name
+- inputText: olive
+- tapOn: Olive oil
+- hideKeyboard
+- scrollUntilVisible:
+    element: Add step to version 1
+    centerElement: true
+- tapOn: Add step to version 1
+- tapOn: Version 1 step 1
+- inputText: Drizzle the oil.
+- hideKeyboard
+- scrollUntilVisible:
+    element: Adds .* kcal per serving\.
+    centerElement: true
+- scrollUntilVisible:
+    element: Options
+    direction: UP
+- takeScreenshot: options-form-version
+# Switching style keeps what was typed.
+- tapOn: Build your own
+- scrollUntilVisible:
+    element: Group 1 name
+- takeScreenshot: options-form-build
+- scrollUntilVisible:
+    element: Versions
+    direction: UP
+- tapOn: Versions
+- scrollUntilVisible:
+    element: Version 1 name
+- scrollUntilVisible:
+    element: Create recipe
+- tapOn: Create recipe
+- assertVisible: ${output.title}
+# Cook it: the version's tab, its line under its name, its step in place.
+- assertVisible: Original
+- assertVisible: With olive oil
+- assertVisible: Ingredients · 1
+- assertVisible: Method · 1
+- takeScreenshot: options-original
+- tapOn: With olive oil
+- assertVisible: Ingredients · 2
+- assertVisible: Method · 2
+- scrollUntilVisible:
+    element: Olive oil
+- tapOn: Olive oil
+- assertVisible:
+    checked: true
+    containsChild: Olive oil
+- takeScreenshot: options-cooking-version
+- tapOn: Method · \d+
+- scrollUntilVisible:
+    element: Drizzle the oil\.
+- tapOn: Drizzle the oil\.
+- assertVisible:
+    checked: true
+    containsChild: Drizzle the oil\.
+- takeScreenshot: options-cooking-version-method
+# Ticks stay while the picks change.
+- scrollUntilVisible:
+    element: Original
+    direction: UP
+- tapOn: Original
+- assertVisible: Method · 1
+- tapOn: With olive oil
+- assertVisible: Method · 2
+- scrollUntilVisible:
+    element: Drizzle the oil\.
+- assertVisible:
+    checked: true
+    containsChild: Drizzle the oil\.
+# Plan tonight with the version: the picker asks for it.
+- tapOn: Kitchen
+- assertVisible: Nothing planned
+- tapOn: Plan tonight
+- tapOn: Search recipes and ingredients
+- inputText: harness pizza
+- tapOn: ${output.title}
+- assertVisible: Version
+- tapOn: Version
+- tapOn: With olive oil
+- assertVisible: .* kcal per serving
+- takeScreenshot: options-plan-picker
+- tapOn: Plan ${output.title}
+- assertVisible: Week of .*
+- scrollUntilVisible:
+    element: With olive oil
+    centerElement: true
+- takeScreenshot: options-plan-week
+# Tonight names the picks, counts them in its kcal, and cooks with them.
+- tapOn: Kitchen
+- assertVisible: Tonight
+- assertVisible: With olive oil
+- assertVisible: \d+ kcal each
+- takeScreenshot: options-kitchen
+- tapOn: Start cooking
+- assertVisible: Ingredients · 2
+- assertVisible: Method · 2
+# Change the picks in the meal's details, then log it.
+- tapOn: Plan
+- scrollUntilVisible:
+    element: ${output.title}
+    centerElement: true
+- tapOn: ${output.title}
+- assertVisible: Options
+- assertVisible: .* kcal per serving
+- tapOn: Version
+- tapOn: Original
+- assertVisible: .* kcal per serving
+- takeScreenshot: options-plan-inspector-original
+- tapOn: Version
+- tapOn: With olive oil
+- takeScreenshot: options-plan-inspector
+- scrollUntilVisible:
+    element: Log ${output.title}
+    centerElement: true
+- tapOn: Log ${output.title}
+- assertVisible: ${output.title} logged\.
+- tapOn: ← Plan
+- tapOn: Log
+- assertVisible: ${output.title} \(With olive oil\)
+- takeScreenshot: options-logged
+# Build your own: a group of toppings to pick any of, cooked with one picked.
+- evalScript: ${output.bowl = 'Harness bowl ' + output.stamp}
+- tapOn: Recipes
+- runFlow:
+    when:
+      visible: ← Recipes
+    commands:
+      - tapOn: ← Recipes
+- tapOn: \+ New recipe
+- tapOn: Title
+- inputText: ${output.bowl}
+- tapOn: Description
+- inputText: A bowl with toppings to pick from.
+- tapOn: Servings
+- eraseText
+- inputText: "2"
+- hideKeyboard
+- scrollUntilVisible:
+    element: Ingredient 1 note
+- tapOn: Ingredient 1 amount
+- inputText: "200"
+- hideKeyboard
+- tapOn: Ingredient 1 unit
+- tapOn: g
+- tapOn: Ingredient 1 name
+- inputText: tomatoes
+- tapOn: Canned tomatoes
+- hideKeyboard
+- scrollUntilVisible:
+    element: Step 1
+- tapOn: Step 1
+- inputText: Toss it.
+- hideKeyboard
+- scrollUntilVisible:
+    element: \+ Step
+- tapOn: \+ Step
+- scrollUntilVisible:
+    element: Step 2
+- tapOn: Step 2
+- inputText: Serve it.
+- hideKeyboard
+- scrollUntilVisible:
+    element: Build your own
+    centerElement: true
+- tapOn: Build your own
+- scrollUntilVisible:
+    element: Group 1 name
+- tapOn: Group 1 name
+- inputText: Toppings
+- hideKeyboard
+- scrollUntilVisible:
+    element: Group 1 rule
+- tapOn: Group 1 rule
+- tapOn: Pick any
+- scrollUntilVisible:
+    element: Group 1 option 1 name
+- tapOn: Group 1 option 1 name
+- inputText: Drizzle
+- hideKeyboard
+- scrollUntilVisible:
+    element: Group 1 option 1 ingredient 1 note
+- tapOn: Group 1 option 1 ingredient 1 amount
+- inputText: "2"
+- hideKeyboard
+- tapOn: Group 1 option 1 ingredient 1 unit
+- tapOn: tbsp
+- tapOn: Group 1 option 1 ingredient 1 name
+- inputText: olive
+- tapOn: Olive oil
+- hideKeyboard
+# An option's step defaults to after the form's last step row.
+- scrollUntilVisible:
+    element: Add step to group 1 option 1
+    centerElement: true
+- tapOn: Add step to group 1 option 1
+- scrollUntilVisible:
+    element: Group 1 option 1 step 1
+- tapOn: Group 1 option 1 step 1
+- inputText: Pour the oil.
+- hideKeyboard
+- scrollUntilVisible:
+    element: Add option to group 1
+    centerElement: true
+- tapOn: Add option to group 1
+- scrollUntilVisible:
+    element: Group 1 option 2 name
+- tapOn: Group 1 option 2 name
+- inputText: Chilli
+- hideKeyboard
+- scrollUntilVisible:
+    element: Group 1 option 2 ingredient 1 note
+- tapOn: Group 1 option 2 ingredient 1 name
+- inputText: chilli flakes
+- hideKeyboard
+- scrollUntilVisible:
+    element: Create recipe
+- tapOn: Create recipe
+- assertVisible: ${output.bowl}
+- scrollUntilVisible:
+    element: Toppings
+    centerElement: true
+- assertVisible: Pick any
+- assertVisible: Ingredients · 1
+- assertVisible: Chilli
+- tapOn: Drizzle, \+\d+ kcal
+- assertVisible: Ingredients · 2
+- assertVisible: Method · 3
+- takeScreenshot: options-cooking-build
+- tapOn: Method · 3
+- scrollUntilVisible:
+    element: Pour the oil\.
+    centerElement: true
+- assertVisible: Serve it\.
+- takeScreenshot: options-cooking-build-method

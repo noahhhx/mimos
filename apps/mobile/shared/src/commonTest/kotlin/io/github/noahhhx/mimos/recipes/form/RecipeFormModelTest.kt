@@ -52,11 +52,19 @@ private fun summary(id: String, title: String) =
         "createdAt":"2026-11-01T10:00:00Z","updatedAt":"2026-11-01T10:00:00Z",
         "tags":[],"nutrition":{"calories":278,"proteinG":6,"carbsG":47,"fatG":6}}"""
 
-private fun detail(id: String, title: String) =
+/** [groups] are the recipe's `optionGroups`, whole JSON; none leaves them out, as an old server. */
+private fun detail(id: String, title: String, groups: String? = null) =
     """{"id":"$id","title":"$title","description":"Warm.","servings":2,"isLibrary":false,
         "tags":["soup"],"nutrition":{},"nutritionSource":"INGREDIENTS",
         "ingredients":[{"name":"olive oil","quantity":1,"unit":"tbsp","catalogSlug":"olive-oil"}],
-        "steps":[{"instruction":"Simmer."}],"pictures":[]}"""
+        "steps":[{"instruction":"Simmer."}],"pictures":[]${groups?.let { ",\"optionGroups\":$it" } ?: ""}}"""
+
+/** A recipe with versions, one of which has an id the form must send back. */
+private const val VERSIONS =
+    """[{"kind":"VERSION","options":[{"id":"v-chicken","name":"Chicken",
+        "ingredients":[{"name":"garlic clove","quantity":2,"catalogSlug":"garlic-clove"}],
+        "ingredientNutrition":[{"calories":8}],"steps":[{"afterStep":1,"instruction":"Fry it."}],
+        "nutrition":{"calories":8}}]}]"""
 
 /** A request as the server saw it: its method, path, JSON body, and other body as text. */
 private class Seen(
@@ -82,6 +90,9 @@ private class Server {
         get() = requests.value
 
     var recipeStatus = HttpStatusCode.OK
+
+    /** The `optionGroups` a read recipe has, whole JSON. */
+    var groups: String? = null
     var problem: String? = null
     var estimateFails = false
     var pictureFails = false
@@ -134,7 +145,8 @@ private class Server {
                     headersOf(HttpHeaders.ContentType, "application/problem+json"),
                 )
             path == "/api/v1/recipes" -> respond(detail("new-id", "Made"), headers = json)
-            else -> respond(detail(path.substringAfterLast('/'), "Soup"), recipeStatus, json)
+            else ->
+                respond(detail(path.substringAfterLast('/'), "Soup", groups), recipeStatus, json)
         }
     }
 
@@ -164,6 +176,12 @@ private class Harness(scope: TestScope, val server: Server = Server()) {
     suspend fun settled() =
         model.state.first { it is RecipeFormState.Editing && it.estimate !is Estimate.Pending }
             as RecipeFormState.Editing
+
+    /** The form once every list of rows has its estimate. */
+    suspend fun allSettled() =
+        model.state.first {
+            it is RecipeFormState.Editing && it.estimates.values.none { e -> e is Estimate.Pending }
+        } as RecipeFormState.Editing
 
     suspend fun savedIds() = saved.first { it.isNotEmpty() }.map { it.id }
 }
@@ -460,6 +478,174 @@ class RecipeFormModelTest {
 
         h.model.removeIngredient(0)
         assertNull(h.editing().adding)
+    }
+
+    @Test
+    fun `a recipe saved without options sends an empty list, so an old option is removed`() =
+        runTest {
+            val h = Harness(this)
+            h.model.open(null)
+            h.model.awaitEditing()
+            fill(h.model)
+            h.model.save()
+            h.savedIds()
+
+            val sent =
+                h.server.seen.single {
+                    it.method == HttpMethod.Post && it.path == "/api/v1/recipes"
+                }
+            assertEquals(0, sent.body!!["optionGroups"]!!.jsonArray.size)
+        }
+
+    @Test
+    fun `an edit keeps the ids of the options it keeps, and a new one has none`() = runTest {
+        val h = Harness(this)
+        h.server.groups = VERSIONS
+        h.model.open("r1")
+        val form = h.model.awaitEditing()
+        assertEquals(OptionStyle.VERSIONS, form.draft.options.style)
+
+        h.model.addVersion()
+        h.model.editOption(RowSet.Version(1)) {
+            it.copy(
+                name = "Plain",
+                ingredients = listOf(IngredientRow("1", "", "salt")),
+            )
+        }
+        h.model.save()
+        h.savedIds()
+
+        val put =
+            h.server.seen.single { it.method == HttpMethod.Put && it.path == "/api/v1/recipes/r1" }
+        val group = put.body!!["optionGroups"]!!.jsonArray.single().jsonObject
+        assertEquals("VERSION", group["kind"]!!.jsonPrimitive.content)
+        assertTrue("name" !in group, "versions have no group name")
+        val versions = group["options"]!!.jsonArray.map { it.jsonObject }
+        assertEquals("v-chicken", versions[0]["id"]!!.jsonPrimitive.content)
+        assertEquals("Plain", versions[1]["name"]!!.jsonPrimitive.content)
+        assertTrue("id" !in versions[1])
+    }
+
+    @Test
+    fun `a version's rows are estimated on their own, and their statuses land on them`() = runTest {
+        val h = Harness(this)
+        h.model.open(null)
+        h.model.awaitEditing()
+        h.model.chooseStyle(OptionStyle.VERSIONS)
+        val at = RowSet.Version(0)
+
+        h.model.editOption(at) { it.copy(name = "Garlicky") }
+        h.model.addIngredient(at)
+        h.model.editRow(1, at) { it.copy(quantity = "1", unit = "", name = "garlic clove") }
+        val form = h.allSettled()
+
+        val ready = assertIs<Estimate.Ready>(form.estimateOf(at))
+        assertEquals(mapOf(1 to IngredientLineStatus.COUNTED), ready.statuses)
+        assertEquals(
+            emptyMap(),
+            assertIs<Estimate.Ready>(form.estimate).statuses,
+            "the recipe's own rows are still empty",
+        )
+
+        h.model.removeOption(at)
+        assertEquals(listOf(RowSet.Recipe), h.editing().estimates.keys.toList())
+    }
+
+    @Test
+    fun `an option's new ingredient is saved and linked on the option's own row`() = runTest {
+        val h = Harness(this)
+        h.model.open(null)
+        h.model.awaitEditing()
+        h.model.chooseStyle(OptionStyle.BUILD)
+        val at = RowSet.Option(0, 0)
+
+        h.model.typeName(0, "dragon fruit", at)
+        h.model.startNewIngredient(0, at)
+        assertEquals(at, h.editing().adding?.set)
+        h.model.editNewIngredient {
+            it.copy(calories = "60", proteinG = "1", carbsG = "13", fatG = "0")
+        }
+        h.model.saveNewIngredient()
+
+        val form =
+            h.model.state.first { (it as RecipeFormState.Editing).adding == null }
+                as RecipeFormState.Editing
+        val row = form.draft.options.groups[0].options[0].ingredients[0]
+        assertEquals(RowLink.Entry("dragon-fruit-x1"), row.link)
+        assertEquals(
+            RowLink.Unlinked,
+            form.draft.ingredients[0].link,
+            "the recipe's own row is not",
+        )
+    }
+
+    @Test
+    fun `removing or switching away from an option closes the new ingredient open on it`() =
+        runTest {
+            val h = Harness(this)
+            h.model.open(null)
+            h.model.awaitEditing()
+            h.model.chooseStyle(OptionStyle.VERSIONS)
+            h.model.typeName(0, "dragon fruit", RowSet.Version(0))
+            h.model.startNewIngredient(0, RowSet.Version(0))
+            assertEquals(RowSet.Version(0), h.editing().adding?.set)
+
+            h.model.chooseStyle(OptionStyle.NONE)
+            assertNull(h.editing().adding)
+            assertEquals(OptionStyle.NONE, h.editing().draft.options.style)
+            assertEquals(1, h.editing().draft.options.versions.size, "what was typed waits")
+
+            h.model.addIngredient()
+            h.model.typeName(1, "dragon fruit")
+            h.model.startNewIngredient(1)
+            h.model.chooseStyle(OptionStyle.BUILD)
+            assertEquals(RowSet.Recipe, h.editing().adding?.set, "the recipe's own stays open")
+        }
+
+    @Test
+    fun `groups and their options are added, changed, and removed`() = runTest {
+        val h = Harness(this)
+        h.model.open(null)
+        h.model.awaitEditing()
+        h.model.chooseStyle(OptionStyle.BUILD)
+
+        h.model.editGroup(0) { it.copy(name = "Toppings", rule = GroupRule.PICK_ANY) }
+        h.model.addOption(0)
+        h.model.addGroup()
+        h.model.addOption(1)
+        h.model.removeOption(RowSet.Option(1, 0))
+        h.model.removeGroup(0)
+
+        val groups = h.editing().draft.options.groups
+        assertEquals(1, groups.size)
+        assertEquals("", groups.single().name)
+        assertEquals(1, groups.single().options.size)
+    }
+
+    @Test
+    fun `deleting a step row renumbers the steps the options come after`() = runTest {
+        val h = Harness(this)
+        h.server.groups = VERSIONS
+        h.model.open("r1")
+        h.model.awaitEditing()
+        h.model.edit { it.copy(steps = listOf("Chop.", "Simmer.", "Serve.")) }
+        h.model.editOption(RowSet.Version(0)) {
+            it.copy(
+                steps =
+                    listOf(
+                        OptionStepRow("0", "Before."),
+                        OptionStepRow("1", "After Chop."),
+                        OptionStepRow("2", "After Simmer."),
+                        OptionStepRow("3", "After Serve."),
+                    )
+            )
+        }
+
+        h.model.removeStep(1)
+
+        val after = h.editing().draft.options.versions.single().steps.map { it.afterStep }
+        assertEquals(listOf("0", "1", "1", "2"), after)
+        assertEquals(listOf("Chop.", "Serve."), h.editing().draft.steps)
     }
 
     @Test

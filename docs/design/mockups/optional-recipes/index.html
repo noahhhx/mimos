@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optional recipes · mockups</title>
+<!-- The app's own stylesheet, so each mockup looks like the app does today. -->
+<link rel="stylesheet" href="../../../../apps/web/src/app/globals.css">
+<style>
+@font-face { font-family: "Newsreader"; src: url("../../../../apps/web/src/fonts/newsreader/Newsreader.woff2") format("woff2"); font-weight: 400 500; }
+@font-face { font-family: "Public Sans"; src: url("../../../../apps/web/src/fonts/public-sans/PublicSans.woff2") format("woff2"); font-weight: 400 600; }
+:root { --font-serif: "Newsreader"; --font-sans: "Public Sans"; --font-flags: "No Flags"; }
+
+/* ---- Mockup chrome, not part of the design ---- */
+.mock { background: var(--hover); border-bottom: 2px dashed var(--muted); font-size: 14px; }
+.mock-in { max-width: 1280px; margin: 0 auto; padding: 14px 32px; }
+.mock-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.mock button { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); padding: 6px 10px; cursor: pointer; text-align: left; }
+.mock button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.mock-tabs b { display: block; font: 500 18px/1.2 var(--serif); }
+.mock-tabs span { color: var(--muted); font-size: 13px; line-height: 1.35; display: block; }
+.mock-row { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 12px; align-items: center; }
+.mock-row > div { display: flex; gap: 4px; align-items: center; }
+.mock-row small { color: var(--muted); margin-right: 4px; font-size: 13px; }
+.mock-about { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 24px; margin-top: 14px; }
+.mock-about p { margin: 0; }
+.mock-about strong { font-weight: 600; }
+.phone { display: block; width: 390px; height: 800px; margin: 32px auto; border: 1px solid var(--muted); background: var(--bg); }
+@media (max-width: 880px) {
+  .mock-in { padding: 12px 16px; }
+  .mock-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mock-about { grid-template-columns: 1fr; gap: 8px; }
+}
+
+/* ---- New pieces the approaches would add to the app ---- */
+.x-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.x-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.x-name { font-family: var(--serif); font-size: 19px; line-height: 1.25; }
+.x-sub { display: block; font: 400 13px/1.4 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+.x-on { border-color: var(--accent) !important; background: transparent !important; color: var(--accent) !important; }
+.from { display: block; font: 600 12px/1.5 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.ingredients li.from-row { padding: 14px 0 4px; border-bottom: 0; }
+.steps li.extra { box-shadow: inset 3px 0 0 var(--accent); padding-left: 16px; grid-template-columns: 32px 1fr; }
+.steps li.extra:first-child { padding-top: 20px; }
+.sect { margin: 0 0 40px; }
+.recipe .split-main .sect h2 { margin: 0 0 12px; }
+
+.versions { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: 0 0 28px; gap: 0 24px; }
+.versions button { border: 0; background: none; padding: 8px 0 10px; margin-bottom: -1px; border-bottom: 2px solid transparent; font: 400 21px/1.2 var(--serif); color: var(--muted); cursor: pointer; }
+.versions button[aria-pressed="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+
+.group { margin: 0 0 24px; }
+.group-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.group-head b { font: 500 22px/1.2 var(--serif); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.tile { min-height: 84px; padding: 12px 14px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); text-align: left; cursor: pointer; }
+.tile[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.sum { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; padding: 12px 16px; background: var(--surface); box-shadow: var(--shadow-raised); margin-bottom: 40px; z-index: 5; }
+
+.pair { padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; }
+.pair + .pair { border-top: 0; }
+.dish-head { font: 400 34px/1.1 var(--serif); letter-spacing: -0.01em; margin: 48px 0 20px; padding-top: 24px; border-top: 2px solid var(--accent); }
+
+.slot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 0 48px; padding: 10px 0; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }
+.slot .muted { font-size: 14px; margin-right: 4px; }
+.steps.slots li, .steps.slots li:first-child { border-bottom: 0; padding: 16px 0; }
+.steps.slots li.extra { padding-left: 16px; }
+
+.who { width: 100%; border-collapse: collapse; }
+.who th, .who td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); text-align: center; }
+.who th { font-size: 14px; font-weight: 600; }
+.who th:first-child { text-align: left; }
+.who tbody th { font: 400 19px/1.25 var(--serif); }
+.who .button { min-width: 44px; min-height: 36px; }
+.who tfoot td, .who tfoot th { border: 0; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.plan3 { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 980px) { .plan3 { grid-template-columns: 230px 380px minmax(0, 1fr); } }
+.plan3 > div > h2 { margin-top: 0; }
+.cell { border: 1px solid var(--line); background: var(--surface); }
+.cell .ledger-day { border-top: 3px solid var(--accent); }
+.cell .ledger-entry { border-top: 1px solid var(--line); padding: 10px; }
+.cell .sel { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--hover); }
+.plan3 .inspector-section > .x-list, .plan3 .inspector-section > .who, .plan3 .inspector-section > .group { width: 100%; }
+.plan3 .inspector-section select { margin-top: 0; }
+.plan3 .group { margin-bottom: 8px; }
+.plan3 .group-head b { font-size: 19px; }
+.plan3 .shopping-items li { padding: 8px 0; }
+.plan3 .shopping-items .new { box-shadow: inset 3px 0 0 var(--accent); padding-left: 12px; }
+
+.edit { max-width: 860px; }
+.edit .block { border: 1px solid var(--line); padding: 4px 18px 14px; margin: 0 0 12px; }
+.edit .linked { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border: 1px solid var(--line); margin: 0 0 12px; }
+.edit .steprow { margin: 0; padding: 12px 0; border-top: 1px solid var(--line); font: 400 19px/1.4 var(--serif); }
+.edit .field-row label.wide { flex: 3 1 14rem; }
+.edit .ghost { margin: 0 0 12px 24px; }
+.edit .nested { margin-left: 24px; }
+@media (max-width: 640px) { .slot { margin-left: 0; } .edit .nested, .edit .ghost { margin-left: 0; } }
+</style>
+</head>
+<body>
+<div id="mock"></div>
+<main class="wrap" id="app"></main>
+<script>
+/* Sample data. Amounts are for the recipe's own servings; k is [kcal, protein, carbs, fat] per serving; all illustrative.
+   r marks an option that is a recipe of its own, with its method in rs. s is [goes after step n, text]. */
+const DISHES = {
+  pizza: {
+    title: "Margherita pizza", desc: "Slow dough, crushed tomatoes, a very hot oven.", servings: 2, prep: 30, cook: 10, tags: ["dinner", "italian"],
+    k: [720, 28, 98, 22],
+    i: [[320, "g", "strong white flour"], [200, "ml", "water"], [4, "g", "dried yeast"], [200, "g", "crushed tomatoes"], [125, "g", "mozzarella"], [null, "", "basil"]],
+    s: ["Mix the flour, water and yeast. Knead, then prove until doubled.", "Heat the oven as hot as it goes, with a tray inside.", "Stretch the dough and spread the tomatoes over it.", "Tear over the mozzarella.", "Bake for 8 to 10 minutes, then scatter the basil."],
+    groups: [["Toppings", "any"], ["To finish", "one"]],
+    x: {
+      pep: { n: "Pepperoni", g: 0, k: [165, 7, 1, 15], m: 0, i: [[60, "g", "pepperoni"]], s: [[4, "Lay the pepperoni over the cheese so the edges crisp."]] },
+      mush: { n: "Mushroom and onion", g: 0, k: [70, 3, 8, 3], m: 15, i: [[150, "g", "chestnut mushrooms"], [1, "", "red onion"]], s: [[2, "Fry the mushrooms and onion until dry and golden."], [4, "Scatter over the mushrooms and onion."]] },
+      nduja: { n: "Nduja and honey", g: 0, k: [190, 5, 9, 15], m: 0, i: [[50, "g", "nduja"], [1, "tbsp", "honey"]], s: [[4, "Dot over the nduja."], [5, "Drizzle with the honey."]] },
+      burrata: { n: "Burrata", g: 1, k: [150, 8, 1, 13], m: 0, i: [[125, "g", "burrata"]], s: [[5, "Tear the burrata over the hot pizza."]] },
+      rocket: { n: "Rocket and parmesan", g: 1, k: [60, 5, 1, 4], m: 0, i: [[40, "g", "rocket"], [20, "g", "parmesan"]], s: [[5, "Pile on the rocket and shave over the parmesan."]] },
+    },
+    versions: [["Pepperoni", ["pep"]], ["Mushroom and burrata", ["mush", "burrata"]], ["Nduja and honey", ["nduja"]]],
+  },
+  sandwich: {
+    title: "Focaccia sandwich", desc: "Tomato, pesto and leaves in thick focaccia.", servings: 2, prep: 10, cook: 0, tags: ["lunch", "sandwich"],
+    k: [430, 14, 55, 17],
+    i: [[2, "servings", "focaccia"], [2, "tbsp", "pesto"], [2, "", "tomatoes"], [40, "g", "salad leaves"]],
+    s: ["Split the focaccia and toast the cut sides.", "Spread both sides with the pesto.", "Layer in the tomatoes and leaves, then press and cut."],
+    groups: [["Filling", "one"], ["Extras", "any"]],
+    x: {
+      chicken: { n: "Gochujang chicken thighs", r: 1, g: 0, k: [280, 34, 6, 13], m: 30, i: [[300, "g", "chicken thighs"], [2, "tbsp", "gochujang"], [1, "tbsp", "soy sauce"]], s: [[2, "Slice the warm chicken and lay it over the pesto."]], rs: ["Coat the chicken in the gochujang and soy.", "Roast at 200°C for 25 minutes, then rest."] },
+      halloumi: { n: "Halloumi", g: 0, k: [240, 16, 2, 19], m: 5, i: [[150, "g", "halloumi"]], s: [[2, "Fry the halloumi until golden and lay it over the pesto."]] },
+      peppers: { n: "Roasted peppers", g: 1, k: [40, 1, 6, 2], m: 0, i: [[80, "g", "roasted peppers"]], s: [[2, "Add the peppers."]] },
+      avocado: { n: "Avocado", g: 1, k: [120, 1, 6, 11], m: 0, i: [[1, "", "avocado"]], s: [[2, "Slice the avocado and fan it over."]] },
+    },
+    versions: [["Chicken", ["chicken"]], ["Halloumi and pepper", ["halloumi", "peppers"]]],
+  },
+  curry: {
+    title: "Coconut chicken curry", desc: "Mild, saucy, and wants something to mop it up.", servings: 2, prep: 15, cook: 35, tags: ["curry", "dinner"],
+    k: [510, 38, 14, 33],
+    i: [[350, "g", "chicken thighs"], [400, "ml", "coconut milk"], [1, "", "onion"], [2, "tbsp", "curry paste"], [1, "", "lime"]],
+    s: ["Soften the onion, then fry the curry paste for a minute.", "Brown the chicken in the paste.", "Add the coconut milk and simmer for 25 minutes.", "Finish with the lime and serve."],
+    groups: [["Sides", "any"], ["On top", "one"]],
+    x: {
+      naan: { n: "Naan bread", r: 1, g: 0, k: [260, 8, 45, 5], m: 20, i: [[200, "g", "plain flour"], [100, "g", "yoghurt"], [1, "tsp", "baking powder"]], s: [[3, "Warm the naan while the curry simmers."]], rs: ["Mix everything to a soft dough and rest for 10 minutes.", "Roll out and cook in a dry, hot pan until blistered."] },
+      rice: { n: "Basmati rice", g: 0, k: [210, 4, 46, 0], m: 0, i: [[120, "g", "basmati rice"]], s: [[3, "Boil the rice for 10 minutes, then steam it with the lid on."]] },
+      raita: { n: "Cucumber raita", r: 1, g: 1, k: [55, 3, 5, 2], m: 5, i: [[150, "g", "yoghurt"], [0.5, "", "cucumber"]], s: [[4, "Spoon over the raita."]], rs: ["Grate the cucumber, squeeze it dry and stir it into the yoghurt."] },
+      chilli: { n: "Chilli and coriander", g: 1, k: [5, 0, 1, 0], m: 0, i: [[1, "", "red chilli"], [null, "", "coriander"]], s: [[4, "Scatter over the chilli and coriander."]] },
+    },
+    versions: [["With naan", ["naan"]], ["Full spread", ["naan", "rice", "raita"]]],
+  },
+};
+const APPROACHES = [
+  ["Extras list", "Switch extras on; the recipe grows", "One list under the ingredients. Adding an extra puts its ingredients and steps into the recipe. An extra is either a few ingredients or a link to one of your recipes.", "Fits toppings, chicken and naan with one idea. Any mix works.", "No rules: nothing says \"pick one filling\". A long list gets flat."],
+  ["Versions", "Named variants on tabs", "The recipe has named versions. Pick a tab and the whole page becomes that version.", "Quickest to use: one tap. Your favourites have names. Could replace Garlic, Jam and Oreo Focaccia.", "Every mix has to be saved first. Pepperoni plus burrata is another version."],
+  ["Build your own", "Groups, like a takeaway menu", "Options sit in groups you name, and each group is pick one or pick any.", "Clearest for a pizza night with many toppings. Rules stop odd mixes.", "Most to set up, and heavy for a curry with one naan."],
+  ["Goes with", "Whole recipes, side by side", "Every option is a full recipe. Adding one puts its ingredients and method on the same page, and plans it as its own entry.", "Best for naan and curry. The naan can go with any curry.", "Pepperoni has to become a recipe. Its step sits apart from the pizza's method."],
+  ["In the method", "Offered at the step it joins", "Each option waits at the point in the method where it goes in.", "You see what to do and when, right where you cook.", "Easy to miss when shopping. Naan has no natural step."],
+  ["Per person", "Each of you picks", "The recipe is shared and the options are per person. Amounts and calories follow who has what.", "Right for a household: one has chicken, one does not. Each log is right without fixing it up.", "Most to build. Pointless when you eat alone."],
+];
+const PEOPLE = ["Noah", "Sam"];
+
+const q = new URLSearchParams(location.hash.slice(1));
+const embed = q.has("embed");
+/* The link is not to be trusted: only these values reach the page. */
+const known = (list, value) => list.find((each) => String(each) === value) ?? list[0];
+const pickA = (v) => known([1, 2, 3, 4, 5, 6], v);
+const pickDish = (v) => known(["pizza", "sandwich", "curry"], v);
+const pickScene = (v) => known(["cook", "plan", "edit"], v);
+const pickWord = (v) => known(["Extras", "Options", "Add-ons"], v);
+const S = {
+  a: pickA(q.get("a")), dish: pickDish(q.get("dish")), scene: pickScene(q.get("scene")), word: pickWord(q.get("word")),
+  dark: q.get("dark") === "1", phone: false, serv: {}, sel: {}, ver: {}, who: {}, ticks: new Set(),
+};
+const START = { pizza: "pep", sandwich: "chicken", curry: "naan" };
+for (const d in DISHES) { S.serv[d] = 2; S.sel[d] = [START[d]]; S.ver[d] = 1; S.who[d] = [[START[d]], []]; }
+
+const D = () => DISHES[S.dish];
+const one = () => ({ Extras: "extra", Options: "option", "Add-ons": "add-on" })[S.word];
+const sel = () => S.a === 2 ? (S.ver[S.dish] ? D().versions[S.ver[S.dish] - 1][1] : [])
+  : S.a === 6 ? Object.keys(D().x).filter(id => S.who[S.dish].some(p => p.includes(id)))
+  : Object.keys(D().x).filter(id => S.sel[S.dish].includes(id));
+/* How much of an extra is made: all of it, or in approach 6 the share of people having it. */
+const share = id => S.a === 6 ? S.who[S.dish].filter(p => p.includes(id)).length / PEOPLE.length : 1;
+const having = id => PEOPLE.filter((_, p) => S.who[S.dish][p].includes(id));
+const fmt = n => { if (n > 20) return String(Math.round(n)); const r = Math.round(n * 100) / 100, w = Math.floor(r), f = { 0.5: "½", 0.25: "¼", 0.75: "¾" }[r - w]; return f ? (w || "") + f : String(r); };
+const amount = (n, u) => n == null ? "" : `<span class="quantity">${fmt(n)}${u ? " " + (u === "servings" && n <= 1 ? "serving" : u) : ""}</span> `;
+const factor = () => S.serv[S.dish] / D().servings;
+const total = ids => ids.reduce((t, id) => t.map((v, i) => v + D().x[id].k[i]), D().k);
+const minutes = ids => ids.reduce((t, id) => t + D().x[id].m, 0);
+const sub = x => `+${x.k[0]} kcal${x.m ? ` · ${x.m} min` : ""}${x.r ? " · recipe" : ""}`;
+const press = (act, on, body, cls = "", label = "") => `<button type="button" class="${cls}" data-act="${act}" aria-pressed="${!!on}"${label ? ` aria-label="${label}"` : ""}>${body}</button>`;
+const names = ids => ids.map(id => D().x[id].n).join(", ");
+const link = t => `<a href="#" data-act="noop">${t}</a>`;
+
+/* ---------- Pieces the approaches share ---------- */
+const toggle = id => { const on = S.sel[S.dish].includes(id); return press("sel:" + id, on, on ? "Added" : "Add", "button secondary small" + (on ? " x-on" : ""), `${on ? "Remove" : "Add"} ${D().x[id].n}`); };
+const extrasList = () => `<ul class="x-list">${Object.entries(D().x).map(([id, x]) => `<li><span class="x-name">${x.r ? link(x.n) : x.n}<span class="x-sub">${sub(x)}</span></span>${toggle(id)}</li>`).join("")}</ul>`;
+const groups = () => D().groups.map(([name, rule], g) => `<div class="group"><div class="group-head"><b>${name}</b><span class="muted">${rule === "one" ? "Pick one" : "Pick any"}</span></div><div class="tiles">${Object.entries(D().x).filter(([, x]) => x.g === g).map(([id, x]) => press("grp:" + id, S.sel[S.dish].includes(id), `<span class="x-name">${x.n}<span class="x-sub">${sub(x)}</span></span>`, "tile")).join("")}</div></div>`).join("");
+const whoTable = () => `<table class="who"><thead><tr><th><span class="visually-hidden">${S.word}</span></th>${PEOPLE.map(p => `<th scope="col">${p}</th>`).join("")}</tr></thead><tbody>${Object.entries(D().x).map(([id, x]) => `<tr><th scope="row">${x.n}<span class="x-sub">${sub(x)}</span></th>${PEOPLE.map((p, i) => { const on = S.who[S.dish][i].includes(id); return `<td>${press(`who:${i}:${id}`, on, on ? "✓" : "+", "button secondary small" + (on ? " x-on" : ""), `${x.n} for ${p}`)}</td>`; }).join("")}</tr>`).join("")}</tbody><tfoot><tr><th>Each plate</th>${PEOPLE.map((_, i) => `<td>${total(S.who[S.dish][i])[0]} kcal</td>`).join("")}</tr></tfoot></table>`;
+const stepper = () => `<div class="stepper"><button type="button" class="button secondary small" data-act="serv:-1" aria-label="Fewer servings"${S.serv[S.dish] <= 1 ? " disabled" : ""}>−</button><span>${S.serv[S.dish]} serving${S.serv[S.dish] === 1 ? "" : "s"}</span><button type="button" class="button secondary small" data-act="serv:1" aria-label="More servings">+</button></div>`;
+const tick = (key, body) => `<label class="tick"><input type="checkbox" data-tick="${key}"${S.ticks.has(key) ? " checked" : ""}><span class="tick-box"><svg aria-hidden="true" viewBox="0 0 12 12"><path d="M2.5 6.4l2.3 2.3 4.7-5"/></svg></span><span class="tick-text">${body}</span></label>`;
+const line = (key, [n, u, name], f) => `<li>${tick(key, amount(n == null ? null : n * f, u) + name)}</li>`;
+
+function ingredients(ids) {
+  const f = factor();
+  return `<ul class="ingredients cook">${D().i.map((l, i) => line(`${S.dish}:i${i}`, l, f)).join("")}${ids.map(id => {
+    const x = D().x[id], tag = S.a === 6 ? `${x.n} · ${having(id).join(" and ")}` : x.n;
+    return `<li class="from-row"><span class="from">${tag}</span></li>` + (x.r
+      ? `<li>${tick(`${S.dish}:${id}`, amount(S.serv[S.dish] * share(id), "servings") + link(x.n))}</li>`
+      : x.i.map((l, i) => line(`${S.dish}:${id}${i}`, l, f * share(id))).join(""));
+  }).join("")}</ul>`;
+}
+const step = (key, text, from) => `<li class="${from ? "extra" : ""}"><label><input type="checkbox" class="visually-hidden" data-tick="${key}"${S.ticks.has(key) ? " checked" : ""}><span class="tick-text">${from ? `<span class="from">${from}</span>` : ""}${text}</span></label></li>`;
+function method(ids) {
+  let out = "";
+  for (let n = 0; n <= D().s.length; n++) {
+    if (n) out += step(`${S.dish}:s${n}`, D().s[n - 1]);
+    for (const id of ids) D().x[id].s.forEach(([after, text], j) => { if (after === n) out += step(`${S.dish}:${id}s${j}`, text, D().x[id].n + (S.a === 6 ? ` · ${having(id).join(" and ")}` : "")); });
+  }
+  return `<section><h2>Method</h2><ol class="steps cook">${out}</ol></section>`;
+}
+function methodWithSlots(ids) {
+  let out = "", n = 1;
+  const at = {};
+  for (const [id, x] of Object.entries(D().x)) (at[x.s[0][0]] ||= []).push(id);
+  const li = (key, text, from) => step(key, text, from).replace("<li ", `<li style="counter-set: step ${n++}" `);
+  for (let i = 0; i <= D().s.length; i++) {
+    if (i) out += `<ol class="steps cook slots">${li(`${S.dish}:s${i}`, D().s[i - 1])}</ol>`;
+    if (at[i]) out += `<div class="slot"><span class="muted">Optional here</span>${at[i].map(id => { const on = S.sel[S.dish].includes(id); return press("sel:" + id, on, (on ? "✓ " : "+ ") + D().x[id].n, "button secondary small" + (on ? " x-on" : "")); }).join("")}</div>`;
+    const added = ids.flatMap(id => D().x[id].s.map(([a, t], j) => a === i ? li(`${S.dish}:${id}s${j}`, t, D().x[id].n) : "")).join("");
+    if (added) out += `<ol class="steps cook slots">${added}</ol>`;
+  }
+  return `<section><h2>Method</h2>${out}</section>`;
+}
+const macros = k => `<dl class="per-serving">${[["Calories", "kcal"], ["Protein", "g"], ["Carbs", "g"], ["Fat", "g"]].map(([n, u], i) => `<div><dt>${n}</dt><dd>${k[i]} ${u}</dd></div>`).join("")}</dl>`;
+
+/* ---------- Scenes ---------- */
+function cook() {
+  const d = D(), ids = sel(), more = minutes(ids);
+  const merged = S.a !== 4;
+  const railExtra = S.a === 1 ? `<section><h2>${S.word}</h2>${extrasList()}</section>` : "";
+  const rail = `<p class="muted recipe-meta">Serves ${d.servings} · ${d.prep} min prep${d.cook ? ` · ${d.cook} min cook` : ""}${more ? ` · +${more} min` : ""}</p>
+    <header class="page-header"><h1>${d.title}</h1><p class="tags">${d.tags.map(t => `<span class="tag">${t}</span>`).join(" ")}</p></header>
+    <section><h2>Ingredients</h2>${stepper()}${ingredients(merged ? ids : [])}</section>
+    ${merged ? "" : ids.map(id => `<section><h2>${d.x[id].n}</h2><ul class="ingredients cook">${d.x[id].i.map((l, i) => line(`${S.dish}:${id}${i}`, l, factor())).join("")}</ul></section>`).join("")}
+    ${railExtra}
+    <section class="nutrition"><h2>${S.a === 6 ? "Noah's plate" : "Per serving"}</h2>${macros(total(S.a === 6 ? S.who[S.dish][0] : ids))}</section>`;
+  const top = {
+    2: () => `<div class="versions" role="group" aria-label="Versions">${["Original", ...d.versions.map(v => v[0])].map((v, i) => press("ver:" + i, S.ver[S.dish] === i, v)).join("")}</div>`,
+    3: () => `<section class="sect"><h2>Build your own</h2>${groups()}</section>`,
+    4: () => `<section class="sect"><h2>Goes with</h2>${Object.entries(d.x).map(([id, x]) => `<div class="pair"><span class="x-name">${link(x.n)}<span class="x-sub">${x.k[0]} kcal a serving${x.m ? ` · ${x.m} min` : ""}</span></span>${toggle(id)}</div>`).join("")}</section>`,
+    6: () => `<section class="sect"><h2>Who has what</h2>${whoTable()}</section>`,
+  }[S.a]?.() ?? "";
+  const foot = S.a === 3 ? `<div class="sum"><span>${ids.length ? names(ids) : "Nothing added"}</span><b class="quantity">${total(ids)[0]} kcal</b></div>` : "";
+  const beside = merged ? "" : ids.map(id => `<h3 class="dish-head">${d.x[id].n}</h3><section><ol class="steps cook">${(d.x[id].rs || d.x[id].s.map(s => s[1])).map((t, j) => step(`${S.dish}:${id}s${j}`, t)).join("")}</ol></section>`).join("");
+  return `<p class="back">${link("← Recipes")}</p><article class="recipe"><div class="split"><div class="rail">${rail}</div><div class="split-main"><p class="lede">${d.desc}</p>${top}${S.a === 5 ? methodWithSlots(ids) : method(merged ? ids : [])}${beside}${foot}</div></div></article>`;
+}
+
+function plan() {
+  const d = D(), ids = sel(), f = factor(), shop = new Map();
+  const put = ([n, u, name], k, isNew) => { const key = name + "|" + u, had = shop.get(key); shop.set(key, { n: n == null ? null : (had?.n || 0) + n * k, u, name, isNew: isNew || had?.isNew }); };
+  d.i.forEach(l => put(l, f));
+  ids.forEach(id => { const x = d.x[id]; x.i.forEach(l => put(l, f * share(id), 1)); });
+  const vname = S.ver[S.dish] ? d.versions[S.ver[S.dish] - 1][0] : "Original";
+  const meta = S.a === 2 ? vname : S.a === 4 || !ids.length ? "" : "+ " + names(ids);
+  const entry = (name, m, on) => `<div class="ledger-entry${on ? " sel" : ""}"><span class="ledger-entry-name">${name}</span><span class="ledger-entry-meta">${S.serv[S.dish]} servings${m ? ` · ${m}` : ""}</span></div>`;
+  const control = {
+    2: () => `<span class="label">Version</span><select data-act="verselect" aria-label="Version">${["Original", ...d.versions.map(v => v[0])].map((v, i) => `<option value="${i}"${S.ver[S.dish] === i ? " selected" : ""}>${v}</option>`).join("")}</select>`,
+    3: groups,
+    4: () => `<span class="label">Goes with</span>${extrasList()}`,
+    6: () => `<span class="label">Who has what</span>${whoTable()}`,
+  }[S.a] ?? (() => `<span class="label">${S.word}</span>${extrasList()}`);
+  return `<header class="page-header"><h1>Plan</h1></header><div class="plan3">
+    <div><h2>On the week</h2><div class="cell"><div class="ledger-day"><span class="ledger-weekday">Fri</span><span class="ledger-date">9</span></div>${entry(d.title, meta, 1)}${S.a === 4 ? ids.map(id => entry(d.x[id].n, "")).join("") : ""}</div></div>
+    <div><h2>Its details</h2><section class="inspector"><div class="inspector-head"><p class="eyebrow">Fri 9 · Dinner</p></div><h2 class="inspector-title">${d.title}</h2><p class="muted inspector-kind">Recipe</p>
+      <div class="inspector-section"><span class="label">Servings</span>${stepper()}</div><div class="inspector-section">${control()}</div>
+      ${S.a === 6 ? "" : `<div class="inspector-section"><span class="label">Per serving</span><span class="x-name">${total(ids)[0]} kcal</span></div>`}</section></div>
+    <div><h2>Shopping list</h2><ul class="shopping-items">${[...shop.values()].map(l => `<li class="${l.isNew ? "new" : ""}">${tick("shop:" + S.dish + l.name, amount(l.n, l.u) + l.name)}</li>`).join("")}</ul></div></div>`;
+}
+
+const field = (label, value, cls = "") => `<label class="${cls}">${label}<input value="${value ?? ""}"></label>`;
+const rows = list => list.map(([n, u, name]) => `<div class="field-row ingredient-row">${field("Amount", n, "narrow")}${field("Unit", u || "pieces", "narrow")}${field("Ingredient", name, "wide")}</div>`).join("");
+const btn = t => `<button type="button" class="button secondary" data-act="noop">${t}</button>`;
+const linked = x => `<div class="linked"><span class="x-name">${link(x.n)}<span class="x-sub">Your recipe · 1 serving each</span></span>${btn("Remove")}</div>`;
+const block = x => x.r ? linked(x) : `<div class="block"><div class="field-row">${field("Name", x.n, "wide")}</div>${rows(x.i)}${x.s.map(([a, t]) => `<div class="field-row">${field("Step", t, "wide")}<label class="narrow">After step<select>${D().s.map((_, i) => `<option${i + 1 === a ? " selected" : ""}>${i + 1}</option>`).join("")}</select></label></div>`).join("")}</div>`;
+function edit() {
+  const d = D(), xs = Object.values(d.x), search = t => `<input type="search" placeholder="${t}" aria-label="${t}">`;
+  const body = {
+    2: () => { const [n, ids] = d.versions[Math.max(0, S.ver[S.dish] - 1)]; return `<h2>Versions</h2><p class="muted">A version adds to the original.</p><div class="versions">${d.versions.map((v, i) => press("ver:" + (i + 1), Math.max(1, S.ver[S.dish]) === i + 1, v[0])).join("")}<button type="button" data-act="noop">+ Version</button></div><div class="field-row">${field("Version name", n, "wide")}</div>${ids.map(id => block(d.x[id])).join("")}`; },
+    3: () => `<h2>Build your own</h2>${d.groups.map(([n, rule], g) => `<div class="field-row">${field("Group", n, "wide")}<label>Rule<select><option${rule === "any" ? " selected" : ""}>Pick any</option><option${rule === "one" ? " selected" : ""}>Pick one</option></select></label></div><div class="nested">${xs.filter(x => x.g === g).map(block).join("")}${btn("+ Option")}</div>`).join("")}<p>${btn("+ Group")}</p>`,
+    4: () => `<h2>Goes with</h2>${search("Search your recipes…")}${xs.map(linked).join("")}`,
+    5: () => `<h2>Steps</h2>${d.s.map((s, i) => `<div class="steprow">${i + 1}. ${s}</div>${xs.filter(x => x.s[0][0] === i + 1).map(x => `<div class="nested">${block(x)}</div>`).join("")}<p class="ghost"><button type="button" class="button secondary small" data-act="noop">+ Optional here</button></p>`).join("")}`,
+  }[S.a] ?? (() => `<h2>${S.word}</h2>${S.a === 6 ? `<p class="muted">Everyone picks their own when you plan or cook.</p>` : ""}${xs.map(block).join("")}<p class="toolbar" style="justify-content:start">${btn("+ " + one()[0].toUpperCase() + one().slice(1))}${btn("Link a recipe")}</p>`);
+  return `<header class="page-header"><h1>Edit recipe</h1></header><form class="card form recipe-form edit" onsubmit="return false"><p class="muted">${d.title}: title, ingredients and nutrition stay as they are today.</p>${body()}</form>`;
+}
+
+/* ---------- The switcher ---------- */
+function chrome() {
+  const [name, , what, good, weak] = APPROACHES[S.a - 1];
+  const opts = (key, list) => list.map(([v, l]) => press(`set:${key}:${v}`, String(S[key]) === String(v), l)).join("");
+  return `<div class="mock"><div class="mock-in"><div class="mock-tabs">${APPROACHES.map((a, i) => press("set:a:" + (i + 1), S.a === i + 1, `<b>${i + 1}. ${a[0]}</b><span>${a[1]}</span>`)).join("")}</div>
+  <div class="mock-row"><div><small>Dish</small>${opts("dish", [["pizza", "Pizza"], ["sandwich", "Sandwich"], ["curry", "Curry"]])}</div><div><small>Screen</small>${opts("scene", [["cook", "Cook"], ["plan", "Plan and shop"], ["edit", "Set up"]])}</div>
+  ${[1, 6].includes(S.a) || (S.a === 5 && S.scene === "plan") ? `<div><small>Call them</small>${opts("word", [["Extras", "Extras"], ["Options", "Options"], ["Add-ons", "Add-ons"]])}</div>` : ""}
+  <div>${press("set:phone:" + !S.phone, S.phone, "Phone")}${press("set:dark:" + !S.dark, S.dark, "Dark")}</div></div>
+  <div class="mock-about"><p><strong>${name}.</strong> ${what}</p><p><strong>Good at.</strong> ${good}</p><p><strong>Weak at.</strong> ${weak}</p></div></div></div>`;
+}
+function render() {
+  const key = document.activeElement?.dataset?.act;
+  document.documentElement.dataset.theme = S.dark ? "dark" : "light";
+  const hash = `a=${S.a}&dish=${S.dish}&scene=${S.scene}&word=${S.word}${S.dark ? "&dark=1" : ""}`;
+  history.replaceState(null, "", "#" + hash + (embed ? "&embed" : ""));
+  if (!embed) document.getElementById("mock").innerHTML = chrome();
+  const app = document.getElementById("app");
+  if (S.phone) {
+    app.innerHTML = "";
+    const frame = Object.assign(document.createElement("iframe"), { className: "phone", title: "Phone preview", src: `index.html?p=${encodeURIComponent(hash)}#${hash}&embed` });
+    app.append(frame);
+  } else app.innerHTML = S.scene === "plan" ? plan() : S.scene === "edit" ? edit() : cook();
+  if (key) document.querySelector(`[data-act="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+}
+const flip = (list, id) => list.includes(id) ? list.filter(x => x !== id) : [...list, id];
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el || el.tagName === "SELECT") return;
+  const [act, a, b] = el.dataset.act.split(":");
+  if (el.tagName === "A") e.preventDefault();
+  if (act === "noop") return;
+  if (act === "set") {
+    if (a === "a") S.a = pickA(b);
+    if (a === "dish") S.dish = pickDish(b);
+    if (a === "scene") S.scene = pickScene(b);
+    if (a === "word") S.word = pickWord(b);
+    if (a === "phone") S.phone = b === "true";
+    if (a === "dark") S.dark = b === "true";
+  }
+  if (act === "sel") S.sel[S.dish] = flip(S.sel[S.dish], a);
+  if (act === "grp") {
+    const g = D().x[a].g, on = S.sel[S.dish].includes(a);
+    if (D().groups[g][1] === "one" && !on) S.sel[S.dish] = S.sel[S.dish].filter(id => D().x[id].g !== g);
+    S.sel[S.dish] = flip(S.sel[S.dish], a);
+  }
+  if (act === "ver") S.ver[S.dish] = +a;
+  if (act === "who") S.who[S.dish][+a] = flip(S.who[S.dish][+a], b);
+  if (act === "serv") S.serv[S.dish] = Math.max(1, S.serv[S.dish] + +a);
+  render();
+});
+document.addEventListener("change", e => {
+  if (e.target.dataset.act === "verselect") { S.ver[S.dish] = +e.target.value; render(); }
+  const t = e.target.dataset.tick;
+  if (t) e.target.checked ? S.ticks.add(t) : S.ticks.delete(t);
+});
+document.addEventListener("keydown", e => {
+  if (/^[1-6]$/.test(e.key) && !embed && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { S.a = +e.key; render(); }
+});
+render();
+</script>
+</body>
+</html>

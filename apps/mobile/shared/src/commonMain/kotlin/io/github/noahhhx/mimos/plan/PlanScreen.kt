@@ -56,8 +56,16 @@ import io.github.noahhhx.mimos.fuel.sportLabel
 import io.github.noahhhx.mimos.ingredients.NewIngredientPanel
 import io.github.noahhhx.mimos.log.LogWhat
 import io.github.noahhhx.mimos.log.WhatOption
+import io.github.noahhhx.mimos.log.formatKcal
+import io.github.noahhhx.mimos.recipes.RecipeChoices
+import io.github.noahhhx.mimos.recipes.VersionsAs
 import io.github.noahhhx.mimos.recipes.form.describeEntry
 import io.github.noahhhx.mimos.recipes.form.numberText
+import io.github.noahhhx.mimos.recipes.groupsOf
+import io.github.noahhhx.mimos.recipes.pickedIds
+import io.github.noahhhx.mimos.recipes.plannedOptionIds
+import io.github.noahhhx.mimos.recipes.plannedOptionNames
+import io.github.noahhhx.mimos.recipes.withOptions
 import io.github.noahhhx.mimos.ui.Button
 import io.github.noahhhx.mimos.ui.ButtonKind
 import io.github.noahhhx.mimos.ui.ErrorState
@@ -80,10 +88,10 @@ import kotlinx.datetime.plus
 /**
  * The Plan tab: the week as a list of days, each with its four meals, and, as full screens, a
  * meal's or a day's inspector and the picker. The web's ledger does not fit a phone (ADR-0028).
- * [onOpenRecipe] shows a planned recipe in the Recipes tab.
+ * [onOpenRecipe] shows a planned recipe in the Recipes tab, with its options picked.
  */
 @Composable
-fun PlanScreen(model: PlanModel, onOpenRecipe: (String) -> Unit) {
+fun PlanScreen(model: PlanModel, onOpenRecipe: (String, List<String>) -> Unit) {
     val route by model.route.collectAsState()
     val week by model.week.collectAsState()
     LaunchedEffect(Unit) { model.ensureLoaded() }
@@ -380,6 +388,12 @@ private fun MealSlot(
                         .padding(vertical = MimosTheme.spacing.xs)
                 ) {
                     Text(entry.name(), color = if (mine) colors.fg else colors.muted)
+                    // The options it is planned with (ADR-0045).
+                    plannedOptionNames(entry)
+                        .takeIf { it.isNotEmpty() }
+                        ?.let {
+                            Text(it, style = MimosTheme.typography.small, color = colors.accent)
+                        }
                     Text(
                         entryMeta(entry, week, chipLabels),
                         style = MimosTheme.typography.small,
@@ -443,7 +457,7 @@ private fun MealInspector(
     model: PlanModel,
     week: PlanWeek,
     entry: MealPlanEntry,
-    onOpenRecipe: (String) -> Unit,
+    onOpenRecipe: (String, List<String>) -> Unit,
 ) {
     val gutter = Modifier.padding(horizontal = MimosTheme.spacing.page)
     val error by model.error.collectAsState()
@@ -468,7 +482,7 @@ private fun MealInspector(
             if (what is PlannedWhat.Recipe) {
                 Button(
                     "Open recipe",
-                    { onOpenRecipe(what.recipeId) },
+                    { onOpenRecipe(what.recipeId, plannedOptionIds(entry)) },
                     kind = ButtonKind.Secondary,
                     small = true,
                 )
@@ -504,6 +518,7 @@ private fun MealInspector(
                 is PlannedWhat.Food -> FoodAmount(model, entry, what, busy)
             }
         }
+        if (what is PlannedWhat.Recipe) EntryOptions(model, entry, what, gutter)
         if (week.shared) {
             Column(gutter, verticalArrangement = Arrangement.spacedBy(MimosTheme.spacing.s)) {
                 Label("Who eats it")
@@ -533,6 +548,41 @@ private fun MealInspector(
             enabled = !busy,
             description = "Remove ${entry.name()}",
         )
+    }
+}
+
+/**
+ * A recipe's options to pick from in the meal's details, each change saved at once (ADR-0045), with
+ * the calories per serving they come to. Nothing shows while the recipe loads, if it failed, or if
+ * it has no options.
+ */
+@Composable
+private fun EntryOptions(
+    model: PlanModel,
+    entry: MealPlanEntry,
+    what: PlannedWhat.Recipe,
+    modifier: Modifier,
+) {
+    val recipe by model.entryRecipe.collectAsState()
+    val pending by model.picks.collectAsState()
+    val detail = recipe?.takeIf { it.id == what.recipeId } ?: return
+    val groups = groupsOf(detail)
+    if (groups.isEmpty()) return
+    val picks =
+        pending?.takeIf { it.entryId == entry.id }?.ids
+            ?: pickedIds(groups, plannedOptionIds(entry))
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(MimosTheme.spacing.s)) {
+        Label("Options")
+        RecipeChoices(
+            groups,
+            picks,
+            onChange = { model.changeOptions(entry, it) },
+            versionsAs = VersionsAs.Select,
+            compact = true,
+        )
+        detail.withOptions(picks).nutrition.calories?.let {
+            Text("${formatKcal(it)} per serving", color = MimosTheme.colors.muted)
+        }
     }
 }
 
@@ -855,6 +905,8 @@ private fun Picker(model: PlanModel, slot: PlanRoute.Pick) {
                         modifier = gutter,
                     )
                 }
+            picker.choosing != null ->
+                item(key = "choosing") { ChoosingPanel(model, picker.choosing!!, busy, gutter) }
             picker.filter != null && history is HistoryState.Failed ->
                 item(key = "history-failed") { Notice("Could not load your food log.", gutter) }
             results == null ->
@@ -913,6 +965,43 @@ private fun Picker(model: PlanModel, slot: PlanRoute.Pick) {
                 )
             }
         }
+    }
+}
+
+/**
+ * The options of a recipe about to be planned, to pick from, with what they come to per serving: a
+ * recipe with options asks for them before it is planned, as a food asks for its amount.
+ */
+@Composable
+private fun ChoosingPanel(model: PlanModel, choosing: Choosing, busy: Boolean, modifier: Modifier) {
+    val loaded = choosing.detail as? ChoosingDetail.Loaded
+    Column(
+        modifier.padding(top = MimosTheme.spacing.m),
+        verticalArrangement = Arrangement.spacedBy(MimosTheme.spacing.m),
+    ) {
+        Text(choosing.recipe.title, style = MimosTheme.typography.heading)
+        when (val detail = choosing.detail) {
+            ChoosingDetail.Loading -> Text("Loading…", color = MimosTheme.colors.muted)
+            ChoosingDetail.Failed -> Notice("Could not load the options.")
+            is ChoosingDetail.Loaded ->
+                RecipeChoices(
+                    groupsOf(detail.recipe),
+                    choosing.picked,
+                    onChange = model::chooseOptions,
+                    versionsAs = VersionsAs.Select,
+                    compact = true,
+                )
+        }
+        loaded?.recipe?.withOptions(choosing.picked)?.nutrition?.calories?.let {
+            Text("${formatKcal(it)} per serving", color = MimosTheme.colors.muted)
+        }
+        Button(
+            "Plan",
+            model::planChoosing,
+            enabled = loaded != null && !busy,
+            description = "Plan ${choosing.recipe.title}",
+        )
+        Button("Back", model::cancelChoosing, kind = ButtonKind.Secondary)
     }
 }
 

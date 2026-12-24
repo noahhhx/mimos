@@ -549,6 +549,85 @@ export type RecipeStep = {
 };
 
 /**
+ * How a group is picked from. VERSION: named versions of the recipe, at most one picked; a recipe has at most one such group, without a name, and then no other. PICK_ONE: at most one picked. PICK_ANY: any number picked. Picking nothing is always allowed.
+ *
+ */
+export type RecipeOptionGroupKind = 'VERSION' | 'PICK_ONE' | 'PICK_ANY';
+
+/**
+ * A step an option adds to the recipe's method.
+ */
+export type RecipeOptionStep = {
+    /**
+     * The number of the recipe's step it comes after, counting from 1; 0 puts it before the first.
+     */
+    afterStep: number;
+    instruction: string;
+};
+
+/**
+ * Options to pick from, in display order.
+ */
+export type RecipeOptionGroup = {
+    kind: RecipeOptionGroupKind;
+    /**
+     * What the group is called, like "Toppings". Absent for a VERSION group.
+     */
+    name?: string;
+    options: Array<RecipeOption>;
+};
+
+/**
+ * Something to pick on top of a recipe. Its lines and steps are added to the recipe's; amounts are for the recipe's own `servings`.
+ *
+ */
+export type RecipeOption = {
+    id: string;
+    name: string;
+    ingredients: Array<IngredientQuantity>;
+    /**
+     * What each line adds, in the order of `ingredients`, for the whole amount as written. An entry without values does not count.
+     *
+     */
+    ingredientNutrition: Array<Nutrition>;
+    steps: Array<RecipeOptionStep>;
+    /**
+     * What picking it adds per serving, calculated from its lines. A value left out is unknown and adds nothing; one the recipe itself lacks stays unknown.
+     *
+     */
+    nutrition: Nutrition;
+};
+
+/**
+ * Options to pick from, as submitted.
+ */
+export type RecipeOptionGroupInput = {
+    kind: RecipeOptionGroupKind;
+    /**
+     * Required for PICK_ONE and PICK_ANY, like "Toppings"; left out for VERSION.
+     */
+    name?: string;
+    /**
+     * At least one, each with a different name.
+     */
+    options: Array<RecipeOptionInput>;
+};
+
+/**
+ * An option as submitted, with at least one ingredient or step.
+ */
+export type RecipeOptionInput = {
+    /**
+     * Send the id of an option the recipe already has to change it, so planned meals keep it picked; leave it out for a new one.
+     *
+     */
+    id?: string;
+    name: string;
+    ingredients: Array<IngredientQuantity>;
+    steps: Array<RecipeOptionStep>;
+};
+
+/**
  * A recipe as shown in lists and search results.
  */
 export type RecipeSummary = {
@@ -567,6 +646,11 @@ export type RecipeSummary = {
      * True for curated library recipes, false for personal ones.
      */
     isLibrary: boolean;
+    /**
+     * Whether it has options to pick (getRecipe lists them). Older servers leave it out.
+     *
+     */
+    hasOptions?: boolean;
     /**
      * Who added this personal recipe; they may since have left the household. Absent for library recipes.
      *
@@ -630,6 +714,11 @@ export type RecipeDetail = {
      */
     ingredientNutrition?: Array<Nutrition>;
     steps: Array<RecipeStep>;
+    /**
+     * What can be picked on top of the recipe (ADR-0045); empty when nothing can. `ingredients`, `steps`, and `nutrition` are the recipe with nothing picked. Older servers leave it out (a client must cope without it).
+     *
+     */
+    optionGroups?: Array<RecipeOptionGroup>;
     /**
      * The recipe's pictures in display order. Always empty for library recipes.
      */
@@ -737,6 +826,11 @@ export type RecipeInput = {
     nutritionSource: NutritionSource;
     ingredients: Array<IngredientQuantity>;
     steps: Array<RecipeStep>;
+    /**
+     * What can be picked on top of the recipe (ADR-0045): either one VERSION group, or any PICK_ONE and PICK_ANY groups. When replacing a recipe, leave it out to keep the options it has, as older clients do, or send an empty list to remove them.
+     *
+     */
+    optionGroups?: Array<RecipeOptionGroupInput> | null;
 };
 
 /**
@@ -764,6 +858,11 @@ export type MealPlanEntry = {
      */
     food?: PlannedFood;
     /**
+     * The recipe's options it is planned with, in the recipe's order; empty for the recipe as written and for a food. Older servers leave it out.
+     *
+     */
+    options?: Array<PlannedOption>;
+    /**
      * How much is planned, for all the diners together: servings of the recipe, or of a food, its amount in `food.unit` (pieces without one).
      *
      */
@@ -778,6 +877,14 @@ export type MealPlanEntry = {
      *
      */
     yourShare?: number;
+};
+
+/**
+ * An option a recipe is planned with.
+ */
+export type PlannedOption = {
+    id: string;
+    name: string;
 };
 
 /**
@@ -906,6 +1013,11 @@ export type MealPlanEntryInput = {
      */
     food?: PlannedFoodInput;
     /**
+     * Ids of the recipe's options to plan it with (ADR-0045, from getRecipe); leave it out for the recipe as written. At most one from a VERSION or PICK_ONE group. Not for a food. Older clients leave it out.
+     *
+     */
+    optionIds?: Array<string> | null;
+    /**
      * How much is planned, for all the diners together: servings of the recipe, or of a food, its amount in `food.unit` (pieces without one).
      *
      */
@@ -918,7 +1030,7 @@ export type MealPlanEntryInput = {
 };
 
 /**
- * What to change; at least one of `servings` and `diners`.
+ * What to change; at least one of `servings`, `diners`, and `optionIds`.
  */
 export type MealPlanEntryPatch = {
     /**
@@ -931,6 +1043,11 @@ export type MealPlanEntryPatch = {
      *
      */
     diners?: Array<string> | null;
+    /**
+     * Ids of the recipe's options it is planned with; replaces the list, and an empty one plans the recipe as written. Leave it out (or send null) to keep it, as older clients do. Not for a food.
+     *
+     */
+    optionIds?: Array<string> | null;
 };
 
 /**
@@ -1196,11 +1313,16 @@ export type MealLogInput = {
     mealType: MealType;
     recipeId?: string;
     /**
+     * Ids of the recipe's options that were eaten with it (ADR-0045); they add to the nutrition. Only with a recipeId. Older clients leave it out.
+     *
+     */
+    optionIds?: Array<string> | null;
+    /**
      * Defaults to 1 when a recipeId is given.
      */
     servings?: number;
     /**
-     * Required for ad-hoc logs; defaults to the recipe title otherwise.
+     * Required for ad-hoc logs; defaults to the recipe title and the names of its options otherwise.
      */
     description?: string;
     /**
@@ -1221,13 +1343,13 @@ export type DailyLogSummary = {
 };
 
 /**
- * One person's data, in export format version 12 (ADR-0011, ADR-0019, ADR-0022, ADR-0023, ADR-0026, ADR-0027, ADR-0035, ADR-0036, ADR-0038, ADR-0042). Any change to this schema, or to what a section holds, bumps the version and adds an upgrade step from the previous one.
+ * One person's data, in export format version 13 (ADR-0011, ADR-0019, ADR-0022, ADR-0023, ADR-0026, ADR-0027, ADR-0035, ADR-0036, ADR-0038, ADR-0042, ADR-0045). Any change to this schema, or to what a section holds, bumps the version and adds an upgrade step from the previous one.
  *
  */
 export type AccountExport = {
     format: 'mimos.export';
     /**
-     * The format version. This instance exports version 12.
+     * The format version. This instance exports version 13.
      */
     version: number;
     exportedAt: string;
@@ -1322,6 +1444,11 @@ export type ExportedRecipe = {
     ingredients: Array<IngredientQuantity>;
     steps: Array<RecipeStep>;
     /**
+     * The recipe's options (ADR-0045), each with its `id`, a key within the document. Older servers leave it out.
+     *
+     */
+    optionGroups?: Array<RecipeOptionGroupInput>;
+    /**
      * The recipe's pictures in display order.
      */
     pictures: Array<ExportedRecipePicture>;
@@ -1396,6 +1523,11 @@ export type ExportedPlanEntry = {
      *
      */
     food?: PlannedFoodInput;
+    /**
+     * The options the recipe is planned with, by their `id` in this document. Older servers leave it out.
+     *
+     */
+    optionIds?: Array<string>;
     servings: number;
 };
 

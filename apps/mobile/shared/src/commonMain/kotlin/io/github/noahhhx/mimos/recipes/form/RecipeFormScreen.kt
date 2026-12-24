@@ -49,9 +49,11 @@ import io.github.noahhhx.mimos.ui.MimosTheme
 import io.github.noahhhx.mimos.ui.Notice
 import io.github.noahhhx.mimos.ui.PageHeader
 import io.github.noahhhx.mimos.ui.Rule
+import io.github.noahhhx.mimos.ui.ScrollingTabs
 import io.github.noahhhx.mimos.ui.SelectField
 import io.github.noahhhx.mimos.ui.Text
 import io.github.noahhhx.mimos.ui.TextField
+import kotlin.math.roundToLong
 
 private val WHOLE = KeyboardOptions(keyboardType = KeyboardType.Number)
 private val DECIMAL = KeyboardOptions(keyboardType = KeyboardType.Decimal)
@@ -170,9 +172,11 @@ private fun Form(
             color = MimosTheme.colors.muted,
         )
         draft.ingredients.forEachIndexed { index, row ->
-            key(index) { IngredientEditor(model, form, index, row, calculated) }
+            key(index) {
+                IngredientEditor(model, form, RowSet.Recipe, null, index, row, calculated)
+            }
         }
-        Button("+ Ingredient", model::addIngredient, kind = ButtonKind.Secondary)
+        Button("+ Ingredient", { model.addIngredient() }, kind = ButtonKind.Secondary)
 
         Heading("Nutrition per serving")
         Column {
@@ -234,6 +238,8 @@ private fun Form(
         }
         Button("+ Step", model::addStep, kind = ButtonKind.Secondary)
 
+        OptionsSection(model, form)
+
         Row(
             Modifier.padding(top = spacing.s),
             horizontalArrangement = Arrangement.spacedBy(spacing.s),
@@ -263,13 +269,17 @@ private fun Heading(text: String) {
 
 /**
  * One ingredient line, stacked for a phone: amount and unit, the name with its search options under
- * it, the note, the row's buttons, then what it counts as and why it may not count.
+ * it, the note, the row's buttons, then what it counts as and why it may not count. It is the same
+ * line for the recipe and for each of its versions and options: [set] says which list it is in, and
+ * [scope] names that list for a screen reader ("Version 1") where there are several.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun IngredientEditor(
     model: RecipeFormModel,
     form: RecipeFormState.Editing,
+    set: RowSet,
+    scope: String?,
     index: Int,
     row: IngredientRow,
     calculated: Boolean,
@@ -277,6 +287,7 @@ private fun IngredientEditor(
     val spacing = MimosTheme.spacing
     val colors = MimosTheme.colors
     val number = index + 1
+    val noun = scope?.let { "$it ingredient" } ?: "Ingredient"
     val link = linkOf(row, form.bySlug, form.byRecipeId)
     Column(verticalArrangement = Arrangement.spacedBy(spacing.s)) {
         Rule()
@@ -287,10 +298,10 @@ private fun IngredientEditor(
         ) {
             TextField(
                 row.quantity,
-                { v -> model.editRow(index) { it.copy(quantity = v) } },
+                { v -> model.editRow(index, set) { it.copy(quantity = v) } },
                 "Amount",
                 Modifier.weight(1f),
-                description = "Ingredient $number amount",
+                description = "$noun $number amount",
                 placeholder = "to taste",
                 keyboardOptions = DECIMAL,
             )
@@ -299,52 +310,52 @@ private fun IngredientEditor(
                 selected = row.unit,
                 options = unitChoices(row.unit, row.link is RowLink.Recipe),
                 optionLabel = ::unitLabel,
-                onSelect = { v -> model.editRow(index) { it.copy(unit = v) } },
+                onSelect = { v -> model.editRow(index, set) { it.copy(unit = v) } },
                 modifier = Modifier.weight(1f),
-                description = "Ingredient $number unit",
+                description = "$noun $number unit",
             )
         }
         IngredientPicker(
-            label = "Ingredient $number name",
+            label = "$noun $number name",
             name = row.name,
             catalog = form.catalog,
             recipes = form.recipes,
-            onType = { model.typeName(index, it) },
-            onPick = { model.pick(index, it) },
-            onPickRecipe = { model.pick(index, it) },
-            onAdd = { model.startNewIngredient(index) },
+            onType = { model.typeName(index, it, set) },
+            onPick = { model.pick(index, it, set) },
+            onPickRecipe = { model.pick(index, it, set) },
+            onAdd = { model.startNewIngredient(index, set) },
         )
         TextField(
             row.note,
-            { v -> model.editRow(index) { it.copy(note = v) } },
+            { v -> model.editRow(index, set) { it.copy(note = v) } },
             "Note",
-            description = "Ingredient $number note",
+            description = "$noun $number note",
             placeholder = "minced",
             maxLength = 200,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
             Button(
                 "Up",
-                { model.moveIngredient(index, index - 1) },
+                { model.moveIngredient(index, index - 1, set) },
                 kind = ButtonKind.Secondary,
                 small = true,
                 enabled = index > 0,
-                description = "Move ingredient $number up",
+                description = "Move ${noun.lowercase()} $number up",
             )
             Button(
                 "Down",
-                { model.moveIngredient(index, index + 1) },
+                { model.moveIngredient(index, index + 1, set) },
                 kind = ButtonKind.Secondary,
                 small = true,
-                enabled = index < form.draft.ingredients.lastIndex,
-                description = "Move ingredient $number down",
+                enabled = index < form.draft.rowsOf(set).orEmpty().lastIndex,
+                description = "Move ${noun.lowercase()} $number down",
             )
             Button(
                 "Remove",
-                { model.removeIngredient(index) },
+                { model.removeIngredient(index, set) },
                 kind = ButtonKind.Secondary,
                 small = true,
-                description = "Remove ingredient $number",
+                description = "Remove ${noun.lowercase()} $number",
             )
         }
         if (link != null) {
@@ -356,20 +367,20 @@ private fun IngredientEditor(
                 Text(describeLink(link), style = MimosTheme.typography.small, color = colors.muted)
                 Button(
                     "Don't count it",
-                    { model.dontCount(index) },
+                    { model.dontCount(index, set) },
                     kind = ButtonKind.Secondary,
                     small = true,
-                    description = "Don't count ingredient $number",
+                    description = "Don't count ${noun.lowercase()} $number",
                 )
             }
         }
         if (calculated) {
-            lineHint(form.estimate.statusOf(index), link)?.let {
+            lineHint(form.estimateOf(set).statusOf(index), link)?.let {
                 Text(it, style = MimosTheme.typography.small, color = colors.muted)
             }
         }
         form.adding
-            ?.takeIf { it.row == index }
+            ?.takeIf { it.row == index && it.set == set }
             ?.let {
                 NewIngredientPanel(
                     it.draft,
@@ -504,4 +515,293 @@ private fun CalculatedNutrition(estimate: Estimate, sent: Int) {
             color = colors.muted,
         )
     }
+}
+
+private val STYLES =
+    listOf(
+        OptionStyle.NONE to "None",
+        OptionStyle.VERSIONS to "Versions",
+        OptionStyle.BUILD to "Build your own",
+    )
+
+/**
+ * The form's Options section (ADR-0045): None, Versions (named variants on tabs), or Build your own
+ * (groups to pick one or any from). Typed options are kept when the style changes, as [withStyle]
+ * says; only the chosen style is saved.
+ */
+@Composable
+private fun OptionsSection(model: RecipeFormModel, form: RecipeFormState.Editing) {
+    val spacing = MimosTheme.spacing
+    val options = form.draft.options
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.l)) {
+        Heading("Options")
+        Text(
+            "Versions are named variants. Build your own has groups to pick one or any from.",
+            style = MimosTheme.typography.small,
+            color = MimosTheme.colors.muted,
+        )
+        Column {
+            for ((style, label) in STYLES) {
+                Choice(label, options.style == style, { model.chooseStyle(style) })
+            }
+        }
+        when (options.style) {
+            OptionStyle.NONE -> {}
+            OptionStyle.VERSIONS -> VersionsEditor(model, form, options.versions)
+            OptionStyle.BUILD -> GroupsEditor(model, form, options.groups)
+        }
+    }
+}
+
+/**
+ * The step rows, blank ones too, numbered as the form labels them: an option's step comes after
+ * one.
+ */
+private fun RecipeFormState.Editing.stepCount() = draft.steps.size
+
+@Composable
+private fun VersionsEditor(
+    model: RecipeFormModel,
+    form: RecipeFormState.Editing,
+    versions: List<OptionValues>,
+) {
+    val spacing = MimosTheme.spacing
+    var selected by remember { mutableStateOf(0) }
+    val shown = selected.coerceIn(0, versions.lastIndex)
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.l)) {
+        ScrollingTabs(
+            versions.mapIndexed { index, version ->
+                version.name.trim().ifEmpty { "Version ${index + 1}" }
+            },
+            selected = shown,
+            onSelect = { selected = it },
+        )
+        Button(
+            "+ Version",
+            {
+                model.addVersion()
+                selected = versions.size
+            },
+            kind = ButtonKind.Secondary,
+            small = true,
+        )
+        if (shown >= 0) {
+            // Another version's panel starts afresh, as the web's does.
+            key(shown) {
+                OptionPanel(
+                    model,
+                    form,
+                    RowSet.Version(shown),
+                    versions[shown],
+                    scope = "Version ${shown + 1}",
+                    noun = "version",
+                    onRemoved = { selected = (shown - 1).coerceAtLeast(0) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GroupsEditor(
+    model: RecipeFormModel,
+    form: RecipeFormState.Editing,
+    groups: List<GroupValues>,
+) {
+    val spacing = MimosTheme.spacing
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.l)) {
+        groups.forEachIndexed { index, group ->
+            val number = index + 1
+            key(index) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.m)) {
+                    Rule()
+                    Label("Group $number")
+                    TextField(
+                        group.name,
+                        { v -> model.editGroup(index) { it.copy(name = v) } },
+                        "Group name",
+                        description = "Group $number name",
+                        placeholder = "Toppings",
+                        maxLength = OPTION_NAME_MAX,
+                    )
+                    SelectField(
+                        "Rule",
+                        selected = group.rule,
+                        options = GroupRule.entries,
+                        optionLabel = { it.label },
+                        onSelect = { v -> model.editGroup(index) { it.copy(rule = v) } },
+                        description = "Group $number rule",
+                    )
+                    group.options.forEachIndexed { at, option ->
+                        key(at) {
+                            OptionPanel(
+                                model,
+                                form,
+                                RowSet.Option(index, at),
+                                option,
+                                scope = "Group $number option ${at + 1}",
+                                noun = "option",
+                            )
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
+                        Button(
+                            "+ Option",
+                            { model.addOption(index) },
+                            kind = ButtonKind.Secondary,
+                            small = true,
+                            description = "Add option to group $number",
+                        )
+                        Button(
+                            "Remove group",
+                            { model.removeGroup(index) },
+                            kind = ButtonKind.Secondary,
+                            small = true,
+                            description = "Remove group $number",
+                        )
+                    }
+                }
+            }
+        }
+        Button("+ Group", model::addGroup, kind = ButtonKind.Secondary)
+    }
+}
+
+/**
+ * One version or option: its name, ingredient lines (the same rows as the recipe's own), and steps
+ * with the step each comes after. It shows what its lines add per serving, calculated whatever the
+ * recipe's own nutrition.
+ */
+@Composable
+private fun OptionPanel(
+    model: RecipeFormModel,
+    form: RecipeFormState.Editing,
+    at: RowSet,
+    option: OptionValues,
+    scope: String,
+    noun: String,
+    onRemoved: () -> Unit = {},
+) {
+    val spacing = MimosTheme.spacing
+    val stepCount = form.stepCount()
+    fun patch(change: (OptionValues) -> OptionValues) = model.editOption(at, change)
+    Column(
+        Modifier.border(spacing.hairline, MimosTheme.colors.line).padding(spacing.m),
+        verticalArrangement = Arrangement.spacedBy(spacing.m),
+    ) {
+        TextField(
+            option.name,
+            { v -> patch { it.copy(name = v) } },
+            "${noun.replaceFirstChar { it.uppercase() }} name",
+            description = "$scope name",
+            maxLength = OPTION_NAME_MAX,
+        )
+        Button(
+            "Remove $noun",
+            {
+                model.removeOption(at)
+                onRemoved()
+            },
+            kind = ButtonKind.Secondary,
+            small = true,
+            description = "Remove ${scope.lowercase()}",
+        )
+
+        Label("Ingredients")
+        option.ingredients.forEachIndexed { index, row ->
+            key(index) { IngredientEditor(model, form, at, scope, index, row, calculated = true) }
+        }
+        Button(
+            "+ Ingredient",
+            { model.addIngredient(at) },
+            kind = ButtonKind.Secondary,
+            small = true,
+            description = "Add ingredient to ${scope.lowercase()}",
+        )
+        Adds(form.estimateOf(at))
+
+        Label("Steps")
+        option.steps.forEachIndexed { index, step ->
+            key(index) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.s)) {
+                    TextField(
+                        step.instruction,
+                        { v ->
+                            patch { each ->
+                                each.copy(
+                                    steps =
+                                        each.steps.mapIndexed { i, one ->
+                                            if (i == index) one.copy(instruction = v) else one
+                                        }
+                                )
+                            }
+                        },
+                        "Step ${index + 1}",
+                        description = "$scope step ${index + 1}",
+                        minLines = 2,
+                        maxLength = 4000,
+                    )
+                    SelectField(
+                        "After step",
+                        selected = step.afterStep,
+                        options = afterStepChoices(step.afterStep, stepCount),
+                        optionLabel = { if (it == "0") "0 (start)" else it },
+                        onSelect = { v ->
+                            patch { each ->
+                                each.copy(
+                                    steps =
+                                        each.steps.mapIndexed { i, one ->
+                                            if (i == index) one.copy(afterStep = v) else one
+                                        }
+                                )
+                            }
+                        },
+                        description = "$scope step ${index + 1} comes after",
+                    )
+                    Button(
+                        "Remove",
+                        {
+                            patch { each ->
+                                each.copy(steps = each.steps.filterIndexed { i, _ -> i != index })
+                            }
+                        },
+                        kind = ButtonKind.Secondary,
+                        small = true,
+                        description = "Remove ${scope.lowercase()} step ${index + 1}",
+                    )
+                }
+            }
+        }
+        Button(
+            "+ Step",
+            { patch { it.copy(steps = it.steps + OptionStepRow(stepCount.toString())) } },
+            kind = ButtonKind.Secondary,
+            small = true,
+            description = "Add step to ${scope.lowercase()}",
+        )
+    }
+}
+
+/** What an option's lines add per serving, as its estimate has it. */
+@Composable
+private fun Adds(estimate: Estimate) {
+    val shown =
+        when (estimate) {
+            is Estimate.Ready -> estimate
+            is Estimate.Pending -> estimate.last
+            Estimate.None,
+            Estimate.Failed -> null
+        }
+    val text =
+        when {
+            estimate == Estimate.Failed -> "Could not calculate what it adds."
+            shown == null || shown.statuses.isEmpty() -> return
+            else -> {
+                val kcal = shown.nutrition.calories
+                val counted = shown.statuses.values.count { it == IngredientLineStatus.COUNTED }
+                if (kcal != null && counted > 0) "Adds ${kcal.roundToLong()} kcal per serving."
+                else "Nothing counts yet. Match each ingredient."
+            }
+        }
+    Text(text, style = MimosTheme.typography.small, color = MimosTheme.colors.muted)
 }

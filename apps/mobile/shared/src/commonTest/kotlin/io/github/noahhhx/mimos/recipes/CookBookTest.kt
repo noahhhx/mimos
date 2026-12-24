@@ -13,39 +13,42 @@ class CookBookTest {
         val book = CookBook()
         book.visit(focaccia, "Focaccia")
 
-        book.toggleIngredient(focaccia, 1)
-        book.toggleIngredient(focaccia, 3)
-        book.toggleIngredient(focaccia, 1)
-        book.toggleStep(focaccia, 0)
-        book.toggleStep(sandwich, 2)
+        book.toggleIngredient(focaccia, "1")
+        book.toggleIngredient(focaccia, "3")
+        book.toggleIngredient(focaccia, "1")
+        book.toggleStep(focaccia, "0")
+        book.toggleStep(sandwich, "2")
 
-        assertEquals(CookState("Focaccia", setOf(3), setOf(0)), book.read(focaccia, 5, 5))
-        assertEquals(setOf(2), book.read(sandwich, 5, 5).steps)
+        assertEquals(CookState("Focaccia", setOf("3"), setOf("0")), book.read(focaccia))
+        assertEquals(setOf("2"), book.read(sandwich).steps)
     }
 
     @Test
-    fun `ticks past the end of the recipe are dropped when read`() {
+    fun `ticks stay when the picks change, since an option's lines have keys of their own`() {
         val book = CookBook()
-        book.toggleIngredient(focaccia, 0)
-        book.toggleIngredient(focaccia, 4)
-        book.toggleStep(focaccia, 2)
-        book.toggleStep(focaccia, 7)
+        book.toggleIngredient(focaccia, "0")
+        book.toggleIngredient(focaccia, "pep:0")
+        book.toggleStep(focaccia, "pep:0")
 
-        val read = book.read(focaccia, ingredientCount = 3, stepCount = 3)
+        book.choose(focaccia, listOf("pep"))
+        book.choose(focaccia, emptyList())
+        book.choose(focaccia, listOf("mush"))
 
-        assertEquals(setOf(0), read.ingredients)
-        assertEquals(setOf(2), read.steps)
+        val read = book.read(focaccia)
+        assertEquals(listOf("mush"), read.options)
+        assertEquals(setOf("0", "pep:0"), read.ingredients)
+        assertEquals(setOf("pep:0"), read.steps)
     }
 
     @Test
     fun `visiting names a recipe and keeps its ticks`() {
         val book = CookBook()
-        book.toggleStep(focaccia, 1)
+        book.toggleStep(focaccia, "1")
 
         book.visit(focaccia, "Focaccia")
 
         assertEquals("Focaccia", book.title(focaccia))
-        assertEquals(setOf(1), book.read(focaccia, 0, 3).steps)
+        assertEquals(setOf("1"), book.read(focaccia).steps)
         assertNull(book.title(sandwich))
     }
 
@@ -61,6 +64,6 @@ class CookBookTest {
 
         book.clear()
         assertNull(book.title(sandwich))
-        assertEquals(CookState(), book.read(sandwich, 3, 3))
+        assertEquals(CookState(), book.read(sandwich))
     }
 }

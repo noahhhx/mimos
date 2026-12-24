@@ -9,21 +9,17 @@ import kotlinx.coroutines.flow.update
 @JvmInline value class RecipeId(val value: String)
 
 /**
- * What is ticked off while cooking one recipe: the positions of its ingredients and steps, and its
- * title, so a trail of followed recipes can name each one.
+ * What is ticked off while cooking one recipe, and the options picked (ADR-0045), and its title, so
+ * a trail of followed recipes can name each one. A tick is the key `withOptions` gives a recipe's
+ * line or step, which holds still while the picks change; one for a line the recipe no longer has
+ * is never read. The picks are as chosen: the recipe's own rules say which stand.
  */
 data class CookState(
     val title: String = "",
-    val ingredients: Set<Int> = emptySet(),
-    val steps: Set<Int> = emptySet(),
-) {
-    /** This state without positions the recipe no longer has, as a recipe edited elsewhere may. */
-    fun within(ingredientCount: Int, stepCount: Int) =
-        copy(
-            ingredients = ingredients.filterTo(LinkedHashSet()) { it in 0 until ingredientCount },
-            steps = steps.filterTo(LinkedHashSet()) { it in 0 until stepCount },
-        )
-}
+    val ingredients: Set<String> = emptySet(),
+    val steps: Set<String> = emptySet(),
+    val options: List<String> = emptyList(),
+)
 
 /**
  * The ticks of every recipe cooked since the app opened (ADR-0018, as the web keeps them for a
@@ -37,15 +33,17 @@ class CookBook {
     /** Notes the recipe's [title], keeping any ticks it already has. */
     fun visit(id: RecipeId, title: String) = change(id) { it.copy(title = title) }
 
-    fun toggleIngredient(id: RecipeId, index: Int) =
-        change(id) { it.copy(ingredients = it.ingredients.toggled(index)) }
+    fun toggleIngredient(id: RecipeId, key: String) =
+        change(id) { it.copy(ingredients = it.ingredients.toggled(key)) }
 
-    fun toggleStep(id: RecipeId, index: Int) =
-        change(id) { it.copy(steps = it.steps.toggled(index)) }
+    fun toggleStep(id: RecipeId, key: String) =
+        change(id) { it.copy(steps = it.steps.toggled(key)) }
 
-    /** The recipe's ticks for a recipe of the given size. */
-    fun read(id: RecipeId, ingredientCount: Int, stepCount: Int): CookState =
-        (states.value[id] ?: CookState()).within(ingredientCount, stepCount)
+    /** Picks [options] for the recipe, in place of what it had; ticks stay. */
+    fun choose(id: RecipeId, options: List<String>) = change(id) { it.copy(options = options) }
+
+    /** What the recipe has ticked and picked so far. */
+    fun read(id: RecipeId): CookState = states.value[id] ?: CookState()
 
     /** The title noted for [id], if the recipe was ever opened. */
     fun title(id: RecipeId): String? = states.value[id]?.title?.takeIf { it.isNotEmpty() }
@@ -61,5 +59,5 @@ class CookBook {
     }
 }
 
-private fun Set<Int>.toggled(index: Int): Set<Int> =
-    if (index in this) this - index else this + index
+private fun Set<String>.toggled(key: String): Set<String> =
+    if (key in this) this - key else this + key

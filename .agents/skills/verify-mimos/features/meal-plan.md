@@ -16,6 +16,7 @@ suggests a cuisine for the week.
 - `plan-shared-week`: household members see and plan the same week (the `Whose meals` tabs).
 - `plan-country-week`: opt in on Plugins, spin the wheel, choose or change a country.
 - `plan-history`: the picker's `Filter` group (`Longest ago`, `Most often`, `Not logged`, all off on open) and, for a selected planned recipe, the inspector's `Last eaten` section. Android: `$S/harness mobile flow recipe-history`.
+- `plan-options`: a recipe with options asks for them in the picker, lists them under its name in the plan, and saves each change in its details. Android: `$S/harness mobile flow recipe-options`.
 - `calorie-displays`: the picker rows' `kcal per serving` and the inspector's `kcal per serving` line.
 - `plan-fuel`: training-day targets from the fuel profile and intervals.icu.
 
@@ -64,6 +65,17 @@ Preconditions:
   `$S/harness ui country-wheel --run latest`.
 - **Fuel.** `$S/harness ui fuel-profile`, `fuel-targets`, and
   `intervals-icu`, each with `--run latest`.
+- **Options.** `$S/harness ui recipe-options --run latest`, steps from
+  `the meal picker asks for a recipe's options` on. In the picker, a recipe
+  with options shows `Version` (a select) or its tiles and a `Plan` button
+  instead of planning at once; a recipe without options plans in one click.
+  The ledger entry lists the picks (`Oily`, `Oil, Salt`). In the inspector,
+  `Version` or the tiles save each change (PATCH `optionIds` in the HAR), the
+  `kcal per serving` line follows, and the title link ends in
+  `?options=<uuid>`. Second view: `$S/harness api GET /api/v1/plans/<monday>
+  --run latest` lists each entry's `options`, and `POST
+  /api/v1/plans/<monday>/shopping-list` has the picked options'
+  ingredients.
 - **Kitchen rail.** `$S/harness ui kitchen-home --run latest`. It plans
   the week's earlier evenings and restores them.
 

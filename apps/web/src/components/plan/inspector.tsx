@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type Ref } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 
 import {
   addPlanNote,
@@ -16,12 +16,14 @@ import {
   type MealPlan,
   type Person,
   type PlanNote,
+  type RecipeDetail,
   type RecipeHistory,
 } from "@mimos/api-client";
 
 import type { RecipeHistoryState } from "@/components/plan/use-recipe-history";
 import { DayFuel } from "@/components/day-fuel";
 import { FoodAmount } from "@/components/food-amount";
+import { RecipeChoices } from "@/components/recipe-choices";
 import { TrainingSlot } from "@/components/training-slot";
 import { apiClient } from "@/lib/api";
 import { eatsIt, toggleDiner } from "@/lib/diners";
@@ -29,6 +31,7 @@ import { dayLabel, formatServings, knownKcal, mealLabel, weekdayName } from "@/l
 import { NOTE_MAX_LENGTH, noteProblem } from "@/lib/plan-ledger";
 import { amountText, entryName, foodLogBody, plannedWhat } from "@/lib/planned-item";
 import { agoText } from "@/lib/recipe-history";
+import { groupsOf, optionsSearch, pickedIds, plannedOptionIds, withOptions } from "@/lib/recipe-options";
 
 type Entry = MealPlan["entries"][number];
 
@@ -37,8 +40,10 @@ const INSPECTOR_TITLE = "plan-inspector-title";
 /**
  * A selected meal's controls: servings or amount, who eats it, Log, and
  * Remove. Mounted once per meal (keyed by its id), so a half-typed share or
- * a "logged" note never carries over to another meal. In a shared household
- * (ADR-0019) logging a shared meal asks for your share first.
+ * a "logged" note never carries over to another meal. A recipe with options
+ * shows them to pick from (ADR-0045), and each pick is saved at once. In a
+ * shared household (ADR-0019) logging a shared meal asks for your share
+ * first.
  */
 export function EntryInspector({
   entry,
@@ -72,8 +77,19 @@ export function EntryInspector({
   const shared = members.length > 1;
   const what = plannedWhat(entry);
   const recipeId = what.kind === "recipe" ? what.recipeId : null;
-  // Calories per serving of a recipe, once fetched; nothing shows while loading, on failure, or when unknown.
-  const [kcal, setKcal] = useState<string | null>(null);
+  // The recipe, once fetched, for its calories and its options; nothing shows while loading or on failure.
+  const [recipe, setRecipe] = useState<RecipeDetail | null>(null);
+  // The picks just made, until the plan has saved them and the week is read again.
+  const [pending, setPending] = useState<string[] | null>(null);
+  // Quick picks go one request at a time: the newest picks wanted, sent when the one in flight returns.
+  const wanted = useRef<string[] | null>(null);
+  const sending = useRef<Promise<void> | null>(null);
+  // The picks the plan last saved here; null until one request succeeds, when the entry's own are the saved ones.
+  const saved = useRef<string[] | null>(null);
+  const groups = recipe ? groupsOf(recipe) : [];
+  const entryPicks = recipe ? pickedIds(groups, plannedOptionIds(entry)) : plannedOptionIds(entry);
+  const picks = pending ?? entryPicks;
+  const kcal = recipe ? knownKcal(withOptions(recipe, picks).nutrition.calories) : null;
 
   useEffect(() => {
     if (recipeId === null) {
@@ -82,13 +98,45 @@ export function EntryInspector({
     let cancelled = false;
     void getRecipe({ client: apiClient, path: { recipeId } }).then((result) => {
       if (!cancelled) {
-        setKcal(knownKcal(result.data?.nutrition?.calories));
+        setRecipe(result.data ?? null);
       }
     });
     return () => {
       cancelled = true;
     };
   }, [recipeId]);
+
+  const changeOptions = (optionIds: string[]) => {
+    setPending(optionIds);
+    wanted.current = optionIds;
+    sending.current ??= sendPicks().finally(() => {
+      sending.current = null;
+    });
+  };
+
+  // Sends the newest wanted picks until none are left, then reads the week once. A failure drops
+  // what was wanted and shows the saved picks again.
+  const sendPicks = async () => {
+    do {
+      while (wanted.current !== null) {
+        const optionIds = wanted.current;
+        wanted.current = null;
+        const result = await updateMealPlanEntry({
+          client: apiClient,
+          path: { startDate: weekStart, entryId: entry.id },
+          body: { optionIds },
+        });
+        if (result.error) {
+          wanted.current = null;
+          onError("Could not change the options.");
+        } else {
+          saved.current = optionIds;
+        }
+      }
+      await onChanged();
+    } while (wanted.current !== null);
+    setPending(null);
+  };
 
   const changeServings = async (servings: number) => {
     const next = Math.round(servings * 2) / 2;
@@ -143,9 +191,18 @@ export function EntryInspector({
 
   // A recipe logs as servings of it; a food logs as an ad-hoc meal of its amount, with the nutrition calculated here.
   const logMeal = async (amount: number) => {
+    // Only picks the plan has saved are logged: wait for those still on their way.
+    await sending.current;
+    const loggedPicks = saved.current ?? entryPicks;
     const body =
       what.kind === "recipe"
-        ? { date: entry.date, mealType: entry.mealType, recipeId: what.recipeId, servings: amount }
+        ? {
+            date: entry.date,
+            mealType: entry.mealType,
+            recipeId: what.recipeId,
+            servings: amount,
+            ...(loggedPicks.length > 0 ? { optionIds: loggedPicks } : {}),
+          }
         : foodLogBody(entry, ingredients, amount);
     const result = body && (await createMealLog({ client: apiClient, body }));
     if (!result || result.error) {
@@ -178,7 +235,11 @@ export function EntryInspector({
         </button>
       </div>
       <h2 id={INSPECTOR_TITLE} className="inspector-title" ref={titleRef} tabIndex={-1}>
-        {what.kind === "recipe" ? <Link href={`/app/recipes/${what.recipeId}`}>{what.title}</Link> : what.food.name}
+        {what.kind === "recipe" ? (
+          <Link href={`/app/recipes/${what.recipeId}${optionsSearch(picks)}`}>{what.title}</Link>
+        ) : (
+          what.food.name
+        )}
       </h2>
       <p className="muted inspector-kind">{what.kind === "recipe" ? "Recipe" : "Food"}</p>
 
@@ -209,6 +270,13 @@ export function EntryInspector({
         )}
         {kcal !== null && <p className="muted inspector-kind">{kcal} per serving</p>}
       </div>
+
+      {groups.length > 0 && (
+        <div className="inspector-section">
+          <span className="label">Options</span>
+          <RecipeChoices groups={groups} picked={picks} onChange={changeOptions} versionsAs="select" compact />
+        </div>
+      )}
 
       {shared && (
         <div className="inspector-section">

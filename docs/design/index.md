@@ -130,6 +130,25 @@ wins.
 - **`RecipeList`** (`recipe-list.tsx`): recipes as rows (serif title,
   muted description, small tags, minutes and kcal on the right), the
   whole row being the link.
+- **Recipe options** ([ADR-0045](../decisions/adr-0045-recipe-options.md)).
+  The rules are `src/lib/recipe-options.ts`, tested from
+  `libraries/test-cases/recipe-options.json`; screens only ask it.
+  `RecipeChoices` (`recipe-choices.tsx`) draws the choices. Versions are
+  tabs (`.versions`, "Original" first, the picked one under an amber rule),
+  or a select named Version in the plan inspector, the meal picker, and the
+  Log. Every other group is tiles (`.tile`: the name in serif, "+165 kcal"
+  under it) below the group's name and its rule, "Pick one" or "Pick any".
+  Each is a button with `aria-pressed` and a 44px tap, and keeps its place
+  as picks change, so focus stays. On a recipe page the choices come in
+  the rail before the ingredients on a phone, and above the method from
+  880px; the page holds two copies and CSS hides one. What an option adds
+  is marked with its name in `.from`, small amber capitals: a heading in
+  the ingredient list, and above each of its steps, which get a 3px amber
+  rule. There is no sticky summary: the nutrition is already on the page.
+  The recipe form's Options section is a radio choice (None, Versions,
+  Build your own); a version, group, or option is a bordered block, and
+  its ingredient rows are `IngredientRows`, the same rows the recipe's own
+  list uses.
 - **Buttons**: `.button` is filled amber, `.button.secondary` is a soft
   fill of `--fg` (`--fill-soft`, deeper on hover and press), `.button.danger`
   is outlined in `--danger`. A label that changes while the button works
@@ -210,6 +229,8 @@ covers the page end to end.
   amber.
 - **Tonight:** today's first dinner, with its description, total minutes,
   planned servings and kcal per serving, "Start cooking" and "Swap meal".
+  A recipe planned with options names them in amber under the title, counts
+  them in the kcal, and "Start cooking" opens it with them picked.
   With no dinner today it shows the latest main meal under "Today" (lunch,
   then breakfast, then a snack); with nothing planned, "Nothing planned"
   and "Plan tonight". "Today" is the local date

@@ -8,8 +8,14 @@ import io.github.noahhhx.mimos.recipes.recipe.IngredientDraft;
 import io.github.noahhhx.mimos.recipes.recipe.Nutrition;
 import io.github.noahhhx.mimos.recipes.recipe.NutritionEstimate;
 import io.github.noahhhx.mimos.recipes.recipe.NutritionSource;
+import io.github.noahhhx.mimos.recipes.recipe.OptionGroupKind;
 import io.github.noahhhx.mimos.recipes.recipe.Recipe;
 import io.github.noahhhx.mimos.recipes.recipe.RecipeDraft;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeOption;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeOptionDraft;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeOptionGroup;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeOptionGroupDraft;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeOptionStep;
 import io.github.noahhhx.mimos.recipes.recipe.RecipePicture;
 import io.github.noahhhx.mimos.recipes.recipe.RecipeShare;
 import io.github.noahhhx.mimos.recipes.recipe.RecipeStep;
@@ -24,6 +30,8 @@ import org.openapitools.model.NutritionBasis;
 import org.openapitools.model.RecipeCollectionInput;
 import org.openapitools.model.RecipeDetail;
 import org.openapitools.model.RecipeInput;
+import org.openapitools.model.RecipeOptionGroupInput;
+import org.openapitools.model.RecipeOptionInput;
 import org.openapitools.model.RecipeSummary;
 
 /** Maps between the contract models (generated) and the domain records. */
@@ -39,6 +47,7 @@ public final class RecipeApiMapper {
                 .description(recipe.description())
                 .servings(recipe.servings())
                 .isLibrary(recipe.isLibrary())
+                .hasOptions(recipe.hasOptions())
                 .createdAt(recipe.createdAt().atOffset(ZoneOffset.UTC))
                 .updatedAt(recipe.updatedAt().atOffset(ZoneOffset.UTC))
                 .tags(recipe.tags())
@@ -68,6 +77,9 @@ public final class RecipeApiMapper {
                 .steps(recipe.steps().stream()
                         .map(step -> new org.openapitools.model.RecipeStep().instruction(step.instruction()))
                         .toList())
+                .optionGroups(recipe.optionGroups().stream()
+                        .map(RecipeApiMapper::toApiOptionGroup)
+                        .toList())
                 .pictures(pictures.stream()
                         .map(picture -> new org.openapitools.model.RecipePicture().id(picture.id()))
                         .toList());
@@ -90,7 +102,82 @@ public final class RecipeApiMapper {
                 fromApiNutrition(input.getNutrition()),
                 NutritionSource.valueOf(input.getNutritionSource().name()),
                 fromApiIngredients(input.getIngredients()),
-                fromApiSteps(input));
+                fromApiSteps(input),
+                fromApiOptionGroups(input.getOptionGroups()));
+    }
+
+    private static org.openapitools.model.RecipeOptionGroup toApiOptionGroup(RecipeOptionGroup group) {
+        return new org.openapitools.model.RecipeOptionGroup()
+                .kind(org.openapitools.model.RecipeOptionGroupKind.valueOf(
+                        group.kind().name()))
+                .name(group.name())
+                .options(group.options().stream()
+                        .map(RecipeApiMapper::toApiOption)
+                        .toList());
+    }
+
+    private static org.openapitools.model.RecipeOption toApiOption(RecipeOption option) {
+        return new org.openapitools.model.RecipeOption()
+                .id(option.id())
+                .name(option.name())
+                .ingredients(toApiIngredients(option.ingredients()))
+                .ingredientNutrition(option.ingredientNutrition().stream()
+                        .map(RecipeApiMapper::toApiNutrition)
+                        .toList())
+                .steps(option.steps().stream()
+                        .map(step -> new org.openapitools.model.RecipeOptionStep()
+                                .afterStep(step.afterStep())
+                                .instruction(step.instruction()))
+                        .toList())
+                .nutrition(toApiNutrition(option.nutrition()));
+    }
+
+    /**
+     * The submitted option groups, or null when there are none to speak of
+     * (so a replacement keeps the recipe's options). What the generated models
+     * leave out is empty here, so validation answers with a 400.
+     */
+    public static @Nullable List<RecipeOptionGroupDraft> fromApiOptionGroups(
+            @Nullable List<RecipeOptionGroupInput> groups) {
+        if (groups == null) {
+            return null;
+        }
+        return groups.stream()
+                .map(group -> {
+                    if (group == null || group.getKind() == null) {
+                        throw new IllegalArgumentException("an option group needs a kind");
+                    }
+                    List<RecipeOptionInput> options = group.getOptions() == null ? List.of() : group.getOptions();
+                    return new RecipeOptionGroupDraft(
+                            OptionGroupKind.valueOf(group.getKind().name()),
+                            group.getName(),
+                            options.stream().map(RecipeApiMapper::fromApiOption).toList());
+                })
+                .toList();
+    }
+
+    private static RecipeOptionDraft fromApiOption(@Nullable RecipeOptionInput option) {
+        if (option == null) {
+            throw new IllegalArgumentException("an option is missing");
+        }
+        return new RecipeOptionDraft(
+                option.getId(),
+                option.getName() == null ? "" : option.getName(),
+                option.getIngredients() == null ? List.of() : fromApiIngredients(option.getIngredients()),
+                option.getSteps() == null
+                        ? List.of()
+                        : option.getSteps().stream()
+                                .map(step -> new RecipeOptionStep(
+                                        requireAfterStep(step.getAfterStep()),
+                                        step.getInstruction() == null ? "" : step.getInstruction()))
+                                .toList());
+    }
+
+    private static int requireAfterStep(@Nullable Integer afterStep) {
+        if (afterStep == null) {
+            throw new IllegalArgumentException("afterStep is required");
+        }
+        return afterStep;
     }
 
     public static org.openapitools.model.RecipeCollection toApiCollection(RecipeCollection collection) {

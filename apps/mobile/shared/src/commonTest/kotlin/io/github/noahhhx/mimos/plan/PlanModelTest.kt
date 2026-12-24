@@ -56,6 +56,26 @@ private fun recipeEntry(id: String, mealType: String, servings: Double, vararg d
     """{"id":"$id","date":"$MONDAY","mealType":"$mealType","recipeId":"r-$id",
         "recipeTitle":"Stew $id","servings":$servings,"diners":[${diners.joinToString(",")}]}"""
 
+/** A planned meal of a recipe with options, picked as [picked] says: "id:name" pairs. */
+private fun optionedEntry(id: String, vararg picked: String) =
+    recipeEntry(id, "DINNER", 2.0, ME)
+        .removeSuffix("}")
+        .plus(
+            ""","options":[${picked.joinToString(",") { pick ->
+                val (optionId, name) = pick.split(":")
+                """{"id":"$optionId","name":"$name"}"""
+            }}]}"""
+        )
+
+/** A recipe with a Toppings group (ADR-0045), as the API sends it. */
+private fun pizzaDetail(id: String) =
+    """{"id":"$id","title":"Pizza","description":"","servings":2,"isLibrary":false,"tags":[],
+        "nutrition":{"calories":700},"nutritionSource":"INGREDIENTS",
+        "ingredients":[{"name":"flour"}],"steps":[{"instruction":"Bake."}],"pictures":[],
+        "optionGroups":[{"kind":"PICK_ANY","name":"Toppings","options":[
+          {"id":"pep","name":"Pepperoni","ingredients":[{"name":"pepperoni"}],
+           "ingredientNutrition":[{"calories":330}],"steps":[],"nutrition":{"calories":165}}]}]}"""
+
 private fun noteJson(id: String, text: String, start: String, end: String) =
     """{"id":"$id","text":"$text","startDate":"$start","endDate":"$end",
         "createdAt":"2026-11-01T10:00:00Z"}"""
@@ -83,6 +103,9 @@ private class Server {
     var failRecipes = setOf<String>()
     val suggestionsRead = Channel<String>(Channel.UNLIMITED)
 
+    /** What reading one recipe answers with, by id, whole JSON. */
+    val recipeDetails = mutableMapOf<String, String>()
+
     /** The recipes the picker lists, whole JSON objects. */
     var recipeList = listOf<String>()
     var history = "[]"
@@ -90,6 +113,11 @@ private class Server {
     /** Held answers: each history read takes the first and waits for it, while any are left. */
     val historyGates = mutableListOf<CompletableDeferred<String>>()
     val historyReads = Channel<Pair<String, String>>(Channel.UNLIMITED)
+
+    /**
+     * Held answers to a change: each takes the first and waits for it (true saves, false fails).
+     */
+    val patchGates = mutableListOf<CompletableDeferred<Boolean>>()
 
     /** Each write as "METHOD path" with its body, as it arrives. */
     val writes = Channel<Pair<String, JsonObject?>>(Channel.UNLIMITED)
@@ -122,6 +150,9 @@ private class Server {
                 if (failHistory) respondError(HttpStatusCode.InternalServerError)
                 else respond(gate?.await() ?: history, headers = json)
             }
+            request.method == HttpMethod.Get && path.startsWith("/api/v1/recipes/") ->
+                recipeDetails[path.substringAfterLast('/')]?.let { respond(it, headers = json) }
+                    ?: respondError(HttpStatusCode.NotFound)
             request.method == HttpMethod.Get && path == "/api/v1/recipes" ->
                 respond("[${recipeList.joinToString(",")}]", headers = json)
             path.endsWith("/panels") -> respond("""{"panels":[]}""", headers = json)
@@ -187,7 +218,9 @@ private class Server {
             request.method == HttpMethod.Post ->
                 respond(recipeEntry("new", "DINNER", 2.0, ME), headers = json)
             request.method == HttpMethod.Patch ->
-                respond(recipeEntry("e1", "DINNER", 2.0, ME), headers = json)
+                if (patchGates.removeFirstOrNull()?.await() == false) {
+                    respondError(HttpStatusCode.InternalServerError)
+                } else respond(recipeEntry("e1", "DINNER", 2.0, ME), headers = json)
             path == "/api/v1/ingredients" ->
                 respond(
                     """[{"slug":"banana","name":"Banana","isShared":true,"basis":"PER_PIECE",
@@ -303,6 +336,7 @@ class PlanModelTest {
             assertEquals(2.0, body["servings"]!!.jsonPrimitive.content.toDouble())
             assertEquals("soup", body["recipeId"]!!.jsonPrimitive.content)
             assertTrue("diners" !in body, "the API gives dinner every member")
+            assertTrue("optionIds" !in body, "a recipe without options plans in one tap")
             model.settled()
             assertEquals(PlanRoute.Week, model.route.value)
         }
@@ -323,6 +357,7 @@ class PlanModelTest {
         assertEquals(1.0, body!!["servings"]!!.jsonPrimitive.content.toDouble())
         assertEquals("banana", body["food"]!!.jsonObject["catalogSlug"]!!.jsonPrimitive.content)
         assertTrue("unit" !in body["food"]!!.jsonObject, "a piece has no unit")
+        assertTrue("optionIds" !in body, "a food never sends them, even an empty list")
     }
 
     @Test
@@ -453,6 +488,7 @@ class PlanModelTest {
         assertEquals("POST /api/v1/logs", call)
         assertEquals("r-e1", body!!["recipeId"]!!.jsonPrimitive.content)
         assertEquals(2.0, body["servings"]!!.jsonPrimitive.content.toDouble())
+        assertTrue("optionIds" !in body, "a meal without options logs none")
         assertEquals(Logged("e1", "Stew e1 logged."), model.logged.first { it != null })
         assertEquals(null, model.sharing.value)
     }
@@ -1029,6 +1065,249 @@ class PlanModelTest {
             model.history.first { (it as? HistoryState.Loaded)?.byRecipe?.isNotEmpty() == true }
         assertEquals(listOf("r-e1"), (read as HistoryState.Loaded).byRecipe.keys.toList())
     }
+
+    @Test
+    fun `a recipe with options asks for them before it is planned, and plans with the picks`() =
+        runTest {
+            val server = Server().apply { recipeDetails["pizza"] = pizzaDetail("pizza") }
+            val model = model(server)
+            model.ensureLoaded()
+            model.loaded()
+            model.openPicker(LocalDate(2026, 11, 17), MealType.DINNER)
+            model.picker.first { it.results != null }
+
+            model.plan(withOptions("pizza"))
+
+            val choosing = model.picker.first { it.choosing?.detail is ChoosingDetail.Loaded }
+            assertEquals(emptyList(), choosing.choosing?.picked)
+            assertTrue(server.writes.tryReceive().isFailure, "nothing is planned yet")
+            assertEquals(
+                PlanRoute.Pick(LocalDate(2026, 11, 17), MealType.DINNER),
+                model.route.value,
+            )
+
+            model.chooseOptions(listOf("pep"))
+            model.planChoosing()
+
+            val (call, body) = server.nextWrite()
+            assertEquals("POST /api/v1/plans/$MONDAY/entries", call)
+            assertEquals("pizza", body!!["recipeId"]!!.jsonPrimitive.content)
+            assertEquals(
+                listOf("pep"),
+                body["optionIds"]!!.jsonArray.map { it.jsonPrimitive.content },
+            )
+            model.settled()
+            assertEquals(PlanRoute.Week, model.route.value)
+        }
+
+    @Test
+    fun `no new ingredient is offered while a recipe's options are asked for`() = runTest {
+        val server =
+            Server().apply {
+                recipeList = listOf(summary("pizza", "Pizza"))
+                recipeDetails["pizza"] = pizzaDetail("pizza")
+            }
+        val model = model(server)
+        model.ensureLoaded()
+        model.loaded()
+        model.openPicker(LocalDate(2026, 11, 17), MealType.DINNER)
+        model.search("pizza")
+        assertTrue(
+            model.picker.first { it.query == "pizza" && it.results != null }.offersNewIngredient
+        )
+
+        model.plan(withOptions("pizza"))
+
+        assertTrue(!model.picker.first { it.choosing != null }.offersNewIngredient)
+    }
+
+    @Test
+    fun `a recipe's options can be left unpicked, backed out of, or dropped by a new search`() =
+        runTest {
+            val server = Server().apply { recipeDetails["pizza"] = pizzaDetail("pizza") }
+            val model = model(server)
+            model.ensureLoaded()
+            model.loaded()
+            model.openPicker(LocalDate(2026, 11, 17), MealType.DINNER)
+            model.picker.first { it.results != null }
+            val pizza = withOptions("pizza")
+
+            model.plan(pizza)
+            model.picker.first { it.choosing?.detail is ChoosingDetail.Loaded }
+            model.cancelChoosing()
+            assertNull(model.picker.value.choosing)
+
+            model.plan(pizza)
+            model.picker.first { it.choosing?.detail is ChoosingDetail.Loaded }
+            model.search("pi")
+            assertNull(model.picker.value.choosing)
+
+            model.plan(pizza)
+            model.picker.first { it.choosing?.detail is ChoosingDetail.Loaded }
+            model.planChoosing()
+            val (_, body) = server.nextWrite()
+            assertEquals(0, body!!["optionIds"]!!.jsonArray.size, "as written is an empty list")
+        }
+
+    @Test
+    fun `options that cannot be read plan nothing, and say so`() = runTest {
+        val server = Server()
+        val model = model(server)
+        model.ensureLoaded()
+        model.loaded()
+        model.openPicker(LocalDate(2026, 11, 17), MealType.DINNER)
+        model.picker.first { it.results != null }
+
+        model.plan(withOptions("pizza"))
+        model.picker.first { it.choosing?.detail == ChoosingDetail.Failed }
+        model.planChoosing()
+
+        assertTrue(server.writes.tryReceive().isFailure)
+    }
+
+    @Test
+    fun `a planned meal's options are saved from its details through optionIds`() = runTest {
+        val server =
+            Server().apply {
+                entries += optionedEntry("e1", "pep:Pepperoni")
+                recipeDetails["r-e1"] = pizzaDetail("r-e1")
+            }
+        val model = model(server)
+        model.ensureLoaded()
+        val entry = model.loaded().entries.single()
+        model.openMeal(entry)
+        assertEquals("r-e1", model.entryRecipe.first { it != null }?.id)
+
+        model.changeOptions(entry, emptyList())
+        assertEquals(OptionPicks("e1", emptyList()), model.picks.value)
+
+        val (call, body) = server.nextWrite()
+        assertEquals("PATCH /api/v1/plans/$MONDAY/entries/e1", call)
+        assertEquals(0, body!!["optionIds"]!!.jsonArray.size, "as written clears the picks")
+        assertTrue("servings" !in body && "diners" !in body)
+        model.picks.first { it == null }
+    }
+
+    @Test
+    fun `quick picks go one request at a time, the newest wanted sent next`() = runTest {
+        val server =
+            Server().apply {
+                entries += optionedEntry("e1", "pep:Pepperoni")
+                recipeDetails["r-e1"] = pizzaDetail("r-e1")
+            }
+        val model = model(server)
+        model.ensureLoaded()
+        val entry = model.loaded().entries.single()
+        model.openMeal(entry)
+        model.entryRecipe.first { it != null }
+        val first = CompletableDeferred<Boolean>().also { server.patchGates += it }
+        val second = CompletableDeferred<Boolean>().also { server.patchGates += it }
+        while (server.plansRead.tryReceive().isSuccess) {}
+
+        model.changeOptions(entry, emptyList())
+        server.nextWrite()
+        model.changeOptions(entry, listOf("pep"))
+        model.changeOptions(entry, emptyList())
+        assertEquals(OptionPicks("e1", emptyList()), model.picks.value, "the newest, at once")
+        assertTrue(server.writes.tryReceive().isFailure, "none is sent while one is in flight")
+
+        first.complete(true)
+        val (_, body) = server.nextWrite()
+        assertEquals(0, body!!["optionIds"]!!.jsonArray.size, "only the newest picks wanted")
+        assertTrue(server.plansRead.tryReceive().isFailure, "the week is read once, at the end")
+        second.complete(true)
+        model.picks.first { it == null }
+
+        server.plansRead.receive()
+        assertTrue(server.plansRead.tryReceive().isFailure)
+        assertTrue(server.writes.tryReceive().isFailure, "no third request")
+    }
+
+    @Test
+    fun `quick picks that fail return to the saved picks and send nothing more`() = runTest {
+        val server =
+            Server().apply {
+                entries += optionedEntry("e1", "pep:Pepperoni")
+                recipeDetails["r-e1"] = pizzaDetail("r-e1")
+            }
+        val model = model(server)
+        model.ensureLoaded()
+        val entry = model.loaded().entries.single()
+        model.openMeal(entry)
+        model.entryRecipe.first { it != null }
+        val gate = CompletableDeferred<Boolean>().also { server.patchGates += it }
+
+        model.changeOptions(entry, emptyList())
+        server.nextWrite()
+        model.changeOptions(entry, listOf("pep"))
+        gate.complete(false)
+        model.picks.first { it == null }
+
+        assertEquals("Could not change the options.", model.error.value)
+        assertTrue(server.writes.tryReceive().isFailure, "what was wanted is dropped")
+        val shown = (model.week.value as WeekState.Loaded).week.entries.single()
+        assertEquals(listOf("pep"), io.github.noahhhx.mimos.recipes.plannedOptionIds(shown))
+    }
+
+    @Test
+    fun `a log waits for the picks on their way and takes the saved ones`() = runTest {
+        val server = Server().apply { entries += optionedEntry("e1", "pep:Pepperoni") }
+        val model = model(server)
+        model.ensureLoaded()
+        val entry = model.loaded().entries.single()
+        model.openMeal(entry)
+        val gate = CompletableDeferred<Boolean>().also { server.patchGates += it }
+
+        model.changeOptions(entry, emptyList())
+        server.nextWrite()
+        model.startLog(entry)
+        assertTrue(server.writes.tryReceive().isFailure, "nothing is logged while picks are sent")
+        gate.complete(true)
+
+        val (call, body) = server.nextWrite()
+        assertEquals("POST /api/v1/logs", call)
+        assertTrue("optionIds" !in body!!, "the saved picks, none, not the entry's old ones")
+    }
+
+    @Test
+    fun `a log after picks that failed takes the picks the meal had`() = runTest {
+        val server = Server().apply { entries += optionedEntry("e1", "pep:Pepperoni") }
+        val model = model(server)
+        model.ensureLoaded()
+        val entry = model.loaded().entries.single()
+        model.openMeal(entry)
+        val gate = CompletableDeferred<Boolean>().also { server.patchGates += it }
+
+        model.changeOptions(entry, emptyList())
+        server.nextWrite()
+        model.startLog(entry)
+        gate.complete(false)
+
+        val (_, body) = server.nextWrite()
+        assertEquals(
+            listOf("pep"),
+            body!!["optionIds"]!!.jsonArray.map { it.jsonPrimitive.content },
+        )
+    }
+
+    @Test
+    fun `a meal planned with options logs them`() = runTest {
+        val server = Server().apply { entries += optionedEntry("e1", "pep:Pepperoni") }
+        val model = model(server)
+        model.ensureLoaded()
+        val entry = model.loaded().entries.single()
+        assertEquals("Pepperoni", io.github.noahhhx.mimos.recipes.plannedOptionNames(entry))
+
+        model.openMeal(entry)
+        model.startLog(entry)
+
+        val (call, body) = server.nextWrite()
+        assertEquals("POST /api/v1/logs", call)
+        assertEquals(
+            listOf("pep"),
+            body!!["optionIds"]!!.jsonArray.map { it.jsonPrimitive.content },
+        )
+    }
 }
 
 /** A Country of the Week card of dinners, one a day from Monday, for each recipe id. */
@@ -1045,6 +1324,10 @@ private fun summary(id: String, title: String, vararg tags: String) =
     """{"id":"$id","title":"$title","description":"","servings":2,"isLibrary":false,
         "tags":[${tags.joinToString(",") { "\"$it\"" }}],"nutrition":{},
         "createdAt":"2026-11-01T10:00:00Z","updatedAt":"2026-11-01T10:00:00Z"}"""
+
+/** A listed recipe that has options (ADR-0045). */
+private fun withOptions(id: String) =
+    MimosJson.decodeFromString<RecipeSummary>(summary(id, "Pizza")).copy(hasOptions = true)
 
 private fun eaten(recipeId: String, date: String, mealType: String) =
     """[{"recipeId":"$recipeId","lastEaten":"$date","dates":["$date"],"mealTypes":["$mealType"]}]"""
