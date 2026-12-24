@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -72,9 +73,9 @@ public class MealPlanService {
         switch (item) {
             case PlannedItem.Recipe recipe -> {
                 requireAmount(amount, MAX_SERVINGS);
-                if (recipes.findVisible(recipe.recipeId(), ownerId).isEmpty()) {
-                    throw new NoSuchElementException("recipe not found: " + recipe.recipeId());
-                }
+                recipes.findVisible(recipe.recipeId(), ownerId)
+                        .orElseThrow(() -> new NoSuchElementException("recipe not found: " + recipe.recipeId()))
+                        .requireSelection(recipe.optionIds());
             }
             case PlannedItem.Food food -> {
                 requireAmount(amount, MAX_FOOD_QUANTITY);
@@ -100,9 +101,11 @@ public class MealPlanService {
     }
 
     /**
-     * Changes the amount, the diners (at least one), or both, of one of
-     * the owner's entries; null leaves that part as it is. The amount is
-     * bounded by the entry's own kind, and does not follow the diners.
+     * Changes the amount, the diners (at least one), the options a recipe is
+     * planned with (ADR-0045), or any of them, of one of the owner's entries;
+     * null leaves that part as it is. The amount is bounded by the entry's own
+     * kind, and does not follow the diners. The entry's row is locked first, so changes to one entry take
+     * turns and each reads what the one before saved.
      */
     @Transactional
     public PlannedMeal updateEntry(
@@ -110,18 +113,32 @@ public class MealPlanService {
             LocalDate startDate,
             UUID entryId,
             @Nullable Double amount,
-            @Nullable Set<UUID> dinerProfileIds) {
+            @Nullable Set<UUID> dinerProfileIds,
+            @Nullable Set<UUID> optionIds) {
         requireMonday(startDate);
         if (dinerProfileIds != null) {
             requireDiners(dinerProfileIds);
         }
-        MealPlanRepository.PlannedMealInput entry = requireEntry(ownerId, startDate, entryId);
+        MealPlanRepository.PlannedMealInput entry = requireEntry(plans.lockEntry(ownerId, entryId), startDate, entryId);
+        PlannedItem item = entry.item();
+        if (optionIds != null) {
+            if (!(item instanceof PlannedItem.Recipe planned)) {
+                throw new IllegalArgumentException("a planned food has no options");
+            }
+            recipes.findVisible(planned.recipeId(), ownerId)
+                    .orElseThrow(() -> new NoSuchElementException("recipe not found: " + planned.recipeId()))
+                    .requireSelection(optionIds);
+            item = new PlannedItem.Recipe(planned.recipeId(), Set.copyOf(optionIds));
+        }
         if (amount != null) {
-            requireAmount(amount, entry.item() instanceof PlannedItem.Recipe ? MAX_SERVINGS : MAX_FOOD_QUANTITY);
+            requireAmount(amount, item instanceof PlannedItem.Recipe ? MAX_SERVINGS : MAX_FOOD_QUANTITY);
             plans.updateServings(entryId, amount);
         }
         if (dinerProfileIds != null) {
             plans.replaceDiners(entryId, dinerProfileIds);
+        }
+        if (optionIds != null) {
+            plans.replaceOptions(entryId, optionIds);
         }
         return withTitle(
                 ownerId,
@@ -129,7 +146,7 @@ public class MealPlanService {
                         entry.id(),
                         entry.date(),
                         entry.mealType(),
-                        entry.item(),
+                        item,
                         amount != null ? amount : entry.amount(),
                         dinerProfileIds != null ? Set.copyOf(dinerProfileIds) : entry.dinerProfileIds()));
     }
@@ -218,7 +235,10 @@ public class MealPlanService {
         return new MealPlan(planId, ownerId, startDate, entries);
     }
 
-    /** Per unit of amount: a recipe's per-serving nutrition, or a food's per its unit. */
+    /**
+     * Per unit of amount: the per-serving nutrition of a recipe with its
+     * options picked, or a food's per its unit.
+     */
     private Map<PlannedItem, Nutrition> perUnitNutrition(
             UUID ownerId, List<MealPlanRepository.PlannedMealInput> entries) {
         Map<UUID, Recipe> recipesById = recipes.findByIds(recipeIdsOf(entries));
@@ -230,7 +250,8 @@ public class MealPlanService {
                 case PlannedItem.Recipe recipe -> {
                     Recipe found = recipesById.get(recipe.recipeId());
                     if (found != null) {
-                        perUnit.putIfAbsent(recipe, found.nutrition());
+                        perUnit.putIfAbsent(
+                                recipe, found.withOptions(recipe.optionIds()).nutrition());
                     }
                 }
                 case PlannedItem.Food food -> {
@@ -250,10 +271,16 @@ public class MealPlanService {
             MealPlanRepository.PlannedMealInput input,
             Map<UUID, Recipe> recipesById,
             Map<String, CatalogIngredient> ingredientsBySlug) {
+        List<PlannedOption> options = List.of();
         String title =
                 switch (input.item()) {
                     case PlannedItem.Recipe recipe -> {
                         Recipe found = recipesById.get(recipe.recipeId());
+                        if (found != null) {
+                            options = found.picked(recipe.optionIds()).stream()
+                                    .map(option -> new PlannedOption(option.id(), option.name()))
+                                    .toList();
+                        }
                         yield found != null ? found.title() : "Deleted recipe";
                     }
                     case PlannedItem.Food food -> {
@@ -267,6 +294,7 @@ public class MealPlanService {
                 input.mealType(),
                 input.item(),
                 title,
+                options,
                 input.amount(),
                 input.dinerProfileIds());
     }
@@ -279,8 +307,13 @@ public class MealPlanService {
     }
 
     private MealPlanRepository.PlannedMealInput requireEntry(UUID ownerId, LocalDate startDate, UUID entryId) {
-        MealPlanRepository.PlannedMealInput entry = plans.findEntry(ownerId, entryId)
-                .orElseThrow(() -> new NoSuchElementException("plan entry not found: " + entryId));
+        return requireEntry(plans.findEntry(ownerId, entryId), startDate, entryId);
+    }
+
+    private static MealPlanRepository.PlannedMealInput requireEntry(
+            Optional<MealPlanRepository.PlannedMealInput> found, LocalDate startDate, UUID entryId) {
+        MealPlanRepository.PlannedMealInput entry =
+                found.orElseThrow(() -> new NoSuchElementException("plan entry not found: " + entryId));
         if (entry.date().isBefore(startDate) || entry.date().isAfter(startDate.plusDays(6))) {
             // Exists, but not in the week named in the request.
             throw new NoSuchElementException("plan entry not found: " + entryId);

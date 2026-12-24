@@ -409,6 +409,7 @@ public class AccountImporter {
                                 MealType.valueOf(
                                         present(log.getMealType(), "mealType").name()),
                                 resolveLogged(log),
+                                Set.of(),
                                 present(log.getServings(), "servings").doubleValue(),
                                 present(log.getDescription(), "description"),
                                 fromApiNutrition(present(log.getNutrition(), "nutrition"))),
@@ -460,7 +461,7 @@ public class AccountImporter {
                         "a planned meal needs exactly one of recipeId, librarySlug, and food");
             }
             if (recipeId != null) {
-                return new PlannedItem.Recipe(imported(recipeId));
+                return new PlannedItem.Recipe(imported(recipeId), Set.of());
             }
             if (food != null) {
                 return resolveFood(food);
@@ -470,7 +471,7 @@ public class AccountImporter {
             if (library.isEmpty()) {
                 missing(librarySlug).plannedMealsSkipped++;
             }
-            return library.map(PlannedItem.Recipe::new).orElse(null);
+            return library.map(id -> new PlannedItem.Recipe(id, Set.of())).orElse(null);
         }
 
         private @Nullable PlannedItem resolveFood(PlannedFoodInput food) {

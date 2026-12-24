@@ -99,7 +99,13 @@ public class ShoppingListService {
                         continue; // recipe deleted since planning; the FK already removed the entry.
                     }
                     Set<UUID> path = new HashSet<>(Set.of(recipe.id()));
-                    addIngredients(recipe, meal.amount() / recipe.servings(), recipesById, path, totals, displayNames);
+                    addIngredients(
+                            recipe.withOptions(plannedRecipe.optionIds()),
+                            meal.amount() / recipe.servings(),
+                            recipesById,
+                            path,
+                            totals,
+                            displayNames);
                 }
                 // A planned food is one line of its own, merged with any recipe line of the same name and unit.
                 case PlannedItem.Food food -> {
@@ -276,7 +282,11 @@ public class ShoppingListService {
                 .orElseThrow(() -> new NoSuchElementException("shopping list item not found: " + itemId));
     }
 
-    /** The recipes by id, plus every recipe their lines link, however deep, loaded a level at a time. */
+    /**
+     * The recipes by id, plus every recipe their lines link, however deep,
+     * loaded a level at a time. The lines of every option count, as which are
+     * picked is for each planned meal to say.
+     */
     private Map<UUID, Recipe> withLinkedRecipes(Set<UUID> recipeIds) {
         Map<UUID, Recipe> loaded = new HashMap<>();
         Set<UUID> requested = new HashSet<>();
@@ -285,7 +295,7 @@ public class ShoppingListService {
             requested.addAll(next);
             loaded.putAll(recipes.findByIds(next));
             next = loaded.values().stream()
-                    .flatMap(recipe -> recipe.ingredients().stream())
+                    .flatMap(recipe -> recipe.allIngredients().stream())
                     .map(Ingredient::recipeId)
                     .filter(Objects::nonNull)
                     .filter(id -> !requested.contains(id))

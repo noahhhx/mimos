@@ -23,7 +23,8 @@ public class MealPlanRepository {
 
     private static final String SELECT_ENTRIES = """
             select e.id, e.entry_date, e.meal_type, e.recipe_id, e.food_slug, e.food_unit, e.servings,
-                   array(select d.profile_id from meal_plan_entry_diner d where d.entry_id = e.id) as diners
+                   array(select d.profile_id from meal_plan_entry_diner d where d.entry_id = e.id) as diners,
+                   array(select o.option_id from meal_plan_entry_option o where o.entry_id = e.id) as options
             from meal_plan_entry e
             join meal_plan p on p.id = e.meal_plan_id
             where p.household_id = ? and %s
@@ -64,7 +65,7 @@ public class MealPlanRepository {
                 "plan row must exist after ensure");
     }
 
-    /** Inserts an entry and its diners. */
+    /** Inserts an entry, its diners, and the options it is planned with. */
     public void insertEntry(UUID planId, PlannedMealInput entry) {
         UUID recipeId = null;
         String foodSlug = null;
@@ -90,6 +91,9 @@ public class MealPlanRepository {
                 foodUnit,
                 entry.amount());
         insertDiners(entry.id(), entry.dinerProfileIds());
+        if (entry.item() instanceof PlannedItem.Recipe recipe) {
+            insertOptions(entry.id(), recipe.optionIds());
+        }
     }
 
     public void updateServings(UUID entryId, double servings) {
@@ -100,6 +104,20 @@ public class MealPlanRepository {
     public void replaceDiners(UUID entryId, Set<UUID> dinerProfileIds) {
         jdbc.update("delete from meal_plan_entry_diner where entry_id = ?", entryId);
         insertDiners(entryId, dinerProfileIds);
+    }
+
+    /** Replaces the options the entry's recipe is planned with. */
+    public void replaceOptions(UUID entryId, Set<UUID> optionIds) {
+        jdbc.update("delete from meal_plan_entry_option where entry_id = ?", entryId);
+        insertOptions(entryId, optionIds);
+    }
+
+    private void insertOptions(UUID entryId, Set<UUID> optionIds) {
+        jdbc.batchUpdate(
+                "insert into meal_plan_entry_option (entry_id, option_id) values (?, ?)",
+                optionIds.stream()
+                        .map(optionId -> new Object[] {entryId, optionId})
+                        .toList());
     }
 
     private void insertDiners(UUID entryId, Set<UUID> dinerProfileIds) {
@@ -138,7 +156,8 @@ public class MealPlanRepository {
                 """
                 select p.id as plan_id, p.start_date, e.id, e.entry_date, e.meal_type, e.recipe_id, e.food_slug,
                        e.food_unit, e.servings,
-                       array(select d.profile_id from meal_plan_entry_diner d where d.entry_id = e.id) as diners
+                       array(select d.profile_id from meal_plan_entry_diner d where d.entry_id = e.id) as diners,
+                       array(select o.option_id from meal_plan_entry_option o where o.entry_id = e.id) as options
                 from meal_plan_entry e
                 join meal_plan p on p.id = e.meal_plan_id
                 where p.household_id = ?
@@ -191,13 +210,26 @@ public class MealPlanRepository {
 
     /** A single entry (owner-checked via the plan join), for patch/delete confirmation. */
     public Optional<PlannedMealInput> findEntry(UUID ownerId, UUID entryId) {
+        return findEntry(ownerId, entryId, "");
+    }
+
+    /**
+     * The entry as {@link #findEntry}, its row locked until the transaction ends, so changes to it
+     * take turns and each starts from what the one before saved.
+     */
+    public Optional<PlannedMealInput> lockEntry(UUID ownerId, UUID entryId) {
+        return findEntry(ownerId, entryId, " for update of e");
+    }
+
+    private Optional<PlannedMealInput> findEntry(UUID ownerId, UUID entryId, String lock) {
         List<PlannedMealInput> rows = jdbc.query("""
                 select e.id, e.entry_date, e.meal_type, e.recipe_id, e.food_slug, e.food_unit, e.servings,
-                       array(select d.profile_id from meal_plan_entry_diner d where d.entry_id = e.id) as diners
+                       array(select d.profile_id from meal_plan_entry_diner d where d.entry_id = e.id) as diners,
+                       array(select o.option_id from meal_plan_entry_option o where o.entry_id = e.id) as options
                 from meal_plan_entry e
                 join meal_plan p on p.id = e.meal_plan_id
                 where p.household_id = ? and e.id = ?
-                """, ENTRY_INPUT_MAPPER, ownerId, entryId);
+                """ + lock, ENTRY_INPUT_MAPPER, ownerId, entryId);
         return rows.isEmpty() ? Optional.empty() : Optional.of(rows.getFirst());
     }
 
@@ -216,7 +248,8 @@ public class MealPlanRepository {
         public PlannedMealInput mapRow(ResultSet rs, int rowNum) throws SQLException {
             UUID recipeId = rs.getObject("recipe_id", UUID.class);
             PlannedItem item = recipeId != null
-                    ? new PlannedItem.Recipe(recipeId)
+                    ? new PlannedItem.Recipe(
+                            recipeId, Set.of((UUID[]) rs.getArray("options").getArray()))
                     : new PlannedItem.Food(rs.getString("food_slug"), rs.getString("food_unit"));
             return new PlannedMealInput(
                     rs.getObject("id", UUID.class),
