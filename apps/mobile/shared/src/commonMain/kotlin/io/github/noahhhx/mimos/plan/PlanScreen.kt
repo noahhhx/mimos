@@ -58,6 +58,7 @@ import io.github.noahhhx.mimos.log.LogWhat
 import io.github.noahhhx.mimos.log.WhatOption
 import io.github.noahhhx.mimos.recipes.form.describeEntry
 import io.github.noahhhx.mimos.recipes.form.numberText
+import io.github.noahhhx.mimos.recipes.plannedOptionIds
 import io.github.noahhhx.mimos.ui.Button
 import io.github.noahhhx.mimos.ui.ButtonKind
 import io.github.noahhhx.mimos.ui.ErrorState
@@ -80,10 +81,10 @@ import kotlinx.datetime.plus
 /**
  * The Plan tab: the week as a list of days, each with its four meals, and, as full screens, a
  * meal's or a day's inspector and the picker. The web's ledger does not fit a phone (ADR-0028).
- * [onOpenRecipe] shows a planned recipe in the Recipes tab.
+ * [onOpenRecipe] shows a planned recipe in the Recipes tab, with its options picked.
  */
 @Composable
-fun PlanScreen(model: PlanModel, onOpenRecipe: (String) -> Unit) {
+fun PlanScreen(model: PlanModel, onOpenRecipe: (String, List<String>) -> Unit) {
     val route by model.route.collectAsState()
     val week by model.week.collectAsState()
     LaunchedEffect(Unit) { model.ensureLoaded() }
@@ -443,7 +444,7 @@ private fun MealInspector(
     model: PlanModel,
     week: PlanWeek,
     entry: MealPlanEntry,
-    onOpenRecipe: (String) -> Unit,
+    onOpenRecipe: (String, List<String>) -> Unit,
 ) {
     val gutter = Modifier.padding(horizontal = MimosTheme.spacing.page)
     val error by model.error.collectAsState()
@@ -468,7 +469,7 @@ private fun MealInspector(
             if (what is PlannedWhat.Recipe) {
                 Button(
                     "Open recipe",
-                    { onOpenRecipe(what.recipeId) },
+                    { onOpenRecipe(what.recipeId, plannedOptionIds(entry)) },
                     kind = ButtonKind.Secondary,
                     small = true,
                 )
