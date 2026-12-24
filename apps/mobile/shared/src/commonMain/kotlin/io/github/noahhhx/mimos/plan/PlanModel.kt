@@ -22,6 +22,7 @@ import io.github.noahhhx.mimos.api.models.PlanNoteInput
 import io.github.noahhhx.mimos.api.models.PlanNotePatch
 import io.github.noahhhx.mimos.api.models.PlanSuggestion
 import io.github.noahhhx.mimos.api.models.PlannedDayTotal
+import io.github.noahhhx.mimos.api.models.RecipeHistory
 import io.github.noahhhx.mimos.api.models.RecipeSummary
 import io.github.noahhhx.mimos.api.models.TrainingSession
 import io.github.noahhhx.mimos.barcode.ScanModel
@@ -129,11 +130,20 @@ data class Sharing(val entryId: String, val text: String)
 /** What logging [entryId] did, shown on its inspector until the next screen. */
 data class Logged(val entryId: String, val text: String)
 
+/** The caller's eight-week recipe history: read beside the screen, never holding it up. */
+sealed interface HistoryState {
+    data object Loading : HistoryState
+
+    data object Failed : HistoryState
+
+    data class Loaded(val byRecipe: Map<String, RecipeHistory>) : HistoryState
+}
+
 /**
  * The picker's search: recipes and catalog foods ranked together by name, as the Log's What (every
- * recipe, the household's then the library's, before anything is typed), [foods] the ingredients
- * among them, and the new ingredient being added when the catalog lacks one, or [scanned] lacks a
- * value.
+ * recipe, the household's then the library's, before anything is typed), [foods] every ingredient
+ * the search finds, listed or not, and the new ingredient being added when the catalog lacks one,
+ * or [scanned] lacks a value.
  */
 data class PickerState(
     val query: String = "",
@@ -141,6 +151,7 @@ data class PickerState(
     val foods: List<CatalogIngredient> = emptyList(),
     val adding: NewIngredientDraft? = null,
     val scanned: FoodProduct? = null,
+    val filter: HistoryFilter? = null,
 ) {
     /** "+ Add" is offered once the search has answered and found no food by that name. */
     val offersNewIngredient: Boolean
@@ -218,7 +229,11 @@ class PlanModel(
     private val mutableNote = MutableStateFlow<NoteDraft?>(null)
     val note: StateFlow<NoteDraft?> = mutableNote.asStateFlow()
 
+    private val mutableHistory = MutableStateFlow<HistoryState>(HistoryState.Loading)
+    val history: StateFlow<HistoryState> = mutableHistory.asStateFlow()
+
     private var weekJob: Job? = null
+    private var historyJob: Job? = null
     private var searchJob: Job? = null
     private var ingredientJob: Job? = null
     private var logJob: Job? = null
@@ -257,6 +272,7 @@ class PlanModel(
     fun showMeal(entry: MealPlanEntry) {
         goToWeek(mondayOf(entry.date))
         go(PlanRoute.Meal(entry.id))
+        if (entry.recipeId != null) loadHistory()
         load()
     }
 
@@ -287,7 +303,10 @@ class PlanModel(
         dropGoneRoute()
     }
 
-    fun openMeal(entry: MealPlanEntry) = go(PlanRoute.Meal(entry.id))
+    fun openMeal(entry: MealPlanEntry) {
+        go(PlanRoute.Meal(entry.id))
+        if (entry.recipeId != null) loadHistory()
+    }
 
     fun openDay(date: LocalDate) = go(PlanRoute.Day(date))
 
@@ -338,6 +357,36 @@ class PlanModel(
         mutablePicker.value = PickerState()
         pickerRecipes = null
         startSearch(waitFirst = false)
+        loadHistory()
+    }
+
+    /** Turns [filter] on, or off when it is the one that is on. */
+    fun chooseFilter(filter: HistoryFilter) {
+        mutablePicker.update { it.copy(filter = if (it.filter == filter) null else filter) }
+        showResults()
+    }
+
+    /**
+     * Reads the history again, keeping what was read meanwhile; a newer read replaces an older one,
+     * so a slow answer never lands after a newer one.
+     */
+    private fun loadHistory() {
+        historyJob?.cancel()
+        mutableHistory.update { if (it is HistoryState.Loaded) it else HistoryState.Loading }
+        val now = today()
+        historyJob = scope.launch {
+            val read =
+                try {
+                    val rows = logging().listRecipeHistory(historyFrom(now), now).body()
+                    HistoryState.Loaded(rows.associateBy { it.recipeId })
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    HistoryState.Failed
+                }
+            mutableHistory.value = read
+            showResults()
+        }
     }
 
     /** Back to the week. False when already there. */
@@ -488,6 +537,7 @@ class PlanModel(
                             )
                     } ?: error("${entry.name()} is not in the catalog")
                 logging().createMealLog(body).body()
+                loadHistory()
                 mutableSharing.value = null
                 mutableLogged.value = Logged(entry.id, "${entry.name()} logged.")
             } catch (cancelled: CancellationException) {
@@ -769,42 +819,49 @@ class PlanModel(
         searchJob?.cancel()
         searchJob = scope.launch {
             if (waitFirst) delay(searchDelayMillis)
-            val query = picker.value.query
-            val found = coroutineScope {
+            coroutineScope {
                 val cached = pickerRecipes
                 val mine = async { cached ?: optional { recipes().listMyRecipes(null).body() } }
                 val library = async {
                     if (cached != null) null
                     else optional { recipes().listLibraryRecipes(null).body() }
                 }
-                val ingredients =
-                    catalog
-                        ?: optional { recipes().listIngredients().body() }?.also { catalog = it }
-                val loaded =
-                    cached
-                        ?: (mine.await().orEmpty() + library.await().orEmpty()).also {
-                            pickerRecipes = it
-                        }
-                loaded to ingredients.orEmpty()
+                if (catalog == null) catalog = optional { recipes().listIngredients().body() }
+                pickerRecipes = cached ?: (mine.await().orEmpty() + library.await().orEmpty())
             }
-            val (loaded, ingredients) = found
-            val ranked = searchWhat(query, loaded, ingredients, PICKER_LIMIT)
-            mutablePicker.update {
-                if (it.query != query) it
-                else if (query.isBlank())
-                    it.copy(
-                        results = loaded.map { recipe -> LogWhat.Recipe(recipe) },
-                        foods = emptyList(),
-                    )
-                else
-                    it.copy(
-                        results = ranked,
-                        foods =
-                            ranked.filterIsInstance<LogWhat.Ingredient>().map { food ->
-                                food.entry
-                            },
-                    )
-            }
+            showResults()
+        }
+    }
+
+    /**
+     * The picker's list from what is loaded: the plain list with no filter, else the history's.
+     * With a filter on and the history not yet read it is empty, so the picker says it is
+     * searching.
+     */
+    private fun showResults() {
+        val recipes = pickerRecipes ?: return
+        val slot = route.value as? PlanRoute.Pick ?: return
+        mutablePicker.update { picker ->
+            val read = history.value as? HistoryState.Loaded
+            if (picker.filter != null && read == null) return@update picker.copy(results = null)
+            val results =
+                pickerOptions(
+                    recipes,
+                    catalog.orEmpty(),
+                    read?.byRecipe.orEmpty(),
+                    picker.filter,
+                    slot.mealType,
+                    picker.query,
+                )
+            picker.copy(
+                results = results,
+                foods =
+                    if (picker.query.isBlank()) emptyList()
+                    else
+                        searchWhat(picker.query, emptyList(), catalog.orEmpty(), Int.MAX_VALUE)
+                            .filterIsInstance<LogWhat.Ingredient>()
+                            .map { it.entry },
+            )
         }
     }
 
@@ -814,6 +871,8 @@ class PlanModel(
         weekJob?.cancel()
         weekJob = null
         searchJob?.cancel()
+        historyJob?.cancel()
+        mutableHistory.value = HistoryState.Loading
         ingredientJob?.cancel()
         logJob?.cancel()
         panels.reset()
@@ -836,7 +895,6 @@ class PlanModel(
 
     companion object {
         const val SEARCH_DELAY_MILLIS = 300L
-        const val PICKER_LIMIT = 20
         const val MIN_SERVINGS = 0.5
         const val MAX_SERVINGS = 100.0
     }

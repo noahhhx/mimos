@@ -14,6 +14,7 @@ import io.github.noahhhx.mimos.client.MimosJson
 import io.github.noahhhx.mimos.fuel.TrainingFailures
 import io.github.noahhhx.mimos.fuel.fuelDaysJson
 import io.github.noahhhx.mimos.fuel.sessionJson
+import io.github.noahhhx.mimos.log.LogWhat
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
@@ -27,9 +28,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -80,6 +83,14 @@ private class Server {
     var failRecipes = setOf<String>()
     val suggestionsRead = Channel<String>(Channel.UNLIMITED)
 
+    /** The recipes the picker lists, whole JSON objects. */
+    var recipeList = listOf<String>()
+    var history = "[]"
+    var failHistory = false
+    /** Held answers: each history read takes the first and waits for it, while any are left. */
+    val historyGates = mutableListOf<CompletableDeferred<String>>()
+    val historyReads = Channel<Pair<String, String>>(Channel.UNLIMITED)
+
     /** Each write as "METHOD path" with its body, as it arrives. */
     val writes = Channel<Pair<String, JsonObject?>>(Channel.UNLIMITED)
     val plansRead = Channel<String>(Channel.UNLIMITED)
@@ -103,6 +114,16 @@ private class Server {
                 if (failSuggestions) respondError(HttpStatusCode.InternalServerError)
                 else respond("""{"suggestions":$suggestions}""", headers = json)
             }
+            request.method == HttpMethod.Get && path == "/api/v1/logs/recipes" -> {
+                historyReads.trySend(
+                    request.url.parameters["from"]!! to request.url.parameters["to"]!!
+                )
+                val gate = historyGates.removeFirstOrNull()
+                if (failHistory) respondError(HttpStatusCode.InternalServerError)
+                else respond(gate?.await() ?: history, headers = json)
+            }
+            request.method == HttpMethod.Get && path == "/api/v1/recipes" ->
+                respond("[${recipeList.joinToString(",")}]", headers = json)
             path.endsWith("/panels") -> respond("""{"panels":[]}""", headers = json)
             path.startsWith("/api/v1/food-products/") -> respond(product, headers = json)
             path == "/api/v1/household" ->
@@ -876,6 +897,138 @@ class PlanModelTest {
         assertEquals(PlanRoute.Note("n1"), model.route.value)
         assertEquals("Could not remove that note.", model.error.value)
     }
+
+    @Test
+    fun `the history is read as the picker opens and its filter starts off each time`() = runTest {
+        val server =
+            Server().apply {
+                recipeList = listOf(summary("stew", "Stew"), summary("soup", "Soup"))
+                history = eaten("soup", "2026-11-10", "DINNER")
+            }
+        val model = model(server)
+        model.ensureLoaded()
+        model.loaded()
+
+        model.openPicker(THURSDAY, MealType.DINNER)
+
+        assertEquals("2026-09-28" to "2026-11-19", server.historyReads.receive())
+        model.history.first { it is HistoryState.Loaded }
+        assertNull(model.picker.value.filter)
+        assertEquals(2, model.picker.first { it.results != null }.results!!.size)
+
+        model.chooseFilter(HistoryFilter.Ago)
+        assertEquals(listOf("Soup"), model.picker.value.titles())
+        model.chooseFilter(HistoryFilter.Ago)
+        assertNull(model.picker.value.filter)
+        assertEquals(2, model.picker.value.results!!.size)
+
+        model.chooseFilter(HistoryFilter.New)
+        model.openPicker(THURSDAY, MealType.DINNER)
+        assertNull(model.picker.value.filter)
+        model.reset()
+        assertEquals(HistoryState.Loading, model.history.value)
+    }
+
+    @Test
+    fun `a filter waits for the history and a failed read lists nothing as not logged`() = runTest {
+        val gate = CompletableDeferred<String>()
+        val server =
+            Server().apply {
+                recipeList = listOf(summary("stew", "Stew", "dinner"))
+                historyGates += gate
+            }
+        val model = model(server)
+        model.openPicker(THURSDAY, MealType.DINNER)
+        model.picker.first { it.results != null }
+
+        model.chooseFilter(HistoryFilter.New)
+        assertNull(model.picker.value.results, "Searching… while the history is read")
+        gate.complete("[]")
+        assertEquals(listOf("Stew"), model.picker.first { it.results != null }.titles())
+
+        server.failHistory = true
+        model.openPicker(THURSDAY, MealType.DINNER)
+        model.chooseFilter(HistoryFilter.New)
+        model.history.first { it == HistoryState.Failed }
+        assertNull(model.picker.value.results)
+    }
+
+    @Test
+    fun `a filter whose recipes fill the list still knows the food by that name`() = runTest {
+        val server =
+            Server().apply { recipeList = List(20) { summary("r$it", "Banana bread $it") } }
+        val model = model(server)
+        model.openPicker(THURSDAY, MealType.DINNER)
+        model.history.first { it is HistoryState.Loaded }
+        model.chooseFilter(HistoryFilter.Ago)
+
+        model.search("Banana")
+
+        val picker = model.picker.first { it.query == "Banana" && it.results?.size == 20 }
+        assertTrue(!picker.offersNewIngredient, "Banana is in the catalog")
+    }
+
+    @Test
+    fun `a slow history answer never lands over a newer one`() = runTest {
+        val slow = CompletableDeferred<String>()
+        val server =
+            Server().apply {
+                historyGates += slow
+                history = eaten("soup", "2026-11-12", "DINNER")
+            }
+        val model = model(server)
+        model.openPicker(THURSDAY, MealType.DINNER)
+        server.historyReads.receive()
+        model.openPicker(THURSDAY, MealType.LUNCH)
+        val newer = model.history.first { it is HistoryState.Loaded } as HistoryState.Loaded
+
+        slow.complete(eaten("soup", "2026-01-01", "DINNER"))
+        advanceUntilIdle()
+
+        assertEquals(newer, model.history.value)
+    }
+
+    @Test
+    fun `selecting a planned recipe reads the history again, even after a failed read`() = runTest {
+        val server =
+            Server().apply {
+                entries += recipeEntry("e1", "DINNER", 2.0, ME)
+                failHistory = true
+            }
+        val model = model(server)
+        model.ensureLoaded()
+        val entry = model.loaded().entries.single()
+
+        model.openMeal(entry)
+        model.history.first { it == HistoryState.Failed }
+        server.historyReads.receive()
+
+        server.failHistory = false
+        model.back()
+        model.openPicker(THURSDAY, MealType.DINNER)
+        server.historyReads.receive()
+        model.history.first { it is HistoryState.Loaded }
+    }
+
+    @Test
+    fun `logging a meal reads the history again`() = runTest {
+        val server = Server().apply { entries += recipeEntry("e1", "DINNER", 2.0, ME) }
+        val model = model(server)
+        model.ensureLoaded()
+        val entry = model.loaded().entries.single()
+        model.openMeal(entry)
+        model.history.first { it is HistoryState.Loaded }
+        server.historyReads.receive()
+
+        server.history = eaten("r-e1", "2026-11-19", "DINNER")
+        model.startLog(entry)
+        model.logged.first { it != null }
+
+        server.historyReads.receive()
+        val read =
+            model.history.first { (it as? HistoryState.Loaded)?.byRecipe?.isNotEmpty() == true }
+        assertEquals(listOf("r-e1"), (read as HistoryState.Loaded).byRecipe.keys.toList())
+    }
 }
 
 /** A Country of the Week card of dinners, one a day from Monday, for each recipe id. */
@@ -887,3 +1040,14 @@ private fun suggestion(vararg recipeIds: String): String {
     return """{"pluginId":"country-week","pluginName":"Country of the Week","title":"Italy week",
         "icon":"🇮🇹","entries":[${entries.joinToString(",")}]}"""
 }
+
+private fun summary(id: String, title: String, vararg tags: String) =
+    """{"id":"$id","title":"$title","description":"","servings":2,"isLibrary":false,
+        "tags":[${tags.joinToString(",") { "\"$it\"" }}],"nutrition":{},
+        "createdAt":"2026-11-01T10:00:00Z","updatedAt":"2026-11-01T10:00:00Z"}"""
+
+private fun eaten(recipeId: String, date: String, mealType: String) =
+    """[{"recipeId":"$recipeId","lastEaten":"$date","dates":["$date"],"mealTypes":["$mealType"]}]"""
+
+private fun PickerState.titles() =
+    results!!.filterIsInstance<LogWhat.Recipe>().map { it.recipe.title }
