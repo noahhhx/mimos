@@ -104,7 +104,9 @@ export function togglePick(groups: Groups, picked: readonly string[], optionId: 
 /** The names of the picked options, in the recipe's order, for a label. */
 export function pickedNames(groups: Groups, ids: readonly string[]): string[] {
   const picked = new Set(pickedIds(groups, ids));
-  return groups.flatMap((group) => group.options.filter((option) => picked.has(option.id)).map((option) => option.name));
+  return groups.flatMap((group) =>
+    group.options.filter((option) => picked.has(option.id)).map((option) => option.name),
+  );
 }
 
 /** The picked options themselves, in the recipe's order. */

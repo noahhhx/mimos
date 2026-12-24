@@ -35,7 +35,11 @@ const cases = JSON.parse(
   }[];
   toggleCases: { name: string; recipe: string; picked: string[]; optionId: string; expected: string[] }[];
   pickedCases: { name: string; recipe: string; ids: string[]; expected: string[]; names: string[] }[];
-  hasOptionsCases: { name: string; recipe: { hasOptions?: boolean; optionGroups?: RecipeOptionGroup[] }; expected: boolean }[];
+  hasOptionsCases: {
+    name: string;
+    recipe: { hasOptions?: boolean; optionGroups?: RecipeOptionGroup[] };
+    expected: boolean;
+  }[];
   groupRuleCases: { group: RecipeOptionGroup; name: string; rule: string }[];
   queryCases: {
     search: { ids: string[]; search: string }[];
