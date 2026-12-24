@@ -8,6 +8,7 @@ import io.github.noahhhx.mimos.api.support.TestRecipes;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -165,7 +166,7 @@ class LoggingEndpointTests extends ApiIntegrationTestSupport {
         String token = accessToken();
         LocalDate from = LocalDate.of(2026, 3, 4);
 
-        for (String path : List.of("/api/v1/logs", "/api/v1/logs/summary")) {
+        for (String path : List.of("/api/v1/logs", "/api/v1/logs/summary", "/api/v1/logs/recipes")) {
             assertThat(rangeStatus(api, token, path, from, from.plusDays(61)))
                     .as("%s over 62 days", path)
                     .isEqualTo("200");
@@ -173,6 +174,90 @@ class LoggingEndpointTests extends ApiIntegrationTestSupport {
                     .as("%s over 63 days", path)
                     .isEqualTo("400 range must be at most 62 days");
         }
+    }
+
+    @Test
+    void recipeHistoryCountsOnlyTheCallersRecipeLogsUpToTheEnd() {
+        RestClient api = api();
+        String me = accessToken(createUser());
+        String other = accessToken(createUser());
+        LocalDate from = LocalDate.of(2026, 5, 4);
+        LocalDate to = LocalDate.of(2026, 5, 24);
+        String stew = TestRecipes.create(api, me, "History Stew").get("id").asText();
+        String soup = TestRecipes.create(api, me, "History Soup").get("id").asText();
+
+        logRecipe(api, me, stew, from.minusDays(10), "DINNER");
+        logRecipe(api, me, stew, from.plusDays(2), "LUNCH");
+        logRecipe(api, me, stew, from.plusDays(2), "SNACK");
+        logRecipe(api, me, stew, from.plusDays(9), "LUNCH");
+        logRecipe(api, me, soup, to.plusDays(1), "DINNER");
+        logRecipe(api, me, null, from.plusDays(3), "DINNER");
+        String theirs = TestRecipes.create(api, other, "Their Stew").get("id").asText();
+        logRecipe(api, other, theirs, from.plusDays(4), "BREAKFAST");
+
+        JsonNode history = recipeHistory(api, me, from, to);
+
+        assertThat(history).hasSize(1);
+        JsonNode entry = history.get(0);
+        assertThat(entry.get("recipeId").asText()).isEqualTo(stew);
+        assertThat(entry.get("lastEaten").asText()).isEqualTo(from.plusDays(9).toString());
+        assertThat(entry.get("dates").valueStream().map(JsonNode::asText))
+                .containsExactly(from.plusDays(2).toString(), from.plusDays(9).toString());
+        assertThat(entry.get("mealTypes").valueStream().map(JsonNode::asText))
+                .containsExactly("LUNCH", "DINNER", "SNACK");
+        assertThat(recipeHistory(api, other, from, to)
+                        .get(0)
+                        .get("mealTypes")
+                        .get(0)
+                        .asText())
+                .isEqualTo("BREAKFAST");
+    }
+
+    @Test
+    void recipeHistoryKeepsARecipeEatenBeforeTheRangeWithNoDates() {
+        RestClient api = api();
+        String token = accessToken(createUser());
+        LocalDate from = LocalDate.of(2026, 5, 4);
+        String stew = TestRecipes.create(api, token, "Old Stew").get("id").asText();
+        logRecipe(api, token, stew, from.minusDays(20), "DINNER");
+
+        JsonNode entry = recipeHistory(api, token, from, from.plusDays(20)).get(0);
+
+        assertThat(entry.get("lastEaten").asText()).isEqualTo(from.minusDays(20).toString());
+        assertThat(entry.get("dates")).isEmpty();
+    }
+
+    private void logRecipe(RestClient api, String token, @Nullable String recipeId, LocalDate date, String mealType) {
+        ObjectNode body = objectMapper
+                .createObjectNode()
+                .put("date", date.toString())
+                .put("mealType", mealType)
+                .put("servings", 1);
+        if (recipeId == null) {
+            body.put("description", "Cheese on toast");
+        } else {
+            body.put("recipeId", recipeId);
+        }
+        api.post()
+                .uri("/api/v1/logs")
+                .headers(headers -> headers.setBearerAuth(token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    private JsonNode recipeHistory(RestClient api, String token, LocalDate from, LocalDate to) {
+        return requireNonNull(
+                api.get()
+                        .uri(builder -> builder.path("/api/v1/logs/recipes")
+                                .queryParam("from", from.toString())
+                                .queryParam("to", to.toString())
+                                .build())
+                        .headers(headers -> headers.setBearerAuth(token))
+                        .retrieve()
+                        .body(JsonNode.class),
+                "history returned no body");
     }
 
     private String rangeStatus(RestClient api, String token, String path, LocalDate from, LocalDate to) {

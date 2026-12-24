@@ -46,6 +46,21 @@ public class LoggingController implements LoggingApi {
     }
 
     @Override
+    public ResponseEntity<List<org.openapitools.model.RecipeHistory>> listRecipeHistory(LocalDate from, LocalDate to) {
+        UUID profileId = currentUser.requireProfile().id();
+        List<org.openapitools.model.RecipeHistory> history = mealLogService.recipeHistory(profileId, from, to).stream()
+                .map(h -> new org.openapitools.model.RecipeHistory()
+                        .recipeId(h.recipeId())
+                        .lastEaten(h.lastEaten())
+                        .dates(h.dates())
+                        .mealTypes(h.mealTypes().stream()
+                                .map(m -> org.openapitools.model.MealType.valueOf(m.name()))
+                                .toList()))
+                .toList();
+        return ResponseEntity.ok(history);
+    }
+
+    @Override
     public ResponseEntity<Void> deleteMealLog(UUID logId) {
         UUID profileId = currentUser.requireProfile().id();
         mealLogService.delete(profileId, logId);
