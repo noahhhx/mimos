@@ -4,9 +4,17 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 
-import { clearRecipeRating, deleteRecipe, getRecipe, rateRecipe, type RecipeDetail } from "@mimos/api-client";
+import {
+  clearRecipeRating,
+  deleteRecipe,
+  duplicateRecipe,
+  getRecipe,
+  rateRecipe,
+  type RecipeDetail,
+} from "@mimos/api-client";
 
 import { useAuth } from "@/components/auth-provider";
+import { BusyLabel } from "@/components/busy-label";
 import { PageHeader } from "@/components/page-header";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { RecipeForm } from "@/components/recipe-form";
@@ -32,6 +40,7 @@ export default function RecipeDetailPage() {
   const [editing, setEditing] = useState(false);
   const [notFound, setNotFound] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [duplicating, setDuplicating] = useState(false);
   const shareId = useId();
   const [list, setList] = useState<RememberedList>({ href: "/app/recipes", label: "Recipes", filtered: false });
   const [trail, setTrail] = useState<{ id: string; title: string }[]>([]);
@@ -66,6 +75,7 @@ export default function RecipeDetailPage() {
     }
     let cancelled = false;
     setSharing(false);
+    setDuplicating(false);
     void getRecipe({ client: apiClient, path: { recipeId: params.id } }).then((result) => {
       if (cancelled) {
         return;
@@ -145,6 +155,27 @@ export default function RecipeDetailPage() {
     router.push(list.href);
   };
 
+  const duplicate = async () => {
+    if (!recipe) {
+      return;
+    }
+    setDuplicating(true);
+    const result = await duplicateRecipe({ client: apiClient, path: { recipeId: recipe.id } });
+    if (result.error || !result.data) {
+      setError("Could not duplicate the recipe.");
+      setDuplicating(false);
+      return;
+    }
+    setError(null);
+    router.push(recipeHref(result.data.id, []));
+  };
+
+  const duplicateButton = (
+    <button type="button" className="button secondary" onClick={() => void duplicate()} disabled={duplicating}>
+      <BusyLabel busy={duplicating} working="Duplicating…" idle="Duplicate" />
+    </button>
+  );
+
   return (
     <>
       {recipe && (shownTrail.length > 0 || list.filtered) ? (
@@ -206,6 +237,7 @@ export default function RecipeDetailPage() {
                       Public page
                     </Link>
                   )}
+                  {duplicateButton}
                   <span className="muted">Library recipes are read-only.</span>
                 </>
               ) : (
@@ -222,6 +254,7 @@ export default function RecipeDetailPage() {
                   <button type="button" className="button secondary" onClick={() => setEditing(true)}>
                     Edit
                   </button>
+                  {duplicateButton}
                   <button type="button" className="button danger" onClick={() => void remove()}>
                     Delete
                   </button>
