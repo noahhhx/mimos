@@ -59,8 +59,9 @@ passes.
 The existing `compose` job runs these steps after its smoke tests:
 
 1. `cachix/install-nix-action`, `cachix/cachix-action` with the `devenv`
-   cache, then `nix profile install nixpkgs#devenv`, as devenv documents
-   for GitHub Actions.
+   cache, then `nix profile install` of devenv from the nixpkgs revision in
+   `devenv.lock`, so a broken devenv in the newest nixpkgs cannot fail CI.
+   `devenv update` moves it.
 2. `devenv shell -- npm ci`, which installs the pinned `@playwright/test`
    with devenv's Node.
 3. Every `tools/harness/scenarios/*.spec.ts` through `devenv shell --
