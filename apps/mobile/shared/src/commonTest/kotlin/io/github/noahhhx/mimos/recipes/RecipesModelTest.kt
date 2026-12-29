@@ -23,6 +23,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -65,6 +66,10 @@ private class Server {
     var deleteStatus = HttpStatusCode.NoContent
     var rateStatus = HttpStatusCode.OK
     var rating: Int? = 2
+    var duplicateStatus = HttpStatusCode.Created
+
+    /** When set, a duplicate request is answered only once this completes. */
+    var duplicateGate: CompletableDeferred<Unit>? = null
 
     /** The body of each rating sent, as it arrives. */
     val rated = Channel<String>(Channel.UNLIMITED)
@@ -106,6 +111,16 @@ private class Server {
                     val stars = Regex("\"stars\"\\s*:\\s*(\\d)").find(body)!!.groupValues[1]
                     respond(detail("m1", "Recipe m1", stars.toInt()), headers = json)
                 }
+            }
+            path.endsWith("/duplicate") -> {
+                duplicateGate?.await()
+                if (duplicateStatus.value >= 300) respondError(duplicateStatus)
+                else
+                    respond(
+                        detail("copy", "Recipe ${path.split('/')[4]} (1)"),
+                        duplicateStatus,
+                        json,
+                    )
             }
             path.endsWith("/share") -> {
                 val id = path.split('/')[4]
@@ -351,6 +366,55 @@ class RecipesModelTest {
         model.deletion.first { it is DeleteState.Failed }
 
         assertEquals(RecipeRoute.Recipe(emptyList(), RecipeId("m1")), model.route.value)
+    }
+
+    @Test
+    fun `duplicating opens the copy on its own, with no trail`() = runTest {
+        val server = Server()
+        val model = model(server)
+        model.open(RecipeId("a"))
+        model.open(RecipeId("m1"))
+        val recipe = model.loaded { it.id == "m1" }
+
+        model.duplicate(recipe)
+        server.awaitRequest(HttpMethod.Post, "/api/v1/recipes/m1/duplicate")
+        model.loaded { it.id == "copy" }
+
+        assertEquals(RecipeRoute.Recipe(emptyList(), RecipeId("copy")), model.route.value)
+        assertEquals(DuplicateState.Idle, model.duplication.value)
+    }
+
+    @Test
+    fun `a refused duplicate stays on the recipe and says so`() = runTest {
+        val server = Server().apply { duplicateStatus = HttpStatusCode.NotFound }
+        val model = model(server)
+        model.open(RecipeId("m1"))
+        val recipe = model.loaded()
+
+        model.duplicate(recipe)
+        val failed = model.duplication.first { it is DuplicateState.Failed }
+
+        assertEquals(DuplicateState.Failed("Could not duplicate the recipe."), failed)
+        assertEquals(RecipeRoute.Recipe(emptyList(), RecipeId("m1")), model.route.value)
+    }
+
+    @Test
+    fun `leaving the recipe while it duplicates does not open the copy`() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val server = Server().apply { duplicateGate = gate }
+        val model = model(server)
+        model.open(RecipeId("m1"))
+        val recipe = model.loaded()
+
+        model.duplicate(recipe)
+        server.awaitRequest(HttpMethod.Post, "/api/v1/recipes/m1/duplicate")
+        model.goToCrumb(-1)
+        gate.complete(Unit)
+        model.open(RecipeId("m2"))
+        model.loaded { it.id == "m2" }
+
+        assertEquals(RecipeRoute.Recipe(emptyList(), RecipeId("m2")), model.route.value)
+        assertEquals(DuplicateState.Idle, model.duplication.value)
     }
 
     @Test

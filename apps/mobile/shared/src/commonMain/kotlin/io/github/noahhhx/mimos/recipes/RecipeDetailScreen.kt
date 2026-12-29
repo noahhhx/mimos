@@ -175,6 +175,7 @@ private fun LoadedRecipe(
     val id = RecipeId(recipe.id)
     val states by model.cookBook.states.collectAsState()
     val deletion by model.deletion.collectAsState()
+    val duplication by model.duplication.collectAsState()
     val rating by model.rating.collectAsState()
     val sharing by model.sharing.collectAsState()
     var servings by remember(recipe.id) { mutableStateOf(recipe.servings) }
@@ -213,9 +214,10 @@ private fun LoadedRecipe(
                     recipe.tags.forEach { Tag(it) }
                 }
             }
-            Row(
+            FlowRow(
                 Modifier.padding(top = spacing.xs),
                 horizontalArrangement = Arrangement.spacedBy(spacing.s),
+                verticalArrangement = Arrangement.spacedBy(spacing.s),
             ) {
                 if (recipe.isLibrary) {
                     recipe.slug?.let { slug ->
@@ -226,8 +228,10 @@ private fun LoadedRecipe(
                             small = true,
                         )
                     }
+                    DuplicateButton(model, recipe, duplication)
                 } else {
                     Button("Edit", onClick = model::edit, kind = ButtonKind.Secondary, small = true)
+                    DuplicateButton(model, recipe, duplication)
                     Button(
                         "Delete",
                         onClick = { confirmDelete = true },
@@ -248,6 +252,7 @@ private fun LoadedRecipe(
                 )
             }
             (deletion as? DeleteState.Failed)?.let { Notice(it.message) }
+            (duplication as? DuplicateState.Failed)?.let { Notice(it.message) }
         }
 
         PictureRow(model.pictures, recipe.id, recipe.title, recipe.pictures.map { it.id })
@@ -366,6 +371,17 @@ private fun LoadedRecipe(
             Text("This cannot be undone.", color = colors.muted)
         }
     }
+}
+
+@Composable
+private fun DuplicateButton(model: RecipesModel, recipe: RecipeDetail, state: DuplicateState) {
+    Button(
+        "Duplicate",
+        onClick = { model.duplicate(recipe) },
+        kind = ButtonKind.Secondary,
+        small = true,
+        enabled = state != DuplicateState.Duplicating,
+    )
 }
 
 /**
