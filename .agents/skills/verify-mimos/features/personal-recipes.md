@@ -22,6 +22,7 @@ into tabs, and shares them by link.
 - `recipe-tabs`: make a tab, set it as default, and delete it.
 - `recipe-tab-filters`: a tab's **Filters** limit its `Filter by tag` row; none chosen shows every tag.
 - `hide-recipe-tabs`: `Hide tab`, `Show hidden`, and `Hide again` on the tab bar.
+- `duplicate-recipe`: `Duplicate` on a recipe page opens `<title> (1)`, an editable personal copy, for a library recipe too.
 - `recipe-sharing`: share by link; a guest views it and imports it.
 - `recipe-as-ingredient`: use one recipe as another's ingredient.
 - `ingredients`: the `Ingredients` nav tab (`/app/ingredients`): `Add ingredient`, `Edit <name>`, and `Delete <name>` for the household's own ingredients.
@@ -69,6 +70,8 @@ Preconditions:
 - **Tabs.** `$S/harness ui recipe-tabs --run latest`.
 - **Tab filters.** `$S/harness ui recipe-tab-filters --run latest`.
 - **Hide tabs.** `$S/harness ui hide-recipe-tabs --run latest`.
+- **Duplicate.** `$S/harness ui duplicate-recipe --run latest`. Its
+  screenshots are `recipe`, `copy`, and `library` at desktop and phone width.
 - **Share.** `$S/harness ui recipe-sharing --run latest`. A guest browser
   opens the link.
 - **Recipe as ingredient.** `$S/harness ui recipe-as-ingredient --run latest`.

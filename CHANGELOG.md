@@ -4,6 +4,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+- Duplicate a recipe, yours or one from the library, on the web and Android,
+  then edit the copy. Read
+  [Duplicating a recipe](guide/recipes.md#duplicating-a-recipe).
 - Web: see calories per serving when you pick a meal and in a planned
   meal's details, and calories for each ingredient on a recipe.
 - Self-hosting: send metrics, traces, errors, and logs to your own tools
