@@ -2539,6 +2539,37 @@ export type ShareRecipeResponses = {
 
 export type ShareRecipeResponse = ShareRecipeResponses[keyof ShareRecipeResponses];
 
+export type DuplicateRecipeData = {
+    body?: never;
+    path: {
+        recipeId: string;
+    };
+    query?: never;
+    url: '/api/v1/recipes/{recipeId}/duplicate';
+};
+
+export type DuplicateRecipeErrors = {
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    401: Problem;
+    /**
+     * An RFC 9457 problem-details error.
+     */
+    404: Problem;
+};
+
+export type DuplicateRecipeError = DuplicateRecipeErrors[keyof DuplicateRecipeErrors];
+
+export type DuplicateRecipeResponses = {
+    /**
+     * The caller's copy of the recipe.
+     */
+    201: RecipeDetail;
+};
+
+export type DuplicateRecipeResponse = DuplicateRecipeResponses[keyof DuplicateRecipeResponses];
+
 export type AddRecipePictureData = {
     body: {
         file: Blob | File;

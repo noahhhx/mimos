@@ -5,6 +5,7 @@ import io.github.noahhhx.mimos.api.identity.IdentityService;
 import io.github.noahhhx.mimos.api.identity.UserProfileRecord;
 import io.github.noahhhx.mimos.recipes.recipe.IngredientService;
 import io.github.noahhhx.mimos.recipes.recipe.Recipe;
+import io.github.noahhhx.mimos.recipes.recipe.RecipeDuplicateService;
 import io.github.noahhhx.mimos.recipes.recipe.RecipePictureService;
 import io.github.noahhhx.mimos.recipes.recipe.RecipeService;
 import io.github.noahhhx.mimos.recipes.recipe.RecipeShareService;
@@ -43,6 +44,7 @@ public class RecipesController implements RecipesApi {
     private final RecipeService recipeService;
     private final RecipePictureService pictures;
     private final RecipeShareService shares;
+    private final RecipeDuplicateService duplicates;
     private final IngredientService ingredients;
     private final CurrentUserService currentUser;
     private final IdentityService identity;
@@ -52,6 +54,7 @@ public class RecipesController implements RecipesApi {
             RecipeService recipeService,
             RecipePictureService pictures,
             RecipeShareService shares,
+            RecipeDuplicateService duplicates,
             IngredientService ingredients,
             CurrentUserService currentUser,
             IdentityService identity,
@@ -59,6 +62,7 @@ public class RecipesController implements RecipesApi {
         this.recipeService = recipeService;
         this.pictures = pictures;
         this.shares = shares;
+        this.duplicates = duplicates;
         this.ingredients = ingredients;
         this.currentUser = currentUser;
         this.identity = identity;
@@ -134,6 +138,13 @@ public class RecipesController implements RecipesApi {
     public ResponseEntity<RecipeDetail> importSharedRecipe(String token) {
         UserProfileRecord profile = currentUser.requireProfile();
         Recipe copy = shares.importInto(profile.householdId(), profile.id(), token);
+        return ResponseEntity.status(201).body(detail(copy, profile.id()));
+    }
+
+    @Override
+    public ResponseEntity<RecipeDetail> duplicateRecipe(UUID recipeId) {
+        UserProfileRecord profile = currentUser.requireProfile();
+        Recipe copy = duplicates.duplicate(profile.householdId(), profile.id(), recipeId);
         return ResponseEntity.status(201).body(detail(copy, profile.id()));
     }
 
