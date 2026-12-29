@@ -108,11 +108,10 @@ public class RecipePictureService {
         return new PictureContent(picture.format(), store.get(picture.id()));
     }
 
-    /** The images of a recipe's pictures in display order, for a copy of the recipe. */
-    @Transactional(readOnly = true)
-    List<byte[]> bytesOf(UUID recipeId) {
-        return repository.findByRecipe(recipeId).stream()
-                .map(picture -> store.get(picture.id()))
-                .toList();
+    /** Gives a personal recipe copies of another recipe's pictures, in display order. */
+    void copyAll(UUID ownerId, UUID fromRecipeId, UUID toRecipeId) {
+        for (RecipePicture picture : repository.findByRecipe(fromRecipeId)) {
+            add(ownerId, toRecipeId, store.get(picture.id()));
+        }
     }
 }

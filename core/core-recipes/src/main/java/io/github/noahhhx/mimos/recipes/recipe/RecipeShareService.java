@@ -124,9 +124,7 @@ public class RecipeShareService {
                 profileId,
                 RecipeDraft.of(original, links.relink(copiedLinksOnly(original.ingredients(), links))));
         links.recipe(original.id(), copy.id());
-        for (byte[] picture : pictures.bytesOf(original.id())) {
-            pictures.add(householdId, copy.id(), picture);
-        }
+        pictures.copyAll(householdId, original.id(), copy.id());
         return copy;
     }
 

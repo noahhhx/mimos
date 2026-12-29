@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -135,6 +136,11 @@ public class RecipeRepository {
     public List<UUID> findOwnedIds(UUID ownerId) {
         return jdbc.query(
                 "select id from recipe where household_id = ?", (rs, row) -> rs.getObject(1, UUID.class), ownerId);
+    }
+
+    /** The titles of the recipes an owner owns. */
+    public Set<String> findTitlesOwnedBy(UUID ownerId) {
+        return Set.copyOf(jdbc.queryForList("select title from recipe where household_id = ?", String.class, ownerId));
     }
 
     /** Gives every recipe one owner owns to another, keeping who created each. */
