@@ -72,6 +72,14 @@ sealed interface DeleteState {
     data class Failed(val message: String) : DeleteState
 }
 
+sealed interface DuplicateState {
+    data object Idle : DuplicateState
+
+    data object Duplicating : DuplicateState
+
+    data class Failed(val message: String) : DuplicateState
+}
+
 sealed interface DefaultState {
     data object Idle : DefaultState
 
@@ -146,6 +154,9 @@ class RecipesModel(
     private val mutableDeletion = MutableStateFlow<DeleteState>(DeleteState.Idle)
     val deletion: StateFlow<DeleteState> = mutableDeletion.asStateFlow()
 
+    private val mutableDuplication = MutableStateFlow<DuplicateState>(DuplicateState.Idle)
+    val duplication: StateFlow<DuplicateState> = mutableDuplication.asStateFlow()
+
     private val mutableRating = MutableStateFlow<RateState>(RateState.Idle)
     val rating: StateFlow<RateState> = mutableRating.asStateFlow()
 
@@ -159,6 +170,7 @@ class RecipesModel(
     private var membersJob: Job? = null
     private var detailJob: Job? = null
     private var shareJob: Job? = null
+    private var duplicateJob: Job? = null
 
     val form = RecipeFormModel(scope, api, pictures, shrinker, onSaved = ::saved)
 
@@ -315,6 +327,26 @@ class RecipesModel(
     }
 
     /**
+     * Copies the recipe on screen and opens the copy on its own. Leaving the screen first drops the
+     * answer, so the person is not taken to the copy.
+     */
+    fun duplicate(recipe: RecipeDetail) {
+        if (duplication.value is DuplicateState.Duplicating) return
+        mutableDuplication.value = DuplicateState.Duplicating
+        duplicateJob = scope.launch {
+            try {
+                val copy = api().duplicateRecipe(recipe.id).body()
+                go(RecipeRoute.Recipe(emptyList(), RecipeId(copy.id)))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableDuplication.value =
+                    DuplicateState.Failed(describe(failure, "duplicate the recipe"))
+            }
+        }
+    }
+
+    /**
      * Rates the recipe on screen [star] stars, or clears its rating when [star] is the current one.
      */
     fun rate(recipe: RecipeDetail, star: Int) {
@@ -410,6 +442,7 @@ class RecipesModel(
         membersJob?.cancel()
         detailJob?.cancel()
         shareJob?.cancel()
+        duplicateJob?.cancel()
         mutableSharing.value = ShareState.Unknown
         mutableRoute.value = RecipeRoute.List
         chosen = null
@@ -419,6 +452,7 @@ class RecipesModel(
         mutableList.value = RecipeListState.Loading
         mutableDetail.value = RecipeDetailState.Loading
         mutableDeletion.value = DeleteState.Idle
+        mutableDuplication.value = DuplicateState.Idle
         mutableRating.value = RateState.Idle
         mutableDefaulting.value = DefaultState.Idle
         form.close()
@@ -430,8 +464,10 @@ class RecipesModel(
     private fun go(to: RecipeRoute) {
         detailJob?.cancel()
         shareJob?.cancel()
+        duplicateJob?.cancel()
         mutableSharing.value = ShareState.Unknown
         mutableDeletion.value = DeleteState.Idle
+        mutableDuplication.value = DuplicateState.Idle
         mutableRating.value = RateState.Idle
         mutableDefaulting.value = DefaultState.Idle
         mutableDetail.value = RecipeDetailState.Loading

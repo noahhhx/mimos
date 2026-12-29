@@ -1,0 +1,26 @@
+appId: io.github.noahhhx.mimos.debug
+---
+- runFlow: subflows/signed-in.yaml
+- tapOn: Recipes
+- tapOn: Library.*
+- scrollUntilVisible:
+    element: Greek Salad
+- tapOn: Greek Salad
+- assertVisible: Library recipe · .*
+- assertVisible: Duplicate
+- takeScreenshot: duplicate-library
+- tapOn: Duplicate
+- assertVisible: Your recipe · .*
+- assertVisible: Greek Salad \(1\)
+- assertVisible: Edit
+- takeScreenshot: duplicate-copy
+- tapOn: Duplicate
+- assertVisible: Greek Salad \(2\)
+- takeScreenshot: duplicate-copy-of-copy
+- tapOn: ← Recipes
+- scrollUntilVisible:
+    element: My recipes.*
+    direction: UP
+- tapOn: My recipes.*
+- assertVisible: Greek Salad \(1\)
+- assertVisible: Greek Salad \(2\)
