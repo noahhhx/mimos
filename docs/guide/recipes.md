@@ -252,6 +252,17 @@ recipe keeps its rating, and the rating travels in
 Open one of your recipes and choose **Edit** to change it, or **Delete** to
 remove it. Library recipes are read-only.
 
+## Duplicating a recipe
+
+Open a recipe and choose **Duplicate** to get a copy you can edit. The
+copy is titled with a number: "Bread" becomes "Bread (1)", then "Bread (2)".
+It is an ordinary recipe of yours, so a library recipe you duplicate is one
+you can change.
+
+The copy has the description, servings, times, tags, nutrition,
+ingredients, steps, and pictures. It uses the same ingredients and recipes
+as the original, and has no rating or share link of its own.
+
 ## Sharing a recipe
 
 Open one of your recipes, choose **Share by link**, then **Copy link**. In
