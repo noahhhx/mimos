@@ -102,7 +102,9 @@ jobs:
           name: devenv
 
       - name: Install devenv
-        run: nix profile install nixpkgs#devenv
+        # The nixpkgs in devenv.lock: the newest one can hold a devenv that does not build.
+        run: |
+          nix profile install "github:NixOS/nixpkgs/$(jq -er '.nodes["nixpkgs-src"].locked.rev' devenv.lock)#devenv"
 
       - name: Install the npm workspace (Playwright) in the devenv shell
         run: devenv shell -- npm ci

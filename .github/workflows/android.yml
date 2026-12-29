@@ -193,7 +193,9 @@ jobs:
           save: ${{ github.ref == 'refs/heads/main' && matrix.shard == 1 }}
 
       - name: Install devenv
-        run: nix profile install nixpkgs#devenv
+        # The nixpkgs in devenv.lock: the newest one can hold a devenv that does not build.
+        run: |
+          nix profile install "github:NixOS/nixpkgs/$(jq -er '.nodes["nixpkgs-src"].locked.rev' devenv.lock)#devenv"
 
       - name: Install the npm workspace in the devenv shell
         run: devenv shell -- npm ci
