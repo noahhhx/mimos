@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+
+import { useAdminMode } from "@/lib/admin-mode";
 
 /**
  * The app shell navigation. Mobile-first: a wrapping row of links under
@@ -18,9 +21,14 @@ const LINKS = [
 
 export function AppNav() {
   const pathname = usePathname();
+  const adminMode = useAdminMode();
+  // The pre-paint mark (app/layout.tsx) only covers the time before hydration.
+  useEffect(() => {
+    delete document.documentElement.dataset.adminMode;
+  }, []);
   return (
     <nav className="app-nav" aria-label="App">
-      {LINKS.map((link) => {
+      {LINKS.filter((link) => adminMode || link.href !== "/app/ingredients").map((link) => {
         const active = link.href === "/app" ? pathname === "/app" : pathname.startsWith(link.href);
         return (
           <Link key={link.href} href={link.href} className={active ? "active" : undefined}>
