@@ -4,6 +4,8 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+## [0.1.6] - 2026-12-30
+
 - Duplicate a recipe, yours or one from the library, on the web and Android,
   then edit the copy. Read
   [Duplicating a recipe](guide/recipes.md#duplicating-a-recipe).
@@ -111,6 +113,7 @@ you eat.
 - The Android app (#2): sign in to your server and use Mimos on your phone.
 - Self-host Mimos with its own sign-in server.
 
+[0.1.6]: https://github.com/noahhhx/mimos/releases/tag/v0.1.6
 [0.1.5]: https://github.com/noahhhx/mimos/releases/tag/v0.1.5
 [0.1.4]: https://github.com/noahhhx/mimos/releases/tag/v0.1.4
 [0.1.3]: https://github.com/noahhhx/mimos/releases/tag/v0.1.3
