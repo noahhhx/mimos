@@ -434,6 +434,11 @@ main.wrap {
   transform: scale(0.95);
 }
 
+/* Until React knows admin mode is off (app/layout.tsx). */
+:root[data-admin-mode="off"] .app-nav a[href="/app/ingredients"] {
+  display: none;
+}
+
 /* ---------- Page headers ---------- */
 
 /* A page header is an eyebrow, the serif h1 and the short amber rule. */

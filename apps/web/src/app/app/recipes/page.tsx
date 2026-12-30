@@ -20,6 +20,7 @@ import { PageHeader } from "@/components/page-header";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { RecipeList } from "@/components/recipe-list";
 import { TabCoverImage } from "@/components/tab-cover";
+import { useAdminMode } from "@/lib/admin-mode";
 import { apiClient } from "@/lib/api";
 import {
   DEFAULT_RECIPE_SORT,
@@ -61,6 +62,7 @@ function RecipeBook() {
   const { user } = useAuth();
   const router = useRouter();
   const search = useSearchParams();
+  const adminMode = useAdminMode();
   const param = search.get("tab");
   const urlQuery = search.get("q") ?? "";
   const urlTags = search.getAll("tag");
@@ -280,7 +282,7 @@ function RecipeBook() {
   const tabButton = (target: RecipeTab, label: string) => {
     const active = tab !== null && sameTab(tab, target);
     const isHidden = hidden?.has(tabParam(target)) ?? false;
-    if (isHidden && !active && !revealed) {
+    if (isHidden && !active && !(adminMode && revealed)) {
       return null;
     }
     return (
@@ -301,11 +303,15 @@ function RecipeBook() {
     activeTags.size > 0
       ? "No recipe has all these tags."
       : tab?.kind === "mine"
-        ? "No recipes yet. Write one, or cook from the library."
+        ? adminMode
+          ? "No recipes yet. Write one, or cook from the library."
+          : "No recipes yet. Turn on admin mode to write one."
         : tab?.kind === "collection"
           ? query
             ? `Nothing in this tab matches "${query}".`
-            : "Nothing here yet. Edit the tab to pick recipes or tags."
+            : adminMode
+              ? "Nothing here yet. Edit the tab to pick recipes or tags."
+              : "Nothing here yet."
           : query
             ? `Nothing in the library matches "${query}".`
             : "The library is empty.";
@@ -315,14 +321,16 @@ function RecipeBook() {
       <PageHeader
         title="Recipes"
         actions={
-          <>
-            <Link href="/app/recipes/tabs/new" className="button secondary">
-              + New tab
-            </Link>
-            <Link href="/app/recipes/new" className="button">
-              + New recipe
-            </Link>
-          </>
+          adminMode && (
+            <>
+              <Link href="/app/recipes/tabs/new" className="button secondary">
+                + New tab
+              </Link>
+              <Link href="/app/recipes/new" className="button">
+                + New recipe
+              </Link>
+            </>
+          )
         }
       />
 
@@ -331,7 +339,7 @@ function RecipeBook() {
         {tabButton({ kind: "mine" }, `My recipes (${mine?.length ?? "…"})`)}
         {tabButton({ kind: "library" }, `Library (${library?.length ?? "…"})`)}
         {collections?.map((collection) => tabButton({ kind: "collection", id: collection.id }, collection.name))}
-        {hiddenCount > 0 && (
+        {adminMode && hiddenCount > 0 && (
           <button type="button" onClick={() => setRevealed((on) => !on)}>
             {revealed ? "Hide again" : `Show hidden (${hiddenCount})`}
           </button>
@@ -347,34 +355,36 @@ function RecipeBook() {
       {tab === null ? (
         <p className="muted">Loading…</p>
       ) : tab.kind === "gallery" ? (
-        <TabGallery collections={collections ?? []} />
+        <TabGallery collections={collections ?? []} adminMode={adminMode} />
       ) : (
         <>
-          <p className="button-row">
-            {opened && (
-              <>
-                <Link href={`/app/recipes/tabs/${opened.id}`} className="button secondary small">
-                  Edit tab
-                </Link>
-                <button
-                  type="button"
-                  className={opened.isDefault ? "button small" : "button secondary small"}
-                  aria-pressed={opened.isDefault}
-                  onClick={() => void toggleDefault(opened)}
-                >
-                  Open by default
-                </button>
-              </>
-            )}
-            <button
-              type="button"
-              className={hidden?.has(tabParam(tab)) ? "button small" : "button secondary small"}
-              aria-pressed={hidden?.has(tabParam(tab)) ?? false}
-              onClick={() => toggleHidden(tab)}
-            >
-              Hide tab
-            </button>
-          </p>
+          {adminMode && (
+            <p className="button-row">
+              {opened && (
+                <>
+                  <Link href={`/app/recipes/tabs/${opened.id}`} className="button secondary small">
+                    Edit tab
+                  </Link>
+                  <button
+                    type="button"
+                    className={opened.isDefault ? "button small" : "button secondary small"}
+                    aria-pressed={opened.isDefault}
+                    onClick={() => void toggleDefault(opened)}
+                  >
+                    Open by default
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                className={hidden?.has(tabParam(tab)) ? "button small" : "button secondary small"}
+                aria-pressed={hidden?.has(tabParam(tab)) ?? false}
+                onClick={() => toggleHidden(tab)}
+              >
+                Hide tab
+              </button>
+            </p>
+          )}
 
           <div className="recipe-filters">
             <input
@@ -436,7 +446,7 @@ function RecipeBook() {
   );
 }
 
-function TabGallery({ collections }: { collections: RecipeCollection[] }) {
+function TabGallery({ collections, adminMode }: { collections: RecipeCollection[]; adminMode: boolean }) {
   return (
     <ul className="tab-gallery" aria-label="Tabs">
       {collections.map((collection) => (
@@ -457,15 +467,17 @@ function TabGallery({ collections }: { collections: RecipeCollection[] }) {
           </Link>
         </li>
       ))}
-      <li>
-        <Link href="/app/recipes/tabs/new" className="tab-tile">
-          <span className="tab-tile-cover tab-tile-new" aria-hidden="true">
-            +
-          </span>
-          <span className="tab-tile-name">New tab</span>
-          <span className="tab-tile-meta">Pick recipes or tags</span>
-        </Link>
-      </li>
+      {adminMode && (
+        <li>
+          <Link href="/app/recipes/tabs/new" className="tab-tile">
+            <span className="tab-tile-cover tab-tile-new" aria-hidden="true">
+              +
+            </span>
+            <span className="tab-tile-name">New tab</span>
+            <span className="tab-tile-meta">Pick recipes or tags</span>
+          </Link>
+        </li>
+      )}
     </ul>
   );
 }

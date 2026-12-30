@@ -51,6 +51,10 @@ export const metadata: Metadata = {
  * may hold). The toggle crossfades the page where the browser can
  * (ADR-0040).
  *
+ * It marks admin mode off on the root too (lib/admin-mode.ts), so the
+ * server-drawn nav never flashes the Ingredients link; AppNav clears the
+ * mark once React knows the choice.
+ *
  * It also marks the last input on the root, data-input="keyboard" or
  * "pointer", so nothing opened from the keyboard animates (ADR-0040).
  */
@@ -65,6 +69,7 @@ const THEME_SCRIPT = `(function () {
     return true;
   }
   try { var saved = localStorage.getItem("theme"); if (saved) root.dataset.theme = saved; } catch (e) {}
+  try { if (localStorage.getItem("mimos.admin-mode") === "off") root.dataset.adminMode = "off"; } catch (e) {}
   if (!paintBar()) document.addEventListener("DOMContentLoaded", paintBar);
   document.addEventListener("keydown", function () { root.dataset.input = "keyboard"; }, true);
   document.addEventListener("pointerdown", function () { root.dataset.input = "pointer"; }, true);

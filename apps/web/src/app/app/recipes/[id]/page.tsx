@@ -21,6 +21,7 @@ import { RecipeForm } from "@/components/recipe-form";
 import { RecipeView } from "@/components/recipe-view";
 import { ShareRecipe } from "@/components/share-recipe";
 import { StarRating } from "@/components/star-rating";
+import { useAdminMode } from "@/lib/admin-mode";
 import { apiClient } from "@/lib/api";
 import { parseTrail, readCookState, recipeHref } from "@/lib/cook-trail";
 import { nextRating } from "@/lib/rating";
@@ -41,6 +42,7 @@ export default function RecipeDetailPage() {
   const [notFound, setNotFound] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
+  const adminMode = useAdminMode();
   const shareId = useId();
   const [list, setList] = useState<RememberedList>({ href: "/app/recipes", label: "Recipes", filtered: false });
   const [trail, setTrail] = useState<{ id: string; title: string }[]>([]);
@@ -229,38 +231,40 @@ export default function RecipeDetailPage() {
         <>
           <div className="toolbar">
             <span className="muted">{whose(recipe)}</span>
-            <div className="actions">
-              {recipe.isLibrary ? (
-                <>
-                  {recipe.slug && (
-                    <Link className="button secondary" href={`/recipes/${recipe.slug}`}>
-                      Public page
-                    </Link>
-                  )}
-                  {duplicateButton}
-                  <span className="muted">Library recipes are read-only.</span>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    className="button secondary"
-                    aria-expanded={sharing}
-                    aria-controls={shareId}
-                    onClick={() => setSharing((open) => !open)}
-                  >
-                    Share
-                  </button>
-                  <button type="button" className="button secondary" onClick={() => setEditing(true)}>
-                    Edit
-                  </button>
-                  {duplicateButton}
-                  <button type="button" className="button danger" onClick={() => void remove()}>
-                    Delete
-                  </button>
-                </>
-              )}
-            </div>
+            {adminMode && (
+              <div className="actions">
+                {recipe.isLibrary ? (
+                  <>
+                    {recipe.slug && (
+                      <Link className="button secondary" href={`/recipes/${recipe.slug}`}>
+                        Public page
+                      </Link>
+                    )}
+                    {duplicateButton}
+                    <span className="muted">Library recipes are read-only.</span>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="button secondary"
+                      aria-expanded={sharing}
+                      aria-controls={shareId}
+                      onClick={() => setSharing((open) => !open)}
+                    >
+                      Share
+                    </button>
+                    <button type="button" className="button secondary" onClick={() => setEditing(true)}>
+                      Edit
+                    </button>
+                    {duplicateButton}
+                    <button type="button" className="button danger" onClick={() => void remove()}>
+                      Delete
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
           </div>
           {!recipe.isLibrary && (
             <p className="rating-row">
@@ -269,7 +273,7 @@ export default function RecipeDetailPage() {
           )}
           {/* Keyed so following an ingredient link to another recipe loads that recipe's own ticks. */}
           <RecipeView key={recipe.id} recipe={recipe} via={shownTrail.map((crumb) => crumb.id)}>
-            {!recipe.isLibrary && sharing && (
+            {adminMode && !recipe.isLibrary && sharing && (
               <div id={shareId}>
                 <ShareRecipe recipeId={recipe.id} />
               </div>
