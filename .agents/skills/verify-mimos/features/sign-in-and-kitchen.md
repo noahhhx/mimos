@@ -13,6 +13,7 @@ survive reloads and expire cleanly.
 - `auth-theme`: the Keycloak pages wear the Mimos theme and follow light or dark.
 - `auth-session`: stay signed in across reloads, and expire cleanly.
 - `profile-menu`: the banner's `Profile` button (`aria-expanded`), the user's name, `Member since …`, and Escape to close.
+- `admin-mode`: the profile menu's `Admin mode` switch hides the recipe book controls and the `Ingredients` link; on by default.
 - `kitchen-home`: Tonight, the week rail, and the plugin's suggestion.
 - `kitchen-options`: tonight's dinner names its picks, counts them in `kcal each`, and `Start cooking` carries `?options=`.
 - `account-data`: `Your data` exports and imports the account.
@@ -52,6 +53,9 @@ Preconditions:
   API; Tonight shows `.tonight-options` (`Extra oil`), `.facts` counts its
   calories in `kcal each`, and `Start cooking` opens
   `/app/recipes/<uuid>?options=<uuid>` with the option pressed.
+- **Admin mode.** `$S/harness ui admin-mode --run latest`. The `Admin mode`
+  switch in the `Profile` menu turns `Edit`, `+ New recipe`, `Hide tab` and
+  the `Ingredients` link off and on; the choice survives a reload.
 - **Every page.** `$S/harness ui app-pages --run latest` and
   `$S/harness ui app-nav --run latest`.
 

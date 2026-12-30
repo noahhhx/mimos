@@ -8,6 +8,9 @@ Open **Recipes** for your recipe book. It has two tabs, plus any
   by** them.
 - **Library**: free recipes for everyone on this server, signed in or not.
 
+The buttons that add, change, or share recipes and tabs show only while
+[Admin mode](index.md#find-your-way-around) is on, as it is at first.
+
 Search looks through titles, descriptions, tags, and ingredient names in
 the current tab, so "beef" also finds a chili made with beef mince.
 **Sort by** orders by title (the default), date added, or date edited.
