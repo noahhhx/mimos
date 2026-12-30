@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { getMe, type UserProfile } from "@mimos/api-client";
 
 import { useAuth } from "@/components/auth-provider";
+import { setAdminMode, useAdminMode } from "@/lib/admin-mode";
 import { apiClient } from "@/lib/api";
 import { useLeaving } from "@/lib/use-leaving";
 
@@ -14,8 +15,9 @@ type Load<T> = { state: "loading" } | { state: "error" } | { state: "ok"; data: 
 /**
  * The signed-in user's menu at the header's right: a square with a user
  * icon that opens their name, member-since date, "Household" (ADR-0019),
- * "Plugins" (ADR-0013), "Fuel" (ADR-0022), "Your data" and "Sign out".
- * Renders nothing when signed out. A disclosure, not an ARIA menu: Escape
+ * "Plugins" (ADR-0013), "Fuel" (ADR-0022), "Your data", the
+ * "Admin mode" switch (off hides the controls that manage the recipe book)
+ * and "Sign out". Renders nothing when signed out. A disclosure, not an ARIA menu: Escape
  * or a click outside closes it. The panel fades out over 110ms, inert while
  * it does (ADR-0040).
  */
@@ -26,6 +28,7 @@ export function ProfileMenu() {
   const container = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  const adminMode = useAdminMode();
   const panel = useLeaving(open ? true : null, 110);
 
   const subject = user?.profile.sub ?? null;
@@ -115,6 +118,18 @@ export function ProfileMenu() {
           <Link href="/app/account" onClick={() => setOpen(false)}>
             Your data
           </Link>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={adminMode}
+            className="profile-switch"
+            onClick={() => setAdminMode(!adminMode)}
+          >
+            Admin mode
+            <span className="switch" aria-hidden="true">
+              <span />
+            </span>
+          </button>
           <button type="button" onClick={() => void signOut()}>
             Sign out
           </button>

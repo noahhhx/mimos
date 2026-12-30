@@ -50,6 +50,7 @@ right at the time.
 | [ADR-0043](adr-0043-observability.md)                             | Opt-in observability for operators               |
 | [ADR-0044](adr-0044-recipe-history.md)                            | When a recipe was last eaten, while planning     |
 | [ADR-0045](adr-0045-recipe-options.md)                           | Recipe options                                   |
+| [ADR-0046](adr-0046-switch.md)                                   | Switch                                           |
 
 New ADRs are sequential: `adr-NNNN-title.md`, with the numbering in this
 index. Once accepted, an ADR is never rewritten — superseding decisions get

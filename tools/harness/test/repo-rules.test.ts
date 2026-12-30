@@ -107,6 +107,7 @@ test("the motion ADR-0040 lists passes; the same transition elsewhere fails", ()
     ".picker {\n  transition: opacity 150ms;\n}",
     ".inspector-sheet {\n  transition: transform 420ms;\n}",
     ".tick input:checked + .tick-box svg {\n  transition: stroke-dashoffset 200ms;\n}",
+    ".switch > span {\n  transition: transform 160ms;\n}",
     ".week-panel-body {\n  transition: grid-template-rows 240ms;\n}",
     ".fade-in {\n  transition: opacity 320ms;\n}",
     "::view-transition-old(root) {\n  animation-duration: 260ms;\n}",
@@ -118,6 +119,7 @@ test("the motion ADR-0040 lists passes; the same transition elsewhere fails", ()
   assert.deepEqual(rulesBroken("apps/web/src/app/globals.css", ".button-row {\n  transition: transform 1s;\n}"), [
     "no motion or rounded corners in the web app at 2",
   ]);
+  assert.equal(rulesBroken("apps/web/src/app/globals.css", ".switch-row {\n  transition: opacity 1s;\n}").length, 1);
   assert.equal(rulesBroken("apps/web/src/app/globals.css", ".picker-results {\n  transition: all 1s;\n}").length, 1);
   assert.equal(
     rulesBroken("apps/web/src/app/globals.css", ".picker-options {\n  transition: opacity 1s;\n}").length,
