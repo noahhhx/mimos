@@ -4,6 +4,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+- Web: add **Admin mode** to the profile menu. Turn it off to hide the
+  controls that manage your recipe book. Read
+  [Find your way around](guide/index.md#find-your-way-around).
 - Web and Android: give a recipe options, either **Versions** or
   **Build your own**, and pick them when you cook, plan, and log it. The
   plan, shopping list, and log follow your picks. Read

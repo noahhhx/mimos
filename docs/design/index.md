@@ -31,7 +31,8 @@ the app wins.
   tables, inputs and flat panels keep `--line`.
 - **Motion with a job, and nothing else** (ADR-0040). The wheel's spin, a
   button's press, the profile menu and meal picker entering and leaving,
-  the plan inspector as a phone sheet, ticking things off, plugin panels
+  the plan inspector as a phone sheet, ticking things off, the admin mode
+  switch ([ADR-0046](../decisions/adr-0046-switch.md)), plugin panels
   opening, the theme crossfade, and a loading picture's fade. Nothing
   opened or closed from the keyboard animates. Every case is a transition,
   is off or reduced to a fade under `prefers-reduced-motion`, and uses
@@ -124,9 +125,10 @@ wins.
   single column with `PageHeader`.
 - **Profile menu** (`profile-menu.tsx`): signed in, the header's right
   holds a user icon in a square beside the theme toggle. It opens
-  a `--surface` panel with their name, member-since date, "Your data"
-  and "Sign out"; Escape or a click outside closes it. Signed out, it is
-  not shown.
+  a `--surface` panel with their name, member-since date, "Your data",
+  an "Admin mode" switch (a slider at the right edge; clicking the row keeps
+  the menu open) and "Sign out"; Escape or a click outside closes it.
+  Signed out, it is not shown.
 - **`RecipeList`** (`recipe-list.tsx`): recipes as rows (serif title,
   muted description, small tags, minutes and kcal on the right), the
   whole row being the link.

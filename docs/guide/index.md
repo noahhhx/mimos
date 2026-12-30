@@ -50,7 +50,7 @@ The links under the header:
 
 The person icon at the top right opens your profile menu:
 
-![The profile menu: your name, Household, Plugins, Fuel, Your data, and Sign out](../assets/screenshots/profile-menu.png){ width="420" }
+![The profile menu: your name, Household, Plugins, Fuel, Your data, Admin mode, and Sign out](../assets/screenshots/profile-menu.png){ width="420" }
 
 - **Household**: who you share with, and invites. See
   [Household](household.md).
@@ -59,6 +59,10 @@ The person icon at the top right opens your profile menu:
   [Fuel targets](fuel.md).
 - **Your data**: download or restore everything you've added. See
   [Your data](your-data.md).
+- **Admin mode**: on by default. Off hides what manages your recipe book:
+  edit, duplicate, share, delete, and **Public page** on a recipe, new
+  recipe and tab buttons, tab settings, hidden tabs, and the Ingredients
+  link. Reading, rating, and planning stay. Mimos remembers it per browser.
 - **Sign out**: sign out on this device.
 
 The button beside it switches between light and dark. Mimos remembers
