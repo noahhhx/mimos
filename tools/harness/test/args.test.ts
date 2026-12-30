@@ -139,6 +139,7 @@ test("ui: one known scenario, headless as the test user by default", () => {
 test("ui: scenarios are the spec files in tools/harness/scenarios", () => {
   assert.deepEqual(scenarioNames(), [
     "account-data",
+    "admin-mode",
     "app-nav",
     "app-pages",
     "calculated-nutrition",
