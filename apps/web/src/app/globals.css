@@ -389,6 +389,51 @@ main.wrap {
   cursor: pointer;
 }
 
+.profile-panel .profile-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.switch {
+  flex: none;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border: 2px solid var(--muted);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 140ms var(--ease-out);
+}
+
+/* The thumb is a border, not a background: forced-colors mode drops
+   backgrounds but keeps borders. */
+.switch > span {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 6px solid var(--muted);
+  transition:
+    transform 160ms var(--ease-out),
+    border-color 160ms ease;
+}
+
+.profile-switch[aria-checked="true"] .switch {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.profile-switch[aria-checked="true"] .switch > span {
+  border-color: var(--on-accent);
+  transform: translateX(16px);
+}
+
+.profile-switch:active .switch {
+  transform: scale(0.95);
+}
+
 /* ---------- Page headers ---------- */
 
 /* A page header is an eyebrow, the serif h1 and the short amber rule. */
@@ -3581,7 +3626,7 @@ select:focus-visible {
 }
 
 /* Nothing opened or closed from the keyboard animates: keys are the fast path. */
-:root[data-input="keyboard"] :is(.profile-panel, .picker, .inspector-sheet, .tick-box, .tick-box svg, .tick-text, .week-panel-body, .week-panel-body > div, .week-panel-sign) {
+:root[data-input="keyboard"] :is(.profile-panel, .picker, .inspector-sheet, .tick-box, .tick-box svg, .tick-text, .switch, .switch > span, .week-panel-body, .week-panel-body > div, .week-panel-sign) {
   transition-duration: 0s;
   transition-delay: 0s;
 }
@@ -3607,6 +3652,21 @@ select:focus-visible {
   .week-panel-body > div,
   .week-panel-sign {
     transition: none;
+  }
+
+  /* The switch still fades its color, without the slide or the press. */
+  .switch {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .switch > span {
+    transition: border-color 160ms ease;
+  }
+
+  .profile-switch:active .switch {
+    transform: none;
   }
 
   /* A picture still fades, without the blur or the scale. */

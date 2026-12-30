@@ -29,11 +29,12 @@ const USER_DOCS = /^(CHANGELOG\.md|docs\/((index|self-hosting)\.md|(guide|plugin
 /**
  * The blocks that may transition or animate (ADR-0017, ADR-0040): the wheel,
  * a button's press, the profile menu and meal picker, the plan's phone sheet,
- * ticking off, plugin panels, the theme crossfade, a loading picture, and the
- * rules that turn motion off (keyboard input, reduced motion).
+ * ticking off, the admin mode switch (ADR-0046), plugin panels, the theme
+ * crossfade, a loading picture, and the rules that turn motion off (keyboard
+ * input, reduced motion).
  */
 const MOTION_ALLOWED =
-  /^(\.wheel|::view-transition|:root\[data-input="keyboard"\]|@media \(prefers-reduced-motion|(\.button|\.profile-panel|\.picker|\.inspector-sheet|\.tick|\.tick-box|\.tick-text|\.week-panel-body|\.week-panel-sign|\.fade-in)(?![\w-]))/;
+  /^(\.wheel|::view-transition|:root\[data-input="keyboard"\]|@media \(prefers-reduced-motion|(\.button|\.profile-panel|\.picker|\.inspector-sheet|\.tick|\.tick-box|\.tick-text|\.switch|\.week-panel-body|\.week-panel-sign|\.fade-in)(?![\w-]))/;
 
 const isCopy = (path: string) => USER_FACING_COPY.some((pattern) => pattern.test(path));
 const isCopyOrDocs = (path: string) => isCopy(path) || USER_DOCS.test(path);
@@ -83,7 +84,7 @@ export const RULES: Rule[] = [
   },
   {
     name: "no motion or rounded corners in the web app",
-    fix: "Evening Kitchen has straight edges, and motion only where ADR-0040 lists it: the wheel, a button's press, the profile menu and meal picker, the plan's phone sheet, ticking off, plugin panels, the theme crossfade and a loading picture (ADR-0008, ADR-0017, ADR-0040). A new case needs an ADR and an entry in MOTION_ALLOWED",
+    fix: "Evening Kitchen has straight edges, and motion only where ADR-0040 lists it: the wheel, a button's press, the profile menu and meal picker, the plan's phone sheet, ticking off, the admin mode switch, plugin panels, the theme crossfade and a loading picture (ADR-0008, ADR-0017, ADR-0040, ADR-0046). A new case needs an ADR and an entry in MOTION_ALLOWED",
     applies: (path) => /^apps\/web\/src\/.*\.(tsx?|css)$/.test(path),
     matches: (line, block) =>
       (/\b(transition|animation)(-[a-z-]+)?\s*:|@keyframes|\btransition(Property|Duration)?\s*:/.test(line) &&
