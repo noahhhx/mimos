@@ -123,6 +123,11 @@ wins.
   is a CSS container, so rows inside it respond to its width, not the
   viewport's. Pages that don't suit a rail (forms, the plan grid) use a
   single column with `PageHeader`.
+- **Recipe search** (`recipe-search.tsx`): a `Combobox` right of the
+  app nav's links, signed in only, drawn as a looking glass and an
+  underline: no box, no placeholder. Its accessible name is "Find a
+  recipe". Below 880px it is not shown. It lives beside the `nav`, not in
+  it, because `.app-nav` scrolls and would clip the list.
 - **Profile menu** (`profile-menu.tsx`): signed in, the header's right
   holds a user icon in a square beside the theme toggle. It opens
   a `--surface` panel with their name, member-since date, "Your data",

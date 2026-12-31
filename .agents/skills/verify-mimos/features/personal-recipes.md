@@ -23,6 +23,7 @@ into tabs, and shares them by link.
 - `recipe-tab-filters`: a tab's **Filters** limit its `Filter by tag` row; none chosen shows every tag.
 - `hide-recipe-tabs`: `Hide tab`, `Show hidden`, and `Hide again` on the tab bar.
 - `duplicate-recipe`: `Duplicate` on a recipe page opens `<title> (1)`, an editable personal copy, for a library recipe too.
+- `nav-recipe-search`: from 880px wide, the nav's looking glass (combobox `Find a recipe`) on any app page finds by title or ingredient and opens the recipe; `Nothing matches.` when none do.
 - `recipe-sharing`: share by link; a guest views it and imports it.
 - `recipe-as-ingredient`: use one recipe as another's ingredient.
 - `recipe-options`: the form's `Options` section (`None`, `Versions`, `Build your own`) and the recipe page's picks (see Meal plan and Food log for planning and logging them). Android: `$S/harness mobile flow recipe-options`, which writes a recipe with a version, cooks it, plans it from the Kitchen, changes the picks in the plan, and logs it, then writes a recipe with a Build your own group and cooks it with one option picked.
@@ -73,6 +74,9 @@ Preconditions:
 - **Hide tabs.** `$S/harness ui hide-recipe-tabs --run latest`.
 - **Duplicate.** `$S/harness ui duplicate-recipe --run latest`. Its
   screenshots are `recipe`, `copy`, and `library` at desktop and phone width.
+- **Nav search.** `$S/harness ui nav-recipe-search --run latest`. Its
+  screenshots are `nav-desktop`, `search-desktop` (list open), and `nav-390`,
+  where the field is not shown.
 - **Share.** `$S/harness ui recipe-sharing --run latest`. A guest browser
   opens the link.
 - **Recipe as ingredient.** `$S/harness ui recipe-as-ingredient --run latest`.

@@ -14,6 +14,7 @@ The buttons that add, change, or share recipes and tabs show only while
 Search looks through titles, descriptions, tags, and ingredient names in
 the current tab, so "beef" also finds a chili made with beef mince.
 **Sort by** orders by title (the default), date added, or date edited.
+On a wide screen, the looking glass beside the links searches from any page.
 
 Tag buttons show every tag in the current tab. Press one to show only
 recipes with that tag; press more to narrow further, since a recipe must

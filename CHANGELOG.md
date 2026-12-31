@@ -4,6 +4,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+- Web: find a recipe from any page with the looking glass beside the links,
+  on wide screens. Read
+  [Find your way around](guide/index.md#find-your-way-around).
 - Web: add **Admin mode** to the profile menu. Turn it off to hide the
   controls that manage your recipe book. Read
   [Find your way around](guide/index.md#find-your-way-around).
