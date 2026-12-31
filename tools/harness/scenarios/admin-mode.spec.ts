@@ -135,7 +135,7 @@ test("admin mode hides the recipe book controls and brings them back", async ({ 
     await expect(tabs.getByRole("button", { name: /^(Show hidden|Hide again)/ })).toHaveCount(0);
     await expect(button("Hide tab")).toHaveCount(0);
     await expect(page.getByRole("searchbox", { name: "Search recipes" })).toBeVisible();
-    await expect(page.getByRole("combobox")).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Sort by" })).toBeVisible();
     await capture(page, "list-off");
   });
 
