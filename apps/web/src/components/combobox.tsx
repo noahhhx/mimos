@@ -10,6 +10,7 @@ export function Combobox<T>({
   ariaLabel,
   value,
   placeholder,
+  emptyText,
   maxLength = 200,
   className,
   options,
@@ -22,6 +23,8 @@ export function Combobox<T>({
   ariaLabel: string;
   value: string;
   placeholder?: string;
+  /** Shown in the open list when there are no options. */
+  emptyText?: string;
   maxLength?: number;
   className?: string;
   options: T[];
@@ -81,6 +84,11 @@ export function Combobox<T>({
           }}
         />
       </label>
+      {open && options.length === 0 && emptyText && (
+        <p className="picker-options picker-empty muted" role="status">
+          {emptyText}
+        </p>
+      )}
       {showing && (
         // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the ARIA combobox pattern's listbox; focus stays in the input and moves through aria-activedescendant.
         <ul className="picker-options" role="listbox" id={listId}>
