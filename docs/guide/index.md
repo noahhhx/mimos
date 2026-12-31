@@ -48,6 +48,9 @@ The links under the header:
 | **Shopping** | The week's shopping list. See [Shopping list](shopping-list.md). |
 | **Log**      | What you ate, with calories and macros. See [Food log](log.md).  |
 
+On a wide screen, the looking glass at the right of the links searches
+your recipes and the library from any page. Choose a match to open it.
+
 The person icon at the top right opens your profile menu:
 
 ![The profile menu: your name, Household, Plugins, Fuel, Your data, Admin mode, and Sign out](../assets/screenshots/profile-menu.png){ width="420" }
