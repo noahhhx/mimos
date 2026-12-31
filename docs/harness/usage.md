@@ -109,7 +109,7 @@ ADR-0013), `country-wheel` (a fresh account spins, removes, chooses, and
 changes a week's country, and the next week's wheel leaves both out,
 ADR-0017), `app-pages` (every signed-in page loads
 without errors), `app-nav` (the app nav has no vertical overflow,
-which would show a scrollbar beside its links), `keycloak-theme`
+which would show a scrollbar beside its links), `nav-recipe-search` (a fresh account finds its own recipe by title and by ingredient and a library recipe with the keyboard from the nav's Find a recipe field on other pages, sees "Nothing matches.", closes the list with Escape, and sees the field beside the links at 1280px and not at 390px; screenshots), `keycloak-theme`
 (Keycloak's sign-in, error, and register pages wear the Mimos theme
 and follow the app's light or dark choice, ADR-0021; screenshots at
 phone and desktop width), `fuel-profile` (a fresh account saves its fuel
